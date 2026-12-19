@@ -1,0 +1,17 @@
+# Gradle and Android build output
+.gradle/
+/build/
+/app/build/
+/captures/
+/local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Secrets and binaries never belong in the repo
+*.jks
+*.keystore
+*.apk
+*.aab
