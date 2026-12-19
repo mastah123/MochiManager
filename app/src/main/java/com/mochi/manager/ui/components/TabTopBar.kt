@@ -1,0 +1,151 @@
+package com.mochi.manager.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.mochi.manager.ui.theme.LocalMochi
+
+data class TabPill(
+    val id: Long,
+    val label: String,
+    val icon: ImageVector,
+    val closable: Boolean,
+)
+
+/**
+ * Header row: menu, a scrolling bar of pills (fixed Home pill first, then the
+ * folder tabs), search and more. Search, menu and more do nothing yet.
+ */
+@Composable
+fun TabTopBar(
+    pills: List<TabPill>,
+    selectedPage: Int,
+    onSelect: (Int) -> Unit,
+    onClose: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tint = LocalMochi.current.onHeader
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(selectedPage, pills.size) {
+        if (pills.isNotEmpty()) listState.animateScrollToItem(selectedPage.coerceIn(0, pills.lastIndex))
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(60.dp)
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = {}, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = tint)
+        }
+        LazyRow(
+            state = listState,
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            itemsIndexed(pills, key = { _, pill -> pill.id }) { index, pill ->
+                PillItem(
+                    pill = pill,
+                    selected = index == selectedPage,
+                    onClick = { onSelect(index) },
+                    onClose = { onClose(index) },
+                )
+            }
+            item(key = "cloud") {
+                Icon(
+                    Icons.Filled.Cloud,
+                    contentDescription = "Cloud",
+                    tint = tint.copy(alpha = 0.7f),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .size(22.dp),
+                )
+            }
+        }
+        IconButton(onClick = {}, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Filled.Search, contentDescription = "Search", tint = tint)
+        }
+        IconButton(onClick = {}, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = tint)
+        }
+    }
+}
+
+@Composable
+private fun PillItem(
+    pill: TabPill,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val tint = LocalMochi.current.onHeader
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(tint.copy(alpha = if (selected) 0.30f else 0.12f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(pill.icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            pill.label,
+            color = tint.copy(alpha = if (selected) 1f else 0.8f),
+            fontSize = 16.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 110.dp),
+        )
+        if (pill.closable) {
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                Icons.Filled.Close,
+                contentDescription = "Close tab",
+                tint = tint.copy(alpha = 0.75f),
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onClose)
+                    .padding(3.dp),
+            )
+        }
+    }
+}

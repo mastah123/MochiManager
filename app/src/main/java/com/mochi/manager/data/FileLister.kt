@@ -1,0 +1,44 @@
+package com.mochi.manager.data
+
+import java.io.File
+
+enum class FileCategory { FOLDER, IMAGE, AUDIO, VIDEO, APP, ARCHIVE, TEXT, OTHER }
+
+data class FileItem(
+    val name: String,
+    val path: String,
+    val isDirectory: Boolean,
+    val category: FileCategory,
+)
+
+object FileLister {
+    private val images = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp", "heic")
+    private val audio = setOf("mp3", "m4a", "wav", "ogg", "flac", "aac", "opus")
+    private val video = setOf("mp4", "mkv", "webm", "3gp", "avi", "mov")
+    private val archives = setOf("zip", "rar", "7z", "tar", "gz")
+    private val text = setOf("txt", "md", "json", "xml", "log", "csv", "html", "js", "kt")
+
+    /** Folders first, then files, each sorted by name. Returns null if the folder can't be read. */
+    fun list(path: String, showHidden: Boolean = false): List<FileItem>? {
+        val children = File(path).listFiles() ?: return null
+        return children.asSequence()
+            .filter { showHidden || !it.name.startsWith(".") }
+            .map { FileItem(it.name, it.path, it.isDirectory, categoryOf(it)) }
+            .sortedWith(compareByDescending<FileItem> { it.isDirectory }.thenBy { it.name.lowercase() })
+            .toList()
+    }
+
+    private fun categoryOf(file: File): FileCategory {
+        if (file.isDirectory) return FileCategory.FOLDER
+        val extension = file.extension.lowercase()
+        return when {
+            extension in images -> FileCategory.IMAGE
+            extension in audio -> FileCategory.AUDIO
+            extension in video -> FileCategory.VIDEO
+            extension == "apk" -> FileCategory.APP
+            extension in archives -> FileCategory.ARCHIVE
+            extension in text -> FileCategory.TEXT
+            else -> FileCategory.OTHER
+        }
+    }
+}

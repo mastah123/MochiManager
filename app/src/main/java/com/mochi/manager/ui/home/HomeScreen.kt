@@ -63,11 +63,14 @@ import com.mochi.manager.data.Category
 import com.mochi.manager.data.NewFilesGroup
 import com.mochi.manager.data.SampleData
 import com.mochi.manager.data.StorageInfo
-import com.mochi.manager.ui.components.MochiTopBar
 import com.mochi.manager.ui.theme.LocalMochi
 
 @Composable
-fun HomeScreen(onOpenStorage: () -> Unit, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    storages: List<StorageInfo>,
+    onOpenStorage: (StorageInfo) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var expanded by rememberSaveable { mutableStateOf(true) }
     var showNewFiles by rememberSaveable { mutableStateOf(true) }
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -78,7 +81,7 @@ fun HomeScreen(onOpenStorage: () -> Unit, modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(bottom = bottomInset + 16.dp),
     ) {
-        item { HomeHeader(onOpenStorage) }
+        item { HomeHeader(storages, onOpenStorage) }
         item { CategoryGrid(expanded = expanded, onToggle = { expanded = !expanded }) }
         item { NewFilesHeader(visible = showNewFiles, onToggle = { showNewFiles = !showNewFiles }) }
         if (showNewFiles) {
@@ -88,23 +91,22 @@ fun HomeScreen(onOpenStorage: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun HomeHeader(onOpenStorage: () -> Unit) {
+private fun HomeHeader(storages: List<StorageInfo>, onOpenStorage: (StorageInfo) -> Unit) {
     val mochi = LocalMochi.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(Brush.verticalGradient(listOf(mochi.headerStart, mochi.headerEnd)))
-            .statusBarsPadding()
-            .padding(bottom = 20.dp),
+            .padding(top = 12.dp, bottom = 20.dp),
     ) {
-        MochiTopBar(pillIcon = Icons.Filled.Home, pillLabel = "Home")
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SampleData.storages.forEach { info ->
-                StorageCard(info = info, onClick = onOpenStorage, modifier = Modifier.weight(1f))
+            storages.forEach { info ->
+                StorageCard(info = info, onClick = { onOpenStorage(info) }, modifier = Modifier.weight(1f))
             }
+            if (storages.size == 1) Spacer(Modifier.weight(1f))
         }
         Row(
             modifier = Modifier

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -25,73 +25,180 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.SdCard
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mochi.manager.data.FolderEntry
-import com.mochi.manager.data.SampleData
+import com.mochi.manager.data.FileItem
+import com.mochi.manager.data.FileLister
+import com.mochi.manager.tabs.FolderTab
+import com.mochi.manager.ui.components.FileIcon
 import com.mochi.manager.ui.components.FolderIcon
-import com.mochi.manager.ui.components.MochiTopBar
 import com.mochi.manager.ui.theme.LocalMochi
+import java.io.File
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
+private sealed interface Listing {
+    data object Loading : Listing
+    data object Unreadable : Listing
+    data class Ready(val items: List<FileItem>) : Listing
+}
+
+/** One folder tab: breadcrumb on top, folder contents below. */
 @Composable
-fun BrowserScreen(onHome: () -> Unit, modifier: Modifier = Modifier) {
-    val mochi = LocalMochi.current
-    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-
+fun BrowserScreen(
+    tab: FolderTab,
+    hasAccess: Boolean,
+    onRequestAccess: () -> Unit,
+    onNavigate: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val usage = remember(tab.rootPath) { usagePercent(tab.rootPath) }
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(mochi.headerStart, mochi.headerEnd)))
-                .statusBarsPadding(),
-        ) {
-            MochiTopBar(
-                pillIcon = Icons.Filled.SdCard,
-                pillLabel = "Local",
-                onHomeClick = onHome,
-                onPillClose = onHome,
-            )
-        }
         BreadcrumbBar(
-            segments = SampleData.breadcrumb,
-            usagePercent = SampleData.storages.first().percent,
+            currentPath = tab.currentPath,
+            rootPath = tab.rootPath,
+            usagePercent = usage,
+            onNavigate = onNavigate,
         )
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 8.dp,
-                end = 8.dp,
-                top = 12.dp,
-                bottom = bottomInset + 16.dp,
-            ),
-        ) {
-            items(SampleData.folders) { entry -> FolderItem(entry) }
+        if (hasAccess) {
+            FolderContent(path = tab.currentPath, onNavigate = onNavigate)
+        } else {
+            PermissionCard(onRequestAccess)
+        }
+    }
+}
+
+private fun usagePercent(path: String): Int {
+    val dir = File(path)
+    val total = dir.totalSpace
+    if (total <= 0L) return 0
+    return ((total - dir.freeSpace) * 100.0 / total).roundToInt()
+}
+
+@Composable
+private fun FolderContent(path: String, onNavigate: (String) -> Unit) {
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val listing by produceState<Listing>(Listing.Loading, path) {
+        value = Listing.Loading
+        value = withContext(Dispatchers.IO) {
+            FileLister.list(path)?.let { Listing.Ready(it) } ?: Listing.Unreadable
+        }
+    }
+
+    when (val state = listing) {
+        Listing.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = LocalMochi.current.ring)
+        }
+        Listing.Unreadable -> CenterMessage("Can't open this folder")
+        is Listing.Ready -> {
+            if (state.items.isEmpty()) {
+                CenterMessage("This folder is empty")
+            } else {
+                key(path) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(4),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 8.dp,
+                            end = 8.dp,
+                            top = 12.dp,
+                            bottom = bottomInset + 16.dp,
+                        ),
+                    ) {
+                        items(state.items, key = { it.path }) { item ->
+                            FileCell(item) { if (item.isDirectory) onNavigate(item.path) }
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun BreadcrumbBar(segments: List<String>, usagePercent: Int) {
+private fun CenterMessage(text: String) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+    }
+}
+
+@Composable
+private fun PermissionCard(onRequestAccess: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    ) {
+        Icon(
+            Icons.Filled.Lock,
+            contentDescription = null,
+            tint = LocalMochi.current.accent,
+            modifier = Modifier.size(40.dp),
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            "Allow file access",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "MochiManager needs access to your files to show your folders. Nothing leaves your phone.",
+            fontSize = 15.sp,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        )
+        Spacer(Modifier.height(20.dp))
+        Button(onClick = onRequestAccess) { Text("Allow access") }
+    }
+}
+
+@Composable
+private fun BreadcrumbBar(
+    currentPath: String,
+    rootPath: String,
+    usagePercent: Int,
+    onNavigate: (String) -> Unit,
+) {
     val outline = MaterialTheme.colorScheme.outline
     val onSurface = MaterialTheme.colorScheme.onSurface
+    val crumbs = remember(currentPath) {
+        var acc = ""
+        currentPath.split('/').filter { it.isNotEmpty() }.map { segment ->
+            acc += "/$segment"
+            segment to acc
+        }
+    }
+    val scroll = rememberScrollState()
+    LaunchedEffect(currentPath, scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -101,10 +208,13 @@ private fun BreadcrumbBar(segments: List<String>, usagePercent: Int) {
         Row(
             modifier = Modifier
                 .weight(1f)
-                .horizontalScroll(rememberScrollState()),
+                .horizontalScroll(scroll),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            segments.forEachIndexed { index, segment ->
+            crumbs.forEachIndexed { index, crumb ->
+                val (name, fullPath) = crumb
+                val reachable = fullPath.length >= rootPath.length
+                val isLast = index == crumbs.lastIndex
                 if (index > 0) {
                     Icon(
                         Icons.Filled.ChevronRight,
@@ -114,10 +224,17 @@ private fun BreadcrumbBar(segments: List<String>, usagePercent: Int) {
                     )
                 }
                 Text(
-                    segment,
+                    name,
                     fontSize = 16.sp,
-                    color = if (index == segments.lastIndex) onSurface else onSurface.copy(alpha = 0.55f),
-                    modifier = Modifier.padding(horizontal = 8.dp),
+                    color = when {
+                        isLast -> onSurface
+                        reachable -> onSurface.copy(alpha = 0.55f)
+                        else -> onSurface.copy(alpha = 0.3f)
+                    },
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(enabled = reachable && !isLast) { onNavigate(fullPath) }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
         }
@@ -142,18 +259,22 @@ private fun BreadcrumbBar(segments: List<String>, usagePercent: Int) {
 }
 
 @Composable
-private fun FolderItem(entry: FolderEntry) {
+private fun FileCell(item: FileItem, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
-            .clickable { }
+            .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        FolderIcon(overlay = entry.overlay)
+        if (item.isDirectory) {
+            FolderIcon(overlay = FolderOverlays.forName(item.name))
+        } else {
+            FileIcon(item.category)
+        }
         Spacer(Modifier.height(6.dp))
         Text(
-            entry.name,
+            item.name,
             fontSize = 14.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

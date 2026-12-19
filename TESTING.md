@@ -1,16 +1,39 @@
 # Manual testing checklist
 
-## 0.1.0 wireframe
+## 0.2.0 tabs and folders
 
-- [ ] App installs on Android 10+ and opens to Home
-- [ ] Status bar area shows the header color with no gap at the top
-- [ ] Both storage cards show ring, percent, title and sizes without clipping
-- [ ] Tapping a storage card opens the folder browser
-- [ ] Category tiles show badges (5, 3, 21 white; NEW and 47 red)
-- [ ] The arrow under the categories collapses and expands the second row
-- [ ] The eye icon hides and shows the New Files timeline
-- [ ] Browser shows breadcrumb, 64% chip and the folder grid
-- [ ] The home icon, the X on the Local pill and the system back button all return Home
-- [ ] Folder names wrap to two lines without overlapping
-- [ ] Switching the phone to dark mode changes the whole app
-- [ ] Rotating the screen keeps the current screen
+Permission
+- [ ] First tap on a storage card opens a tab with "Allow access"
+- [ ] Allow access opens Settings; after allowing and returning, folders show
+- [ ] On Android 10 a normal permission dialog appears instead
+
+Home
+- [ ] Storage cards show real used and total sizes
+- [ ] Tapping a card opens a new tab right of Home and slides to it
+- [ ] Category tiles, arrow and eye icon still work (counts and New Files are sample data)
+
+Tabs
+- [ ] The Home pill has no X and cannot be closed
+- [ ] Opening a folder from Home adds a pill directly right of Home
+- [ ] Opening a second tab puts it right of Home, pushing the first to the right
+- [ ] Opening the same storage twice makes two tabs
+- [ ] Swiping right from a tab moves toward Home; swiping left goes to the next tab
+- [ ] Swiping works anywhere on the screen, including over the folder grid
+- [ ] Tapping a pill jumps to that tab
+- [ ] With many tabs the pill bar scrolls and the selected pill stays visible
+- [ ] X on a pill closes it; closing the selected tab lands on Home
+
+Browsing
+- [ ] Tapping a folder opens it in the same tab and the pill takes the folder name
+- [ ] Breadcrumb segments inside the tab root jump back up when tapped
+- [ ] Segments above the tab root look dimmer and do nothing
+- [ ] Back goes up one folder; at the tab's top level it closes the tab
+- [ ] Back on Home leaves the app
+- [ ] Empty folders show "This folder is empty"
+- [ ] Folders sort before files, both by name, dot files hidden
+
+Saving
+- [ ] Close and reopen the app: tabs, folders and the selected tab come back
+
+Theme
+- [ ] Light and dark both look right; rotating keeps the current state

@@ -4,8 +4,9 @@ A soft pastel file manager for Android, built with Kotlin and Jetpack Compose.
 
 ## Status
 
-**0.1.0 is a wireframe.** The Home and folder-browser layouts are in place with
-sample data. Nothing reads real files yet.
+**0.2.0** adds tabs and real folder browsing. Storage numbers and folders are real;
+the category counts and the New Files timeline on Home are still sample data.
+File actions, search, viewers and the tools are not built yet.
 
 ## Planned
 
@@ -37,12 +38,14 @@ To build locally, open the project in Android Studio.
 
 ```
 app/src/main/java/com/mochi/manager/
-  MainActivity.kt        entry point and simple screen switch
-  data/SampleData.kt     sample data for the wireframe
+  MainActivity.kt        entry point, permission refresh
+  data/                  storage volumes, file listing, permission, sample data
+  tabs/                  tab state and saving
+  ui/MochiApp.kt         pager: Home page plus one page per tab
   ui/theme/Theme.kt      Mochi light and dark palettes
-  ui/components/         top bar, folder icon
+  ui/components/         tab top bar, folder and file icons
   ui/home/               Home screen
-  ui/browser/            folder browser screen
+  ui/browser/            folder tab screen
 ```
 
 ## License

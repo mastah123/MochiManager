@@ -4,6 +4,26 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-19
+
+### Added
+- Fixed Home pill plus one tab pill per open folder; pills scroll when full and
+  the active pill stays in view.
+- Swipe left and right anywhere to switch tabs. New tabs always open right next
+  to Home, so swiping right leads back to Home.
+- X on a pill closes the tab. Back goes up one folder, and closes the tab at its
+  top level.
+- Opening the same folder twice makes a second tab.
+- Tabs and their folders are restored when the app is reopened.
+- Real folder browsing with folders first, name sorting, breadcrumb navigation
+  and soft pastel file icons.
+- Real storage numbers for internal storage and the SD card on Home.
+- All files access permission screen (Android 11+), read access on Android 10.
+
+### Changed
+- The top bar is now shared by all pages and holds the pills.
+- Home no longer has its own top bar.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added
