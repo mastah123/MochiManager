@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.15.0] - 2026-12-20
+
+### Added
+- Space Analyzer, part 1. Home's Analyze button opens an "Analyze" tab (pie icon, X).
+  - Scan screen with the animated SD circle and a ticking checklist.
+  - Results: storage ring with Picture, Audio, Video, APPs, Document and Others sizes;
+    "Analyze All" dropdown (all storage, Internal, SD card).
+  - Cards: App Associated Folder, Recently Created Files (last 7 days), All Files,
+    Junk Files (layout only), Large Files (100 MB and up), Recycle Bin Files.
+  - Details page for each card; tap a file to open it, a folder to open it in a new tab.
+- Refresh in the Home menu also rescans the Analyze tab.
+
+### Not yet (part 2)
+- Redundant Files, Duplicate Files, select mode and Delete in Analyze, Show in folder.
+
 ## [0.14.0] - 2026-12-20
 
 ### Added

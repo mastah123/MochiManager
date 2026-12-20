@@ -3,6 +3,7 @@ package com.mochi.manager.data
 /** Tab roots that are not real folders. */
 object SpecialRoots {
     const val RECYCLE = "special:recyclebin"
+    const val ANALYZE = "special:analyze"
 
     /** True for category tabs and other tabs that have no folder behind them. */
     fun isVirtual(rootPath: String): Boolean =

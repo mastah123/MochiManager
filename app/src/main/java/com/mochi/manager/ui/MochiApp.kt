@@ -30,6 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
+import androidx.compose.material.icons.filled.PieChart
+import com.mochi.manager.ui.analyze.AnalyzeScreen
+import com.mochi.manager.ui.analyze.AnalyzeState
 import com.mochi.manager.ui.windows.HistoryDialog
 import com.mochi.manager.ui.windows.HistoryEntry
 import com.mochi.manager.ui.windows.WindowsScreen
@@ -156,6 +159,7 @@ fun MochiApp(
     val selection = remember { SelectionState() }
     val drag = remember { DragState() }
     var menuOpen by remember { mutableStateOf(false) }
+    val analyze = remember { AnalyzeState() }
     var searching by remember { mutableStateOf(false) }
     var windowsOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
@@ -256,6 +260,16 @@ fun MochiApp(
             scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
         } else {
             tabs.open(SpecialRoots.RECYCLE, "Recycle Bin")
+            openRequest++
+        }
+    }
+
+    fun openAnalyze() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.ANALYZE }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(SpecialRoots.ANALYZE, "Analyze")
             openRequest++
         }
     }
@@ -377,6 +391,7 @@ fun MochiApp(
                     label = tabLabel(tab),
                     icon = when {
                         tab.rootPath == SpecialRoots.RECYCLE -> Icons.Filled.Delete
+                        tab.rootPath == SpecialRoots.ANALYZE -> Icons.Filled.PieChart
                         MediaKind.fromRoot(tab.rootPath) != null -> Icons.Filled.Folder
                         tab.currentPath == tab.rootPath -> Icons.Filled.SdCard
                         else -> Icons.Filled.Folder
@@ -520,6 +535,7 @@ fun MochiApp(
                         tabs.open(kind.rootPath, kind.label)
                         openRequest++
                     },
+                    onAnalyze = { openAnalyze() },
                     onOpenRecycleBin = { openRecycleBin() },
                     onOpenCloud = { showPage(PageIds.CLOUD) },
                 )
@@ -538,7 +554,22 @@ fun MochiApp(
             } else {
                 val tab = tabList.getOrNull(page - 1)
                 val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }
-                if (tab != null && tab.rootPath == SpecialRoots.RECYCLE) {
+                if (tab != null && tab.rootPath == SpecialRoots.ANALYZE) {
+                    AnalyzeScreen(
+                        state = analyze,
+                        storages = storages,
+                        hasAccess = hasAccess,
+                        refreshTick = homeTick,
+                        onRequestAccess = onRequestAccess,
+                        onOpenFile = { FileOpener.open(context, it, chooser = false) },
+                        onOpenFolder = { item ->
+                            tabs.open(item.path, item.name)
+                            openRequest++
+                        },
+                        onOpenBin = { openRecycleBin() },
+                        active = currentTab?.rootPath == SpecialRoots.ANALYZE,
+                    )
+                } else if (tab != null && tab.rootPath == SpecialRoots.RECYCLE) {
                     RecycleBinScreen(
                         tabId = tab.id,
                         hasAccess = hasAccess,

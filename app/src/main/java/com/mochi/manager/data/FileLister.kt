@@ -28,9 +28,12 @@ object FileLister {
             .toList()
     }
 
-    fun categoryOf(file: File): FileCategory {
-        if (file.isDirectory) return FileCategory.FOLDER
-        val extension = file.extension.lowercase()
+    fun categoryOf(file: File): FileCategory =
+        if (file.isDirectory) FileCategory.FOLDER else categoryOfName(file.name)
+
+    /** By extension only, with no disk access, so it is cheap for big scans. */
+    fun categoryOfName(name: String): FileCategory {
+        val extension = name.substringAfterLast('.', "").lowercase()
         return when {
             extension in images -> FileCategory.IMAGE
             extension in audio -> FileCategory.AUDIO

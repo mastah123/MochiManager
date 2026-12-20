@@ -75,6 +75,7 @@ fun HomeScreen(
     onOpenCategory: (MediaKind) -> Unit,
     onOpenRecycleBin: () -> Unit,
     onOpenCloud: () -> Unit,
+    onAnalyze: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Two rows show by default; the arrow reveals the rest.
@@ -88,7 +89,7 @@ fun HomeScreen(
             .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(bottom = bottomInset + 16.dp),
     ) {
-        item { HomeHeader(storages, onOpenStorage) }
+        item { HomeHeader(storages, onOpenStorage, onAnalyze) }
         item {
             CategoryGrid(
                 expanded = expanded,
@@ -107,7 +108,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeHeader(storages: List<StorageInfo>, onOpenStorage: (StorageInfo) -> Unit) {
+private fun HomeHeader(storages: List<StorageInfo>, onOpenStorage: (StorageInfo) -> Unit, onAnalyze: () -> Unit) {
     val mochi = LocalMochi.current
     Column(
         modifier = Modifier
@@ -147,7 +148,7 @@ private fun HomeHeader(storages: List<StorageInfo>, onOpenStorage: (StorageInfo)
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
                     .border(1.5.dp, mochi.onHeader, RoundedCornerShape(50))
-                    .clickable { }
+                    .clickable(onClick = onAnalyze)
                     .padding(horizontal = 28.dp, vertical = 10.dp),
             ) {
                 Text("Analyze", color = mochi.onHeader, fontSize = 18.sp)

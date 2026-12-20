@@ -213,3 +213,14 @@ Menu, windows, history, empty drop, path bar (0.14.0)
 - [ ] Drag marked items and release on empty space in a folder: "Move N items to <folder>?" Yes moves, No cancels
 - [ ] Releasing on empty space in the folder the items already came from does nothing
 - [ ] Releasing on empty space in a category tab does nothing
+
+Space Analyzer part 1 (0.15.0)
+- [ ] Analyze on Home opens an Analyze tab (pie icon, X); pressing it again jumps to the same tab
+- [ ] Scan screen shows the SD circle sweeping and the checklist ticking, then the results appear
+- [ ] Ring shows used % and the six sizes; they look plausible against Home's storage numbers
+- [ ] Analyze All dropdown switches to Internal or SD card and rescans
+- [ ] App Associated Folder, Recently Created Files, All Files, Large Files and Recycle Bin Files cards show real data
+- [ ] Details opens the full list for a card; Back or the arrow returns to the cards, a second Back closes the tab
+- [ ] Tap a file opens it; tap a folder opens it in a new tab; tap a Recycle Bin item opens the bin
+- [ ] Scan time on a full phone is acceptable (note how long it takes)
+- [ ] Junk Files card is layout only
