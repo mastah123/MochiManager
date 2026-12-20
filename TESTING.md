@@ -159,3 +159,12 @@ Thumbnails and tidier layout (0.9.0)
 - [ ] Only the active tab shows its name and X; the others are icon only
 - [ ] Tapping an icon-only tab switches to it; dragging items onto an icon-only tab still works
 - [ ] Select mode check circles still sit on thumbnails
+
+Start page, category select, drag bars (0.10.0)
+- [ ] Close the app on any tab and reopen: it opens on Home, with the earlier tabs still there
+- [ ] Long press a file in Music, Movies, APP and Images marks it; check circles appear
+- [ ] Copy, Cut, Delete, Rename, Open with, Share and Properties work from a category tab
+- [ ] Deleting from a category tab removes the item from the list right away
+- [ ] Long press a marked item in a category tab and drag it onto a folder tab pill: Move pop-up appears
+- [ ] While dragging, the select top bar turns back into the tab bar and the bottom bar disappears
+- [ ] After dropping or cancelling, the select bars return (or select mode ends after a move)

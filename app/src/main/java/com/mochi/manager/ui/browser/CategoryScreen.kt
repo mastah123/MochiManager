@@ -24,6 +24,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochi.manager.data.FileItem
+import androidx.compose.runtime.LaunchedEffect
+import com.mochi.manager.ui.components.SelectableFileCell
+import com.mochi.manager.ui.ops.DragState
+import com.mochi.manager.ui.ops.SelectionState
+import java.io.File
 import com.mochi.manager.data.FileOpener
 import com.mochi.manager.data.MediaCategories
 import com.mochi.manager.data.MediaKind
@@ -35,15 +40,23 @@ import kotlinx.coroutines.withContext
 @Composable
 fun CategoryScreen(
     kind: MediaKind,
+    tabId: Long,
     hasAccess: Boolean,
     onRequestAccess: () -> Unit,
+    selection: SelectionState,
+    drag: DragState,
+    refreshTick: Int,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val files by produceState<List<FileItem>?>(null, kind, hasAccess) {
-        value = null
-        value = if (hasAccess) withContext(Dispatchers.IO) { MediaCategories.list(context, kind) } else emptyList()
+    val files by produceState<List<FileItem>?>(null, kind, hasAccess, refreshTick) {
+        // Files deleted or moved can linger in MediaStore for a while, so check they still exist.
+        value = if (hasAccess) {
+            withContext(Dispatchers.IO) { MediaCategories.list(context, kind).filter { File(it.path).exists() } }
+        } else {
+            emptyList()
+        }
     }
 
     Column(
@@ -58,6 +71,7 @@ fun CategoryScreen(
                 CircularProgressIndicator(color = LocalMochi.current.ring)
             }
         } else {
+            LaunchedEffect(list) { selection.visible = list.map { it.path } }
             Text(
                 "${kind.label} · ${list.size} files",
                 fontSize = 16.sp,
@@ -80,7 +94,24 @@ fun CategoryScreen(
                         bottom = bottomInset + 16.dp,
                     ),
                 ) {
-                    items(list, key = { it.path }) { item -> FileCell(item) { FileOpener.open(context, item.path, chooser = false) } }
+                    items(list, key = { it.path }) { item ->
+                        SelectableFileCell(
+                            item = item,
+                            tabId = tabId,
+                            drag = drag,
+                            markedPaths = { selection.ordered() },
+                            selecting = selection.active,
+                            selected = item.path in selection.selected,
+                            onClick = {
+                                if (selection.active) {
+                                    selection.toggle(tabId, item.path)
+                                } else {
+                                    FileOpener.open(context, item.path, chooser = false)
+                                }
+                            },
+                            onLongClick = { selection.toggle(tabId, item.path) },
+                        )
+                    }
                 }
             }
         }

@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-20
+
+### Added
+- Select mode and drag and drop in the Music, Movies, APP and Images tabs
+  (long press marks, long press a marked item to drag, delete, copy, cut, share and more work there too).
+
+### Changed
+- The app always opens on Home. Opened tabs are still restored, just not selected.
+- While dragging marked items, the select bars hide and the tab bar comes back so you can drop on a tab.
+- Category tabs refresh after file operations and hide files that no longer exist.
+
 ## [0.9.0] - 2026-12-20
 
 ### Added

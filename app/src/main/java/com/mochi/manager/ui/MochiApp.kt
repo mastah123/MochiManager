@@ -116,7 +116,7 @@ fun MochiApp(
     val tabList = tabs.tabs
     // Pages: Home, opened tabs, then the fixed Local and Cloud Drive pages.
     val pagerState = rememberPagerState(
-        initialPage = tabs.savedPage.coerceIn(0, tabList.size + 2),
+        initialPage = 0, // always start on Home; the opened tabs are still restored
         pageCount = { tabList.size + 3 },
     )
     val scope = rememberCoroutineScope()
@@ -317,7 +317,8 @@ fun MochiApp(
                 .background(mochi.headerStart)
                 .statusBarsPadding(),
         ) {
-            if (selection.active) {
+            // While dragging, the tab bar comes back so items can be dropped on a tab.
+            if (selection.active && !drag.dragging) {
                 SelectionTopBar(
                     count = selection.selected.size,
                     total = selection.visible.size,
@@ -420,8 +421,12 @@ fun MochiApp(
                 } else if (tab != null && kind != null) {
                     CategoryScreen(
                         kind = kind,
+                        tabId = tab.id,
                         hasAccess = hasAccess,
                         onRequestAccess = onRequestAccess,
+                        selection = selection,
+                        drag = drag,
+                        refreshTick = refreshTick,
                     )
                 } else if (tab != null) {
                     BrowserScreen(
@@ -437,7 +442,9 @@ fun MochiApp(
             }
         }
         val cb = clipboard
-        if (selection.active && inBin) {
+        if (drag.dragging) {
+            // No bottom bar while dragging, so the whole screen is a drop area.
+        } else if (selection.active && inBin) {
             BinBottomBar(
                 onRestore = {
                     val ids = selection.ordered()
