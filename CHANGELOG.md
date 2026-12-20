@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.13.0] - 2026-12-20
+
+### Added
+- Documents (PDF, Office, text files) is a real category with a count; the tile opens a Documents tab.
+- Local and Cloud Drive tabs now have an X. It only hides them. Side menu > Local brings Local back,
+  and the Cloud Drive tile on Home (behind the arrow) brings Cloud Drive back. The choice is remembered.
+
+### Changed
+- Swipe loop rebuilt: the pager now has a copy of the last tab in front of Home and a copy of Home
+  after the last tab. Swiping right on Home slides onto the last tab, and swiping left on the last
+  tab slides onto Home, then the pager silently jumps to the real page. Works with any number of tabs.
+
 ## [0.12.0] - 2026-12-20
 
 ### Added

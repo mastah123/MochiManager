@@ -192,3 +192,13 @@ Home tiles and swipe loop (0.12.0)
 - [ ] On Home, swipe right and let go: it goes to the last tab (Cloud Drive)
 - [ ] On the last tab, swipe left and let go: it goes to Home
 - [ ] A normal swipe between middle tabs still works, and nothing jumps in the middle of a list
+
+Loop, closable Local and Cloud, Documents (0.13.0)
+- [ ] On Home, swipe right: it slides onto the last tab; on the last tab, swipe left: it slides onto Home
+- [ ] The loop works with no extra tabs, with several tabs, and after closing Local or Cloud Drive
+- [ ] Closing Local or Cloud Drive with X hides it and lands on Home; the other one becomes the last tab
+- [ ] Side menu > Local brings Local back and opens it; the Cloud Drive tile on Home brings Cloud Drive back
+- [ ] Closed state survives closing the app
+- [ ] With only Home open there is no loop (one page)
+- [ ] Documents tile shows a count and opens a list of PDF, Office and text files
+- [ ] Select mode, open and drag also work in the Documents tab

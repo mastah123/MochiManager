@@ -33,7 +33,7 @@ data class Category(
     val action: HomeAction? = null,
 )
 
-enum class HomeAction { RECYCLE_BIN }
+enum class HomeAction { RECYCLE_BIN, CLOUD }
 
 data class NewFilesGroup(
     val time: String,
@@ -50,13 +50,13 @@ object SampleData {
         Category("APP", Icons.Filled.Android, kind = MediaKind.APPS),
         Category("Images", Icons.Filled.Image, kind = MediaKind.IMAGES),
         // Second row, always visible.
-        Category("Documents", Icons.Filled.Description),
+        Category("Documents", Icons.Filled.Description, kind = MediaKind.DOCS),
         Category("Cleaner", Icons.Filled.CleaningServices),
         Category("Logger", Icons.Filled.History, "47", badgeRed = true),
         Category("Recycle Bin", Icons.Filled.Delete, action = HomeAction.RECYCLE_BIN),
         // Behind the arrow.
         Category("Note Editor", Icons.Filled.EditNote),
-        Category("Cloud Drive", Icons.Filled.Cloud, "NEW", badgeRed = true),
+        Category("Cloud Drive", Icons.Filled.Cloud, "NEW", badgeRed = true, action = HomeAction.CLOUD),
         Category("Network", Icons.Filled.Router),
         Category("Downloader", Icons.Filled.Download),
         Category("View on PC", Icons.Filled.Computer),

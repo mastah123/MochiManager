@@ -122,10 +122,27 @@ fun MochiApp(
     }
     val tabList = tabs.tabs
     val density = LocalContext.current.resources.displayMetrics.density
-    // Pages: Home, opened tabs, then the fixed Local and Cloud Drive pages.
+    // Real pages, in order: Home, opened tabs, then Local and Cloud Drive (each can be closed).
+    val pageIds = buildList {
+        add(PageIds.HOME)
+        tabList.forEach { add(it.id) }
+        if (settings.showLocal) add(PageIds.LOCAL)
+        if (settings.showCloud) add(PageIds.CLOUD)
+    }
+    val realCount = pageIds.size
+    // With more than one page the pager gets a copy of the last page in front and a copy
+    // of Home behind. Swiping onto a copy looks like looping; once it settles, the pager
+    // jumps to the real page, which looks identical.
+    val loop = realCount > 1
+    val off = if (loop) 1 else 0
+    fun toReal(p: Int): Int = if (!loop) p else when (p) {
+        0 -> realCount - 1
+        realCount + 1 -> 0
+        else -> p - 1
+    }
     val pagerState = rememberPagerState(
-        initialPage = 0, // always start on Home; the opened tabs are still restored
-        pageCount = { tabList.size + 3 },
+        initialPage = off, // always start on Home; the opened tabs are still restored
+        pageCount = { realCount + 2 * off },
     )
     val scope = rememberCoroutineScope()
     var openRequest by remember { mutableIntStateOf(0) }
@@ -141,10 +158,12 @@ fun MochiApp(
     var refreshTick by remember { mutableIntStateOf(0) }
 
     val tabCount = tabList.size
-    val localPage = tabCount + 1
-    val cloudPage = tabCount + 2
+    val localPage = pageIds.indexOf(PageIds.LOCAL)
+    val cloudPage = pageIds.indexOf(PageIds.CLOUD)
     val localTab = FolderTab(PageIds.LOCAL, tabs.localRoot, tabs.localPath, "Local")
-    val currentPage = pagerState.currentPage
+    val currentPage = toReal(pagerState.currentPage)
+    // Slide to a page by its id once it exists (used when a closed page is reopened).
+    var gotoId by remember { mutableStateOf<Long?>(null) }
     val currentTab: FolderTab? = when {
         currentPage in 1..tabCount -> tabList[currentPage - 1]
         currentPage == localPage -> localTab
@@ -155,14 +174,29 @@ fun MochiApp(
 
     // A new tab is added next to Home; once it is composed, slide over to it.
     LaunchedEffect(openRequest) {
-        if (openRequest > 0) pagerState.animateScrollToPage(1)
+        if (openRequest > 0) pagerState.animateScrollToPage(1 + off)
     }
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect { tabs.saveSelected(it) }
+    LaunchedEffect(gotoId, realCount) {
+        val id = gotoId ?: return@LaunchedEffect
+        val real = pageIds.indexOf(id)
+        if (real >= 0) {
+            gotoId = null
+            pagerState.animateScrollToPage(real + off)
+        }
+    }
+    // Landed on a copy: jump to the real page it stands for.
+    LaunchedEffect(pagerState, loop, realCount) {
+        if (!loop) return@LaunchedEffect
+        snapshotFlow { pagerState.settledPage }.collect { p ->
+            if (p == 0) pagerState.scrollToPage(realCount) else if (p == realCount + 1) pagerState.scrollToPage(1)
+        }
+    }
+    LaunchedEffect(pagerState, loop) {
+        snapshotFlow { toReal(pagerState.currentPage) }.collect { tabs.saveSelected(it) }
     }
     // Marks belong to one folder in one tab, so leaving it clears them
     // (except while dragging, when hovering a pill may switch tabs).
-    LaunchedEffect(pagerState.currentPage, currentTab?.currentPath) {
+    LaunchedEffect(currentPage, currentTab?.currentPath) {
         if (!drag.dragging) selection.clear()
     }
     // What each drop target stands for, and what to do when items land on one.
@@ -187,58 +221,38 @@ fun MochiApp(
     LaunchedEffect(hovered) {
         if (hovered is DropTarget.Pill) {
             delay(600)
-            val index = tabList.indexOfFirst { it.id == hovered.id }
-            val target = when {
-                hovered.id == PageIds.HOME -> 0
-                hovered.id == PageIds.LOCAL -> localPage
-                hovered.id == PageIds.CLOUD -> cloudPage
-                index >= 0 -> index + 1
-                else -> -1
-            }
-            if (target >= 0 && target != pagerState.currentPage) pagerState.animateScrollToPage(target)
+            val target = pageIds.indexOf(hovered.id)
+            if (target >= 0 && target != currentPage) pagerState.animateScrollToPage(target + off)
         }
     }
 
     fun openRecycleBin() {
         val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.RECYCLE }
         if (existing >= 0) {
-            scope.launch { pagerState.animateScrollToPage(existing + 1) }
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
         } else {
             tabs.open(SpecialRoots.RECYCLE, "Recycle Bin")
             openRequest++
         }
     }
 
-    // The pager passes on the swipe it can't use at either end. The jump happens once
-    // the finger is up and the pager has settled: starting it mid-drag is cancelled by
-    // the drag itself, which is why the loop used to do nothing.
-    val loopConnection = remember {
-        object : NestedScrollConnection {
-            var pulled = 0f
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || drag.dragging) return Offset.Zero
-                val last = pagerState.pageCount - 1
-                val page = pagerState.currentPage
-                val x = available.x
-                if ((x > 0f && page == 0) || (x < 0f && page == last)) pulled += x else pulled = 0f
-                return Offset.Zero
-            }
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                val last = pagerState.pageCount - 1
-                val page = pagerState.currentPage
-                val far = abs(pulled) > 24 * density
-                if (far && pulled > 0f && page == 0) pagerState.animateScrollToPage(last)
-                else if (far && pulled < 0f && page == last) pagerState.animateScrollToPage(0)
-                pulled = 0f
-                return Velocity.Zero
-            }
+    // Closing Local or Cloud Drive only hides the page; the side menu and Home bring it back.
+    fun hidePage(id: Long) {
+        scope.launch {
+            if (pageIds.getOrNull(currentPage) == id) pagerState.scrollToPage(off)
+            if (id == PageIds.LOCAL) settings.updateShowLocal(false) else settings.updateShowCloud(false)
         }
+    }
+
+    fun showPage(id: Long) {
+        if (id == PageIds.LOCAL) settings.updateShowLocal(true) else settings.updateShowCloud(true)
+        gotoId = id
     }
 
     fun closeTab(id: Long) {
         scope.launch {
             val index = tabList.indexOfFirst { it.id == id }
-            if (index >= 0 && index + 1 == pagerState.currentPage) pagerState.scrollToPage(0)
+            if (index >= 0 && index + 1 == currentPage) pagerState.scrollToPage(off)
             tabs.close(id)
         }
     }
@@ -303,14 +317,14 @@ fun MochiApp(
     BackHandler(enabled = currentPage != 0) {
         val tab = currentTab
         if (tab == null) {
-            scope.launch { pagerState.animateScrollToPage(0) }
+            scope.launch { pagerState.animateScrollToPage(off) }
         } else {
             val parent = File(tab.currentPath).parent
             val isLocal = tab.id == PageIds.LOCAL
             if (tab.currentPath != tab.rootPath && parent != null) {
                 if (isLocal) tabs.navigateLocal(parent) else tabs.navigate(tab.id, parent)
             } else if (isLocal) {
-                scope.launch { pagerState.animateScrollToPage(0) }
+                scope.launch { pagerState.animateScrollToPage(off) }
             } else {
                 closeTab(tab.id)
             }
@@ -338,8 +352,8 @@ fun MochiApp(
                 ),
             )
         }
-        add(TabPill(PageIds.LOCAL, "Local", Icons.Filled.SdCard, closable = false))
-        add(TabPill(PageIds.CLOUD, "Cloud Drive", Icons.Filled.Cloud, closable = false))
+        if (settings.showLocal) add(TabPill(PageIds.LOCAL, "Local", Icons.Filled.SdCard, closable = true))
+        if (settings.showCloud) add(TabPill(PageIds.CLOUD, "Cloud Drive", Icons.Filled.Cloud, closable = true))
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -372,9 +386,15 @@ fun MochiApp(
             } else {
                 TabTopBar(
                     pills = pills,
-                    selectedPage = pagerState.currentPage,
-                    onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page) } },
-                    onClose = { page -> tabList.getOrNull(page - 1)?.let { closeTab(it.id) } },
+                    selectedPage = currentPage,
+                    onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page + off) } },
+                    onClose = { page ->
+                        when {
+                            page in 1..tabCount -> closeTab(tabList[page - 1].id)
+                            page == localPage -> hidePage(PageIds.LOCAL)
+                            page == cloudPage -> hidePage(PageIds.CLOUD)
+                        }
+                    },
                     drag = drag,
                     onMenu = { menuOpen = true },
                     onSearch = {
@@ -406,22 +426,16 @@ fun MochiApp(
             // While dragging, swiping is off and every tab stays alive so the
             // gesture survives a tab switch.
             userScrollEnabled = !drag.dragging,
-            beyondViewportPageCount = if (drag.dragging) tabList.size else 0,
+            beyondViewportPageCount = if (drag.dragging) realCount else 0,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth()
-                // Swiping past either end loops around: right on Home goes to the
-                // last tab, left on the last tab goes to Home.
-                .nestedScroll(loopConnection),
-            key = { page ->
-                when {
-                    page == 0 -> PageIds.HOME
-                    page <= tabList.size -> tabList[page - 1].id
-                    page == tabList.size + 1 -> PageIds.LOCAL
-                    else -> PageIds.CLOUD
-                }
+                .fillMaxWidth(),
+            key = { p ->
+                val id = pageIds.getOrNull(toReal(p)) ?: p.toLong()
+                if (loop && (p == 0 || p == realCount + 1)) id + 100_000_000L else id
             },
-        ) { page ->
+        ) { pagerPage ->
+            val page = toReal(pagerPage)
             if (page == 0) {
                 HomeScreen(
                     storages = storages,
@@ -435,8 +449,9 @@ fun MochiApp(
                         openRequest++
                     },
                     onOpenRecycleBin = { openRecycleBin() },
+                    onOpenCloud = { showPage(PageIds.CLOUD) },
                 )
-            } else if (page == tabList.size + 1) {
+            } else if (page == localPage) {
                 BrowserScreen(
                     tab = localTab,
                     hasAccess = hasAccess,
@@ -446,7 +461,7 @@ fun MochiApp(
                     drag = drag,
                     refreshTick = refreshTick,
                 )
-            } else if (page == tabList.size + 2) {
+            } else if (page == cloudPage) {
                 CloudScreen()
             } else {
                 val tab = tabList.getOrNull(page - 1)
@@ -542,6 +557,10 @@ fun MochiApp(
         onOpenRecycleBin = {
             menuOpen = false
             openRecycleBin()
+        },
+        onOpenLocal = {
+            menuOpen = false
+            showPage(PageIds.LOCAL)
         },
     )
     }

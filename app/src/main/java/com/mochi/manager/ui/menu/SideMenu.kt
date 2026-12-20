@@ -75,6 +75,7 @@ fun SideMenu(
     recycleBin: Boolean,
     onRecycleBinChange: (Boolean) -> Unit,
     onOpenRecycleBin: () -> Unit,
+    onOpenLocal: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val progress by animateFloatAsState(if (open) 1f else 0f, label = "menu")
@@ -148,7 +149,7 @@ fun SideMenu(
                     .navigationBarsPadding()
                     .padding(vertical = 8.dp),
             ) {
-                MenuContent(recycleBin, onRecycleBinChange, onOpenRecycleBin)
+                MenuContent(recycleBin, onRecycleBinChange, onOpenRecycleBin, onOpenLocal)
             }
         }
     }
@@ -159,6 +160,7 @@ private fun MenuContent(
     recycleBin: Boolean,
     onRecycleBinChange: (Boolean) -> Unit,
     onOpenRecycleBin: () -> Unit,
+    onOpenLocal: () -> Unit,
 ) {
     val tiles = LocalMochi.current.tiles
     var folderIcons by remember { mutableStateOf(true) }
@@ -168,7 +170,7 @@ private fun MenuContent(
     MenuRow(Icons.Filled.Palette, "Theme", tiles[0])
     MenuRow(Icons.Filled.TouchApp, "Swipe", tiles[3])
     MenuRow(Icons.Filled.Star, "Favorite", tiles[4], expandable = true)
-    MenuRow(Icons.Filled.PhoneAndroid, "Local", tiles[2], expandable = true)
+    MenuRow(Icons.Filled.PhoneAndroid, "Local", tiles[2], expandable = true, onClick = onOpenLocal)
     MenuRow(Icons.Filled.Layers, "Library", tiles[6], expandable = true)
     MenuRow(Icons.Filled.Router, "Network", tiles[5], expandable = true)
     MenuRow(Icons.Filled.Build, "Tools", tiles[1], expandable = true)

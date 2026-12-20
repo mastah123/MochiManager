@@ -74,6 +74,7 @@ fun HomeScreen(
     onOpenStorage: (StorageInfo) -> Unit,
     onOpenCategory: (MediaKind) -> Unit,
     onOpenRecycleBin: () -> Unit,
+    onOpenCloud: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Two rows show by default; the arrow reveals the rest.
@@ -95,6 +96,7 @@ fun HomeScreen(
                 counts = counts,
                 onOpenCategory = onOpenCategory,
                 onOpenRecycleBin = onOpenRecycleBin,
+                onOpenCloud = onOpenCloud,
             )
         }
         item { NewFilesHeader(visible = showNewFiles, onToggle = { showNewFiles = !showNewFiles }) }
@@ -218,6 +220,7 @@ private fun CategoryGrid(
     counts: Map<MediaKind, Int>,
     onOpenCategory: (MediaKind) -> Unit,
     onOpenRecycleBin: () -> Unit,
+    onOpenCloud: () -> Unit,
 ) {
     val rows = SampleData.categories.chunked(4)
     val visibleRows = if (expanded) rows else rows.take(2)
@@ -250,6 +253,8 @@ private fun CategoryGrid(
                                 onOpenCategory(kind)
                             } else if (category.action == HomeAction.RECYCLE_BIN) {
                                 onOpenRecycleBin()
+                            } else if (category.action == HomeAction.CLOUD) {
+                                onOpenCloud()
                             }
                         },
                         modifier = Modifier.weight(1f),

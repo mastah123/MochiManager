@@ -10,7 +10,8 @@ enum class MediaKind(val label: String, val fileCategory: FileCategory) {
     MUSIC("Music", FileCategory.AUDIO),
     MOVIES("Movies", FileCategory.VIDEO),
     APPS("APP", FileCategory.APP),
-    IMAGES("Images", FileCategory.IMAGE);
+    IMAGES("Images", FileCategory.IMAGE),
+    DOCS("Documents", FileCategory.TEXT);
 
     /** Tabs store this in place of a folder path. */
     val rootPath: String get() = ROOT_PREFIX + name
@@ -39,6 +40,19 @@ object MediaCategories {
             MediaKind.MOVIES -> "$type=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString())
             MediaKind.IMAGES -> "$type=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString())
             MediaKind.APPS -> "${MediaStore.Files.FileColumns.MIME_TYPE}=?" to arrayOf(APK_MIME)
+            MediaKind.DOCS -> {
+                val mime = MediaStore.Files.FileColumns.MIME_TYPE
+                "($mime LIKE ? OR $mime LIKE ? OR $mime LIKE ? OR $mime IN (?,?,?,?,?))" to arrayOf(
+                    "text/%",
+                    "application/vnd.openxmlformats%",
+                    "application/vnd.oasis.opendocument%",
+                    "application/pdf",
+                    "application/msword",
+                    "application/vnd.ms-excel",
+                    "application/vnd.ms-powerpoint",
+                    "application/rtf",
+                )
+            }
         }
     }
 
