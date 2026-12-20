@@ -224,3 +224,14 @@ Space Analyzer part 1 (0.15.0)
 - [ ] Tap a file opens it; tap a folder opens it in a new tab; tap a Recycle Bin item opens the bin
 - [ ] Scan time on a full phone is acceptable (note how long it takes)
 - [ ] Junk Files card is layout only
+
+Space Analyzer part 2 (0.16.0)
+- [ ] Scan shows "Comparing files..." and the checklist now has Redundant Files and Duplicate Files
+- [ ] Redundant Files card shows an item count; Details lists .tmp/.log files, empty files and folders, APK installers
+- [ ] Duplicate Files card shows the space that can be freed; Details groups identical files ("3 copies · 1.2 MB each")
+- [ ] Copy a file twice somewhere, rescan with Refresh in the Home menu: the copies appear as a group
+- [ ] Long press marks rows in a Details list; check circles appear; Delete asks first and honours the Recycle Bin switch
+- [ ] After Delete the items vanish from the list and from the other cards, and the totals shrink
+- [ ] Show in folder (one item marked) opens its folder in a new tab
+- [ ] Deleting a duplicate leaves the other copy untouched
+- [ ] Recycle Bin Files rows are not selectable and open the bin

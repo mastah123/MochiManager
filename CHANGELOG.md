@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.16.0] - 2026-12-20
+
+### Added
+- Space Analyzer, part 2.
+  - Redundant Files card and Details: .tmp and .log files, empty files, empty folders and APK installers.
+  - Duplicate Files card and Details: files with identical content (same size, then the first
+    8 KB, then the whole file), grouped, with the space that deleting the extras would free.
+    Files under 10 KB, hidden files and `Android/` are left out.
+  - Select mode in the Details lists (long press marks) with Delete and Show in folder.
+    Delete follows the Recycle Bin switch; deleted items disappear from every card.
+  - The scan screen shows "Comparing files..." and two more checklist items.
+
 ## [0.15.0] - 2026-12-20
 
 ### Added

@@ -32,6 +32,7 @@ import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
 import androidx.compose.material.icons.filled.PieChart
 import com.mochi.manager.ui.analyze.AnalyzeScreen
+import com.mochi.manager.ui.analyze.AnalyzeBottomBar
 import com.mochi.manager.ui.analyze.AnalyzeState
 import com.mochi.manager.ui.windows.HistoryDialog
 import com.mochi.manager.ui.windows.HistoryEntry
@@ -183,6 +184,7 @@ fun MochiApp(
     }
     val currentIsFolder = currentTab != null && !SpecialRoots.isVirtual(currentTab.rootPath)
     val inBin = currentTab?.rootPath == SpecialRoots.RECYCLE
+    val inAnalyze = currentTab?.rootPath == SpecialRoots.ANALYZE
 
     // A new tab is added next to Home; once it is composed, slide over to it.
     LaunchedEffect(openRequest) {
@@ -568,6 +570,8 @@ fun MochiApp(
                         },
                         onOpenBin = { openRecycleBin() },
                         active = currentTab?.rootPath == SpecialRoots.ANALYZE,
+                        tabId = tab.id,
+                        selection = selection,
                     )
                 } else if (tab != null && tab.rootPath == SpecialRoots.RECYCLE) {
                     RecycleBinScreen(
@@ -619,6 +623,21 @@ fun MochiApp(
                     }
                 },
                 onDeleteForever = { dialog = OpDialog.DeleteForever(selection.ordered()) },
+            )
+        } else if (selection.active && inAnalyze) {
+            AnalyzeBottomBar(
+                canShow = selection.selected.size == 1,
+                onDelete = { dialog = OpDialog.Delete(selection.ordered()) },
+                onShow = {
+                    selection.ordered().singleOrNull()?.let { path ->
+                        val parent = File(path).parent
+                        if (parent != null) {
+                            selection.clear()
+                            tabs.open(parent, File(parent).name.ifEmpty { parent })
+                            openRequest++
+                        }
+                    }
+                },
             )
         } else if (selection.active) {
             SelectionBottomBar(
@@ -719,6 +738,7 @@ fun MochiApp(
                         if (toBin) Trash.moveToTrash(open.paths, volumeRoots) else FileOps.delete(open.paths)
                     }
                     selection.clear()
+                    analyze.prune(open.paths.toSet())
                     refreshTick++
                     report(if (toBin) "Moved to Recycle Bin:" else "Deleted", result)
                 }

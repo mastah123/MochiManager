@@ -38,6 +38,11 @@ data class AnalyzeResult(
     val appFolders: List<SizedFile>,
     val trash: List<SizedFile>,
     val trashTotal: Long,
+    val redundant: List<SizedFile>,
+    val redundantTotal: Long,
+    /** Each group holds files with identical content. */
+    val dupGroups: List<List<SizedFile>>,
+    val dupWasted: Long,
 )
 
 /** Walks the chosen storages once and collects everything the Analyze tab shows. Blocking. */
@@ -46,6 +51,8 @@ object Analyzer {
     private const val RECENT_DAYS = 7
     private const val DAY_MS = 24L * 60 * 60 * 1000
     private const val LIST_CAP = 200
+    private const val MIN_DUP_BYTES = 10L * 1024
+    private const val HEAD_BYTES = 8L * 1024
 
     private val standardDirs = setOf(
         "dcim", "download", "downloads", "pictures", "movies", "music", "documents", "alarms",
@@ -75,6 +82,7 @@ object Analyzer {
         storages: List<Pair<String, String>>,
         isActive: () -> Boolean,
         onProgress: (Int) -> Unit,
+        onComparing: () -> Unit = {},
     ): AnalyzeResult {
         val typeBytes = LongArray(SizeType.entries.size)
         val large = ArrayList<SizedFile>()
@@ -85,6 +93,9 @@ object Analyzer {
         val top = HashMap<String, Long>()
         val topIsDir = HashSet<String>()
         val storageSizes = ArrayList<SizedFile>()
+        val redundant = ArrayList<SizedFile>()
+        var redundantTotal = 0L
+        val bySize = HashMap<Long, MutableList<String>>()
         var count = 0
 
         for ((rawRoot, title) in storages) {
@@ -122,6 +133,21 @@ object Analyzer {
                             largeTotal += size
                         }
                         val hidden = relative.startsWith(".") || relative.contains("/.")
+                        val appData = relative.startsWith("Android/")
+                        if (!hidden && !appData) {
+                            val ext = name.substringAfterLast('.', "").lowercase()
+                            val reason = when {
+                                ext == "tmp" || ext == "log" -> "Temporary file"
+                                ext == "apk" -> "APK installer"
+                                size == 0L -> "Empty file"
+                                else -> null
+                            }
+                            if (reason != null) {
+                                redundant.add(SizedFile(path, name, size, modified, false, reason))
+                                redundantTotal += size
+                            }
+                            if (size >= MIN_DUP_BYTES) bySize.getOrPut(size) { ArrayList() }.add(path)
+                        }
                         if (modified >= cutoff && !hidden && !relative.startsWith("Android/")) {
                             recent.add(SizedFile(path, name, size, modified))
                             recentTotal += size
@@ -134,6 +160,19 @@ object Analyzer {
                         return FileVisitResult.CONTINUE
                     }
 
+                    override fun postVisitDirectory(dir: Path, exc: IOException?): FileVisitResult {
+                        val name = dir.fileName?.toString() ?: return FileVisitResult.CONTINUE
+                        if (dir != start && !name.startsWith(".")) {
+                            val relative = dir.toString().removePrefix(root).trimStart('/')
+                            if (!relative.startsWith("Android") && !relative.contains("/.") &&
+                                dir.toFile().list()?.isEmpty() == true
+                            ) {
+                                redundant.add(SizedFile(dir.toString(), name, 0L, 0L, true, "Empty folder"))
+                            }
+                        }
+                        return FileVisitResult.CONTINUE
+                    }
+
                     override fun visitFileFailed(file: Path, exc: IOException): FileVisitResult =
                         FileVisitResult.CONTINUE
                 },
@@ -141,6 +180,24 @@ object Analyzer {
             storageSizes.add(SizedFile(root, title, rootTotal, isDirectory = true, note = root))
         }
         onProgress(count)
+        onComparing()
+
+        // Same size first, then the first few KB, then the whole file.
+        val groups = ArrayList<List<SizedFile>>()
+        var wasted = 0L
+        for ((size, paths) in bySize) {
+            if (paths.size < 2) continue
+            if (!isActive()) break
+            for (sameHead in paths.groupBy { hashOf(it, HEAD_BYTES, isActive) }.values) {
+                if (sameHead.size < 2) continue
+                for (same in sameHead.groupBy { hashOf(it, Long.MAX_VALUE, isActive) }.values) {
+                    if (same.size < 2) continue
+                    groups.add(same.map { SizedFile(it, File(it).name, size, File(it).lastModified()) })
+                    wasted += size * (same.size - 1)
+                }
+            }
+        }
+        groups.sortByDescending { it[0].size * (it.size - 1) }
 
         val topLevel = top.map { (path, size) ->
             SizedFile(path, File(path).name, size, isDirectory = path in topIsDir)
@@ -178,6 +235,29 @@ object Analyzer {
             appFolders = appFolders.take(LIST_CAP),
             trash = trash,
             trashTotal = trash.sumOf { it.size },
+            redundant = redundant.sortedByDescending { it.size }.take(500),
+            redundantTotal = redundantTotal,
+            dupGroups = groups.take(100),
+            dupWasted = wasted,
         )
+    }
+
+    /** SHA-1 of the first [limit] bytes; a unique marker when the file can't be read. */
+    private fun hashOf(path: String, limit: Long, isActive: () -> Boolean): String = try {
+        val digest = java.security.MessageDigest.getInstance("SHA-1")
+        val buffer = ByteArray(64 * 1024)
+        var left = limit
+        File(path).inputStream().use { input ->
+            while (left > 0) {
+                if (!isActive()) return "stopped:$path"
+                val read = input.read(buffer, 0, minOf(buffer.size.toLong(), left).toInt())
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+                left -= read
+            }
+        }
+        digest.digest().joinToString("") { "%02x".format(it) }
+    } catch (e: Exception) {
+        "error:$path"
     }
 }

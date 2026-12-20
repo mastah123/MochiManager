@@ -31,6 +31,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import com.mochi.manager.ui.components.CheckCircle
+import com.mochi.manager.ui.ops.BottomAction
+import com.mochi.manager.ui.ops.SelectionState
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.SdCard
@@ -87,6 +94,8 @@ enum class AnalyzeDetail(val title: String) {
     ALL("All Files"),
     APPS("App Associated Folder"),
     TRASH("Recycle Bin Files"),
+    REDUNDANT("Redundant Files"),
+    DUPLICATE("Duplicate Files"),
 }
 
 /** Lives as long as the Analyze tab, so the scan is not repeated when you switch tabs. */
@@ -98,12 +107,32 @@ class AnalyzeState {
     var ticks by mutableIntStateOf(0)
     var reveal by mutableStateOf(false)
     var detail by mutableStateOf<AnalyzeDetail?>(null)
+    var comparing by mutableStateOf(false)
+
+    /** Drops deleted items (and anything inside deleted folders) from every list. */
+    fun prune(paths: Set<String>) {
+        val r = result ?: return
+        fun gone(p: String) = paths.any { p == it || p.startsWith("$it/") }
+        fun List<SizedFile>.kept() = filter { !gone(it.path) }
+        fun List<SizedFile>.removed() = filter { gone(it.path) }.sumOf { it.size }
+        val groups = r.dupGroups.map { it.kept() }.filter { it.size >= 2 }
+        result = r.copy(
+            large = r.large.kept(), largeTotal = r.largeTotal - r.large.removed(),
+            recent = r.recent.kept(), recentTotal = r.recentTotal - r.recent.removed(),
+            topLevel = r.topLevel.kept(), allTotal = r.allTotal - r.topLevel.removed(),
+            appFolders = r.appFolders.kept(),
+            redundant = r.redundant.kept(), redundantTotal = r.redundantTotal - r.redundant.removed(),
+            dupGroups = groups, dupWasted = groups.sumOf { it[0].size * (it.size - 1) },
+        )
+    }
 }
 
 private val checklist = listOf(
     "Large Files",
     "Recently Created Files",
     "All Files",
+    "Redundant Files",
+    "Duplicate Files",
     "App Associated Folder",
     "Recycle Bin Files",
 )
@@ -129,6 +158,8 @@ fun AnalyzeScreen(
     onOpenFolder: (SizedFile) -> Unit,
     onOpenBin: () -> Unit,
     active: Boolean,
+    tabId: Long,
+    selection: SelectionState,
     modifier: Modifier = Modifier,
 ) {
     val chosen = if (state.scopeIndex == 0) storages else listOfNotNull(storages.getOrNull(state.scopeIndex - 1))
@@ -138,10 +169,16 @@ fun AnalyzeScreen(
         state.reveal = false
         state.ticks = 0
         state.scanned = 0
+        state.comparing = false
         state.detail = null
         val roots = chosen.map { it.path to it.title }
         val found = withContext(Dispatchers.IO) {
-            Analyzer.analyze(roots, isActive = { isActive }, onProgress = { state.scanned = it })
+            Analyzer.analyze(
+                roots,
+                isActive = { isActive },
+                onProgress = { state.scanned = it },
+                onComparing = { state.comparing = true },
+            )
         }
         state.result = found
         repeat(checklist.size) {
@@ -152,6 +189,8 @@ fun AnalyzeScreen(
         state.reveal = true
     }
     BackHandler(enabled = active && state.detail != null) { state.detail = null }
+    // Marks belong to one list, so changing page clears them.
+    LaunchedEffect(state.detail) { selection.clear() }
 
     Column(modifier.fillMaxSize()) {
         val result = state.result
@@ -164,7 +203,7 @@ fun AnalyzeScreen(
                 if (detail == null) {
                     Results(state, result, chosen, onOpenFile, onOpenFolder, onOpenBin)
                 } else {
-                    DetailList(detail, result, onOpenFile, onOpenFolder, onOpenBin)
+                    DetailList(detail, result, tabId, selection, onOpenFile, onOpenFolder, onOpenBin)
                 }
             }
         }
@@ -202,7 +241,11 @@ private fun ScanView(state: AnalyzeState) {
         }
         Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface) {
             Text(
-                if (state.scanned > 0 && state.result == null) "Scanned ${state.scanned} files" else "/",
+                when {
+                    state.comparing && state.result == null -> "Comparing files..."
+                    state.scanned > 0 && state.result == null -> "Scanned ${state.scanned} files"
+                    else -> "/"
+                },
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
@@ -303,6 +346,14 @@ private fun Results(
         if (r.large.isNotEmpty()) item {
             Card("Large Files", r.largeTotal, null, r.large.take(2), { state.detail = AnalyzeDetail.LARGE }, onOpenFile, onOpenFolder)
         }
+        if (r.redundant.isNotEmpty()) item {
+            Card("Redundant Files", null, "Temporary files (.tmp), log files (.log), empty files and folders, and old APK installers. Suggest deleting.",
+                emptyList(), { state.detail = AnalyzeDetail.REDUNDANT }, onOpenFile, onOpenFolder, countText = "${r.redundant.size} item(s)")
+        }
+        if (r.dupGroups.isNotEmpty()) item {
+            Card("Duplicate Files", r.dupWasted, "Identical files in different directories. You can delete duplicate files to free up space on your device.",
+                emptyList(), { state.detail = AnalyzeDetail.DUPLICATE }, onOpenFile, onOpenFolder)
+        }
         if (r.trash.isNotEmpty()) item {
             Card("Recycle Bin Files", r.trashTotal, null, r.trash.take(2), { state.detail = AnalyzeDetail.TRASH }, { onOpenBin() }, { onOpenBin() })
         }
@@ -395,6 +446,7 @@ private fun Card(
     showNote: Boolean = false,
     showSize: Boolean = true,
     dateAsNote: Boolean = false,
+    countText: String? = null,
 ) {
     CardShell {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -402,9 +454,12 @@ private fun Card(
             if (total != null) {
                 Text(FileOps.formatSize(total), fontSize = 20.sp, color = orange, modifier = Modifier.padding(start = 14.dp))
             }
+            if (countText != null) {
+                Text(countText, fontSize = 20.sp, color = orange, modifier = Modifier.padding(start = 14.dp))
+            }
         }
         if (blurb != null) {
-            Text(blurb, fontSize = 15.sp, color = MaterialTheme.colorScheme.outline, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+            Text(blurb, fontSize = 15.sp, color = MaterialTheme.colorScheme.outline, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
         }
         Spacer(Modifier.height(8.dp))
         items.forEach { SizedRow(it, onOpenFile, onOpenFolder, showNote = showNote || it.note != null, showSize = showSize, dateAsNote = dateAsNote) }
@@ -450,6 +505,7 @@ private fun JunkCard() {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SizedRow(
     item: SizedFile,
@@ -458,11 +514,23 @@ private fun SizedRow(
     showNote: Boolean,
     showSize: Boolean,
     dateAsNote: Boolean,
+    selecting: Boolean = false,
+    marked: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    onToggle: (() -> Unit)? = null,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable { if (item.isDirectory) onOpenFolder(item) else onOpenFile(item.path) }
+            .background(if (marked) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f) else Color.Transparent)
+            .combinedClickable(
+                onClick = {
+                    if (selecting && onToggle != null) onToggle()
+                    else if (item.isDirectory) onOpenFolder(item)
+                    else onOpenFile(item.path)
+                },
+                onLongClick = onLongClick,
+            )
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -487,6 +555,7 @@ private fun SizedRow(
         } else if (item.note != null) {
             Text(item.note, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
         }
+        if (selecting) CheckCircle(selected = marked, modifier = Modifier.padding(start = 10.dp))
     }
 }
 
@@ -494,16 +563,20 @@ private fun SizedRow(
 private fun DetailList(
     detail: AnalyzeDetail,
     r: AnalyzeResult,
+    tabId: Long,
+    selection: SelectionState,
     onOpenFile: (String) -> Unit,
     onOpenFolder: (SizedFile) -> Unit,
     onOpenBin: () -> Unit,
 ) {
-    val list = when (detail) {
+    val rows: List<SizedFile> = when (detail) {
         AnalyzeDetail.LARGE -> r.large
         AnalyzeDetail.RECENT -> r.recent
         AnalyzeDetail.ALL -> r.topLevel
         AnalyzeDetail.APPS -> r.appFolders
         AnalyzeDetail.TRASH -> r.trash
+        AnalyzeDetail.REDUNDANT -> r.redundant
+        AnalyzeDetail.DUPLICATE -> r.dupGroups.flatten()
     }
     val total = when (detail) {
         AnalyzeDetail.LARGE -> r.largeTotal
@@ -511,25 +584,75 @@ private fun DetailList(
         AnalyzeDetail.ALL -> r.allTotal
         AnalyzeDetail.APPS -> null
         AnalyzeDetail.TRASH -> r.trashTotal
+        AnalyzeDetail.REDUNDANT -> r.redundantTotal
+        AnalyzeDetail.DUPLICATE -> r.dupWasted
     }
-    LazyColumn(Modifier.fillMaxSize().navigationBarsPadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
+    val selectable = detail != AnalyzeDetail.TRASH
+    LaunchedEffect(rows) { selection.visible = if (selectable) rows.map { it.path } else emptyList() }
+    val inTrash = detail == AnalyzeDetail.TRASH
+    val mine = selection.tabId == tabId
+
+    val openFile: (String) -> Unit = if (inTrash) ({ _: String -> onOpenBin() }) else onOpenFile
+    val openFolder: (SizedFile) -> Unit = if (inTrash) ({ _: SizedFile -> onOpenBin() }) else onOpenFolder
+
+    @Composable
+    fun Row1(item: SizedFile) {
+        SizedRow(
+            item,
+            onOpenFile = openFile,
+            onOpenFolder = openFolder,
+            showNote = true,
+            showSize = detail != AnalyzeDetail.APPS,
+            dateAsNote = detail == AnalyzeDetail.RECENT,
+            selecting = selectable && selection.active,
+            marked = mine && item.path in selection.selected,
+            onLongClick = if (selectable) ({ selection.toggle(tabId, item.path) }) else null,
+            onToggle = if (selectable) ({ selection.toggle(tabId, item.path) }) else null,
+        )
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize().navigationBarsPadding(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    ) {
         item {
-            Text(
-                "${list.size} item(s)" + (total?.let { " · " + FileOps.formatSize(it) } ?: ""),
-                fontSize = 15.sp,
-                color = orange,
-                modifier = Modifier.padding(vertical = 8.dp),
-            )
+            val label = when (detail) {
+                AnalyzeDetail.DUPLICATE -> "${r.dupGroups.size} group(s) · ${FileOps.formatSize(total ?: 0L)} can be freed"
+                else -> "${rows.size} item(s)" + (total?.let { " · " + FileOps.formatSize(it) } ?: "")
+            }
+            Text(label, fontSize = 15.sp, color = orange, modifier = Modifier.padding(vertical = 8.dp))
         }
-        items(list, key = { it.path }) { item ->
-            val open: (String) -> Unit = if (detail == AnalyzeDetail.TRASH) { _ -> onOpenBin() } else onOpenFile
-            val openFolder: (SizedFile) -> Unit = if (detail == AnalyzeDetail.TRASH) { _ -> onOpenBin() } else onOpenFolder
-            SizedRow(
-                item, open, openFolder,
-                showNote = true,
-                showSize = detail != AnalyzeDetail.APPS,
-                dateAsNote = detail == AnalyzeDetail.RECENT,
-            )
+        if (detail == AnalyzeDetail.DUPLICATE) {
+            r.dupGroups.forEachIndexed { index, group ->
+                item(key = "g$index") {
+                    Text(
+                        "${group.size} copies · ${FileOps.formatSize(group[0].size)} each",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
+                    )
+                }
+                items(group, key = { it.path }) { Row1(it) }
+            }
+        } else {
+            items(rows, key = { it.path }) { Row1(it) }
         }
+    }
+}
+
+/** Delete and Show in folder for items marked in an Analyze list. */
+@Composable
+fun AnalyzeBottomBar(canShow: Boolean, onDelete: () -> Unit, onShow: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(LocalMochi.current.headerEnd)
+            .navigationBarsPadding()
+            .height(64.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        BottomAction(Icons.Filled.Delete, "Delete", true, onDelete)
+        BottomAction(Icons.Filled.FolderOpen, "Show in folder", canShow, onShow)
     }
 }
