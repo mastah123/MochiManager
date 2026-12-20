@@ -1,6 +1,7 @@
 package com.mochi.manager.ui.browser
 
 import com.mochi.manager.data.FileOpener
+import com.mochi.manager.ui.components.FileThumb
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -166,6 +167,7 @@ private fun FolderContent(
                     LazyVerticalGrid(
                         state = gridState,
                         columns = GridCells.Fixed(4),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                         modifier = Modifier
                             .fillMaxSize()
                             .onGloballyPositioned { gridBounds = it.boundsInRoot() },
@@ -334,23 +336,24 @@ internal fun FileCell(item: FileItem, onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
+            .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (item.isDirectory) {
             FolderIcon(overlay = FolderOverlays.forName(item.name))
         } else {
-            FileIcon(item.category)
+            FileThumb(item.path, item.category)
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             item.name,
-            fontSize = 14.sp,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 2.dp),
+            modifier = Modifier.padding(horizontal = 6.dp),
         )
     }
 }

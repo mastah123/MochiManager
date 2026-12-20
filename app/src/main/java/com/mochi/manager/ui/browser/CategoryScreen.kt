@@ -71,6 +71,7 @@ fun CategoryScreen(
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(4),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = 8.dp,

@@ -121,12 +121,12 @@ private fun PillItem(
             .clip(RoundedCornerShape(50))
             .background(tint.copy(alpha = if (hovered) 0.55f else if (selected) 0.30f else 0.12f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = if (selected) 14.dp else 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(pill.icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(
+        if (selected) Spacer(Modifier.width(6.dp))
+        if (selected) Text(
             pill.label,
             color = tint.copy(alpha = if (selected) 1f else 0.8f),
             fontSize = 16.sp,
@@ -134,7 +134,7 @@ private fun PillItem(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.widthIn(max = 110.dp),
         )
-        if (pill.closable) {
+        if (pill.closable && selected) {
             Spacer(Modifier.width(6.dp))
             Icon(
                 Icons.Filled.Close,

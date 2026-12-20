@@ -114,14 +114,14 @@ fun SelectableFileCell(
                     },
                 )
             }
-            .padding(vertical = 8.dp),
+            .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
             if (item.isDirectory) {
                 FolderIcon(overlay = FolderOverlays.forName(item.name))
             } else {
-                FileIcon(item.category)
+                FileThumb(item.path, item.category)
             }
             if (selecting) {
                 CheckCircle(
@@ -132,15 +132,16 @@ fun SelectableFileCell(
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             item.name,
-            fontSize = 14.sp,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 2.dp),
+            modifier = Modifier.padding(horizontal = 6.dp),
         )
     }
 }

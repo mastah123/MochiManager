@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-20
+
+### Added
+- Image and video thumbnails in folders and category tabs (videos get a small play badge).
+  Thumbnails are cached and load in the background; the pastel icon shows until ready.
+
+### Changed
+- Less clutter in the file grid: smaller names (12sp), more room between rows and around names.
+- Tabs that are not active show only their icon; the active tab shows its name and X.
+
 ## [0.8.1] - 2026-12-20
 
 ### Fixed

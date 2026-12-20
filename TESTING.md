@@ -149,3 +149,13 @@ Opening files (0.8.0)
 - [ ] Open with is greyed out for a folder or for several items
 - [ ] A file nothing can open shows "No app can open this file"
 - [ ] Tapping an APK opens the installer (Android asks to allow installs the first time)
+
+Thumbnails and tidier layout (0.9.0)
+- [ ] Photos in a folder show a small picture instead of the pastel icon
+- [ ] Videos show a frame with a small play badge
+- [ ] Scrolling a big photo folder stays smooth; thumbnails fill in as they load
+- [ ] Music, text, APK and archive files still show their pastel icons
+- [ ] Names are smaller with clear space between rows; long names cut off after two lines
+- [ ] Only the active tab shows its name and X; the others are icon only
+- [ ] Tapping an icon-only tab switches to it; dragging items onto an icon-only tab still works
+- [ ] Select mode check circles still sit on thumbnails
