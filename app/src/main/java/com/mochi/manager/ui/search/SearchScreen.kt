@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mochi.manager.data.FileCategory
 import com.mochi.manager.data.FileItem
 import com.mochi.manager.data.FileSearch
 import com.mochi.manager.ui.components.FileThumb
@@ -107,10 +108,11 @@ fun SearchScreen(
             return@LaunchedEffect
         }
         searching = true
-        delay(300)
+        delay(200)
         FileSearch.search(roots, query).collect { results.addAll(it) }
         searching = false
     }
+    val grouped = remember(results.size) { group(results.toList()) }
     Column(modifier.fillMaxSize()) {
         if (query.isNotBlank() && hasAccess) {
             Row(
@@ -136,32 +138,44 @@ fun SearchScreen(
                 query.isBlank() -> Hint("Type to search names on all storage")
                 results.isEmpty() && !searching -> Hint("Nothing found")
                 else -> LazyColumn(Modifier.fillMaxSize()) {
-                    items(results, key = { it.path }) { item ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { onOpen(item) }
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(Modifier.size(width = 64.dp, height = 54.dp), contentAlignment = Alignment.Center) {
-                                if (item.isDirectory) FolderIcon(Modifier.size(44.dp)) else FileThumb(item.path, item.category)
-                            }
-                            Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                                Text(
-                                    item.name,
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    File(item.path).parent ?: "",
-                                    fontSize = 12.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    color = MaterialTheme.colorScheme.outline,
-                                )
+                    grouped.forEach { (title, group) ->
+                        item(key = "h:$title") {
+                            Text(
+                                "$title · ${group.size}",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.outline,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 20.dp, top = 14.dp, bottom = 4.dp),
+                            )
+                        }
+                        items(group, key = { it.path }) { item ->
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onOpen(item) }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(Modifier.size(width = 64.dp, height = 54.dp), contentAlignment = Alignment.Center) {
+                                    if (item.isDirectory) FolderIcon(Modifier.size(44.dp)) else FileThumb(item.path, item.category)
+                                }
+                                Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                                    Text(
+                                        item.name,
+                                        fontSize = 16.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        File(item.path).parent ?: "",
+                                        fontSize = 12.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = MaterialTheme.colorScheme.outline,
+                                    )
+                                }
                             }
                         }
                     }
@@ -170,6 +184,23 @@ fun SearchScreen(
         }
     }
 }
+
+private val sections = listOf(
+    "Folders" to setOf(FileCategory.FOLDER),
+    "Images" to setOf(FileCategory.IMAGE),
+    "Videos" to setOf(FileCategory.VIDEO),
+    "Music" to setOf(FileCategory.AUDIO),
+    "Apps" to setOf(FileCategory.APP),
+    "Archives" to setOf(FileCategory.ARCHIVE),
+    "Documents" to setOf(FileCategory.TEXT),
+    "Other files" to setOf(FileCategory.OTHER),
+)
+
+/** Results split into Folders, Images, Videos... in that order; empty groups are left out. */
+private fun group(items: List<FileItem>): List<Pair<String, List<FileItem>>> =
+    sections.mapNotNull { (title, cats) ->
+        items.filter { it.category in cats }.takeIf { it.isNotEmpty() }?.let { title to it }
+    }
 
 @Composable
 private fun Hint(text: String) {

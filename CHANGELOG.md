@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.11.1] - 2026-12-20
+
+### Changed
+- Search runs main storage first (nearest folders first), then the SD card, and shows
+  the first results before it moves on.
+- Search skips hidden folders and `Android/`, and avoids extra work per file, so it is faster.
+- Results are grouped under Folders, Images, Videos, Music, Apps, Archives, Documents
+  and Other files, each with a count.
+
 ## [0.11.0] - 2026-12-20
 
 ### Added

@@ -178,3 +178,9 @@ Swipe loop, app icons, search (0.11.0)
 - [ ] The count and spinner update while results stream in; clearing the text empties the list
 - [ ] Tap a file opens it; tap a folder opens it in a new tab right of Home
 - [ ] Searching does not list the Recycle Bin's hidden folder
+
+Faster, grouped search (0.11.1)
+- [ ] Results from main storage appear first; SD card matches appear after
+- [ ] Results are split under Folders, Images, Videos, Music, Apps, Archives, Documents, Other files
+- [ ] Search feels faster than 0.11.0 on a full phone
+- [ ] Files inside hidden folders and inside Android/ are not listed (expected)
