@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
+import com.mochi.manager.ui.search.SearchScreen
+import com.mochi.manager.ui.search.SearchTopBar
 import com.mochi.manager.data.FileOps
 import com.mochi.manager.data.FileOpener
 import com.mochi.manager.data.SpecialRoots
@@ -63,6 +65,11 @@ import com.mochi.manager.tabs.PageIds
 import com.mochi.manager.ui.cloud.CloudScreen
 import com.mochi.manager.ui.menu.SideMenu
 import kotlin.math.abs
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
 import com.mochi.manager.ui.ops.DeleteDialog
 import com.mochi.manager.ui.ops.DragGhost
 import com.mochi.manager.ui.ops.DragState
@@ -114,6 +121,7 @@ fun MochiApp(
         if (hasAccess) withContext(Dispatchers.IO) { Trash.purgeExpired(volumeRoots) }
     }
     val tabList = tabs.tabs
+    val density = LocalContext.current.resources.displayMetrics.density
     // Pages: Home, opened tabs, then the fixed Local and Cloud Drive pages.
     val pagerState = rememberPagerState(
         initialPage = 0, // always start on Home; the opened tabs are still restored
@@ -125,6 +133,8 @@ fun MochiApp(
     val selection = remember { SelectionState() }
     val drag = remember { DragState() }
     var menuOpen by remember { mutableStateOf(false) }
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
     var clipboard by remember { mutableStateOf<Clipboard?>(null) }
     var dialog by remember { mutableStateOf<OpDialog?>(null) }
     // Bumped after every file operation so open folders reload.
@@ -196,6 +206,35 @@ fun MochiApp(
         } else {
             tabs.open(SpecialRoots.RECYCLE, "Recycle Bin")
             openRequest++
+        }
+    }
+
+    // The pager passes on the swipe it can't use at either end; enough of it loops around.
+    val loopConnection = remember {
+        object : NestedScrollConnection {
+            var pulled = 0f
+            var fired = false
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source != NestedScrollSource.UserInput || fired || drag.dragging) return Offset.Zero
+                val last = pagerState.pageCount - 1
+                val page = pagerState.currentPage
+                val x = available.x
+                if ((x > 0f && page == 0) || (x < 0f && page == last)) {
+                    pulled += x
+                    if (abs(pulled) > 60.dp.value * density) {
+                        fired = true
+                        scope.launch { pagerState.animateScrollToPage(if (pulled > 0f) last else 0) }
+                    }
+                } else {
+                    pulled = 0f
+                }
+                return Offset.Zero
+            }
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                pulled = 0f
+                fired = false
+                return Velocity.Zero
+            }
         }
     }
 
@@ -283,6 +322,7 @@ fun MochiApp(
     // Declared last so these win: Back closes the menu, then leaves select mode.
     BackHandler(enabled = selection.active) { selection.clear() }
     BackHandler(enabled = menuOpen) { menuOpen = false }
+    BackHandler(enabled = searching && !menuOpen) { searching = false }
 
     val pills = buildList {
         add(TabPill(-1L, "Home", Icons.Filled.Home, closable = false))
@@ -318,7 +358,13 @@ fun MochiApp(
                 .statusBarsPadding(),
         ) {
             // While dragging, the tab bar comes back so items can be dropped on a tab.
-            if (selection.active && !drag.dragging) {
+            if (searching) {
+                SearchTopBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    onClose = { searching = false },
+                )
+            } else if (selection.active && !drag.dragging) {
                 SelectionTopBar(
                     count = selection.selected.size,
                     total = selection.visible.size,
@@ -334,10 +380,31 @@ fun MochiApp(
                     onClose = { page -> tabList.getOrNull(page - 1)?.let { closeTab(it.id) } },
                     drag = drag,
                     onMenu = { menuOpen = true },
+                    onSearch = {
+                        selection.clear()
+                        query = ""
+                        searching = true
+                    },
                 )
             }
         }
-        HorizontalPager(
+        if (searching) {
+            SearchScreen(
+                query = query,
+                roots = volumeRoots,
+                hasAccess = hasAccess,
+                onOpen = { item ->
+                    if (item.isDirectory) {
+                        searching = false
+                        tabs.open(item.path, item.name)
+                        openRequest++
+                    } else {
+                        FileOpener.open(context, item.path, chooser = false)
+                    }
+                },
+                modifier = Modifier.weight(1f),
+            )
+        } else HorizontalPager(
             state = pagerState,
             // While dragging, swiping is off and every tab stays alive so the
             // gesture survives a tab switch.
@@ -346,31 +413,9 @@ fun MochiApp(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                // Swiping past either end loops around: right on Home goes to
-                // Cloud Drive, left on Cloud Drive goes to Home.
-                .pointerInput(tabCount) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        val startPage = pagerState.currentPage
-                        var dx = 0f
-                        var dy = 0f
-                        do {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            dx += change.positionChange().x
-                            dy += change.positionChange().y
-                        } while (change.pressed)
-                        val farEnough = abs(dx) > 90.dp.toPx() && abs(dx) > 2 * abs(dy)
-                        if (farEnough && !drag.dragging) {
-                            val last = tabCount + 2
-                            if (dx > 0 && startPage == 0) {
-                                scope.launch { pagerState.animateScrollToPage(last) }
-                            } else if (dx < 0 && startPage == last) {
-                                scope.launch { pagerState.animateScrollToPage(0) }
-                            }
-                        }
-                    }
-                },
+                // Swiping past either end loops around: right on Home goes to the
+                // last tab, left on the last tab goes to Home.
+                .nestedScroll(loopConnection),
             key = { page ->
                 when {
                     page == 0 -> PageIds.HOME

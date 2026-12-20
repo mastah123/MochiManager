@@ -59,6 +59,7 @@ fun TabTopBar(
     onClose: (Int) -> Unit,
     drag: DragState,
     onMenu: () -> Unit,
+    onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val tint = LocalMochi.current.onHeader
@@ -95,7 +96,7 @@ fun TabTopBar(
                 )
             }
         }
-        IconButton(onClick = {}, modifier = Modifier.size(40.dp)) {
+        IconButton(onClick = onSearch, modifier = Modifier.size(40.dp)) {
             Icon(Icons.Filled.Search, contentDescription = "Search", tint = tint)
         }
         IconButton(onClick = {}, modifier = Modifier.size(40.dp)) {

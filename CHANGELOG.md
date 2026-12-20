@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-20
+
+### Added
+- Search: the magnifier opens a search bar. It looks for file and folder names on every
+  storage (nearest folders first, up to 1000 results, streamed as found).
+  Tap a file to open it, tap a folder to open it in a new tab.
+- APK files show their app's icon instead of the generic icon.
+
+### Fixed
+- Swiping right on Home now loops to the last tab, and swiping left on the last tab loops to Home.
+  The loop now reacts to the swipe the pager can't use, instead of watching raw touches.
+
 ## [0.10.0] - 2026-12-20
 
 ### Added

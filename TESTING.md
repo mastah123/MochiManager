@@ -168,3 +168,13 @@ Start page, category select, drag bars (0.10.0)
 - [ ] Long press a marked item in a category tab and drag it onto a folder tab pill: Move pop-up appears
 - [ ] While dragging, the select top bar turns back into the tab bar and the bottom bar disappears
 - [ ] After dropping or cancelling, the select bars return (or select mode ends after a move)
+
+Swipe loop, app icons, search (0.11.0)
+- [ ] On Home, swipe right: it goes to the last tab (Cloud Drive); on the last tab swipe left: it goes to Home
+- [ ] The loop works with 0, 1 and several opened tabs, and does not fire in the middle of the list
+- [ ] APK files show their app icon in folders and in the APP tab
+- [ ] Magnifier opens a search bar with the keyboard; Back or the arrow closes it
+- [ ] Typing finds files and folders by name on internal storage and the SD card
+- [ ] The count and spinner update while results stream in; clearing the text empties the list
+- [ ] Tap a file opens it; tap a folder opens it in a new tab right of Home
+- [ ] Searching does not list the Recycle Bin's hidden folder

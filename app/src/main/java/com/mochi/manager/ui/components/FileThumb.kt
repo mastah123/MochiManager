@@ -1,5 +1,6 @@
 package com.mochi.manager.ui.components
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.media.ThumbnailUtils
 import android.util.LruCache
@@ -47,19 +48,48 @@ private object Thumbs {
         return bitmap
     }
 
+    /** The icon of an APK file's app, drawn into a bitmap. */
+    fun loadApkIcon(context: Context, path: String): Bitmap? {
+        val key = keyOf(path)
+        cache.get(key)?.let { return it }
+        val bitmap = try {
+            val pm = context.packageManager
+            val info = pm.getPackageArchiveInfo(path, 0)
+            val app = info?.applicationInfo ?: return null
+            app.sourceDir = path
+            app.publicSourceDir = path
+            val drawable = app.loadIcon(pm)
+            val out = Bitmap.createBitmap(160, 160, Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(out)
+            drawable.setBounds(0, 0, 160, 160)
+            drawable.draw(canvas)
+            out
+        } catch (e: Exception) {
+            null
+        }
+        if (bitmap != null) cache.put(key, bitmap)
+        return bitmap
+    }
+
     fun keyOf(path: String) = "$path|${File(path).lastModified()}"
 }
 
 /** Picture or video preview in the file tile. Other files, and files still loading, show the pastel icon. */
 @Composable
 fun FileThumb(path: String, category: FileCategory) {
-    if (category != FileCategory.IMAGE && category != FileCategory.VIDEO) {
+    if (category != FileCategory.IMAGE && category != FileCategory.VIDEO && category != FileCategory.APP) {
         FileIcon(category)
         return
     }
     val video = category == FileCategory.VIDEO
+    val app = category == FileCategory.APP
+    val context = androidx.compose.ui.platform.LocalContext.current
     val bitmap by produceState<Bitmap?>(Thumbs.cached(Thumbs.keyOf(path)), path) {
-        if (value == null) value = withContext(Dispatchers.IO) { Thumbs.load(path, video) }
+        if (value == null) {
+            value = withContext(Dispatchers.IO) {
+                if (app) Thumbs.loadApkIcon(context, path) else Thumbs.load(path, video)
+            }
+        }
     }
     val shown = bitmap
     if (shown == null) {
@@ -70,7 +100,7 @@ fun FileThumb(path: String, category: FileCategory) {
         Image(
             bitmap = shown.asImageBitmap(),
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            contentScale = if (app) ContentScale.Fit else ContentScale.Crop,
             modifier = Modifier
                 .size(54.dp)
                 .clip(RoundedCornerShape(12.dp)),
