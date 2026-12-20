@@ -42,7 +42,13 @@ import com.mochi.manager.ui.components.TabTopBar
 import com.mochi.manager.ui.home.HomeScreen
 import com.mochi.manager.ui.ops.Clipboard
 import com.mochi.manager.ui.ops.ConflictDialog
+import androidx.compose.runtime.SideEffect
 import com.mochi.manager.ui.ops.DeleteDialog
+import com.mochi.manager.ui.ops.DragGhost
+import com.mochi.manager.ui.ops.DragState
+import com.mochi.manager.ui.ops.DropTarget
+import com.mochi.manager.ui.ops.MoveDialog
+import kotlinx.coroutines.delay
 import com.mochi.manager.ui.ops.OpDialog
 import com.mochi.manager.ui.ops.PasteBar
 import com.mochi.manager.ui.ops.PropertiesDialog
@@ -88,6 +94,7 @@ fun MochiApp(
     var openRequest by remember { mutableIntStateOf(0) }
 
     val selection = remember { SelectionState() }
+    val drag = remember { DragState() }
     var clipboard by remember { mutableStateOf<Clipboard?>(null) }
     var dialog by remember { mutableStateOf<OpDialog?>(null) }
     // Bumped after every file operation so open folders reload.
@@ -103,8 +110,38 @@ fun MochiApp(
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { tabs.saveSelected(it) }
     }
-    // Marks belong to one folder in one tab, so leaving it clears them.
-    LaunchedEffect(pagerState.currentPage, currentTab?.currentPath) { selection.clear() }
+    // Marks belong to one folder in one tab, so leaving it clears them
+    // (except while dragging, when hovering a pill may switch tabs).
+    LaunchedEffect(pagerState.currentPage, currentTab?.currentPath) {
+        if (!drag.dragging) selection.clear()
+    }
+    // What each drop target stands for, and what to do when items land on one.
+    SideEffect {
+        drag.resolve = { target ->
+            when (target) {
+                is DropTarget.Folder -> target.path
+                is DropTarget.Crumb -> target.path
+                is DropTarget.Pill -> tabList.firstOrNull { it.id == target.id }
+                    ?.takeIf { MediaKind.fromRoot(it.rootPath) == null }
+                    ?.currentPath
+            }
+        }
+        drag.onDrop = { paths, dest -> dialog = OpDialog.Move(paths, dest) }
+    }
+    // Holding items over a pill for a moment switches to that tab.
+    val hovered = drag.hover
+    LaunchedEffect(hovered) {
+        if (hovered is DropTarget.Pill) {
+            delay(600)
+            val index = tabList.indexOfFirst { it.id == hovered.id }
+            val page = when {
+                hovered.id == -1L -> 0
+                index >= 0 -> index + 1
+                else -> -1
+            }
+            if (page >= 0 && page != pagerState.currentPage) pagerState.animateScrollToPage(page)
+        }
+    }
 
     fun closeTab(id: Long) {
         scope.launch {
@@ -201,6 +238,7 @@ fun MochiApp(
         }
     }
 
+    Box(Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -226,11 +264,16 @@ fun MochiApp(
                     selectedPage = pagerState.currentPage,
                     onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page) } },
                     onClose = { page -> tabList.getOrNull(page - 1)?.let { closeTab(it.id) } },
+                    drag = drag,
                 )
             }
         }
         HorizontalPager(
             state = pagerState,
+            // While dragging, swiping is off and every tab stays alive so the
+            // gesture survives a tab switch.
+            userScrollEnabled = !drag.dragging,
+            beyondViewportPageCount = if (drag.dragging) tabList.size else 0,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
@@ -265,6 +308,7 @@ fun MochiApp(
                         onRequestAccess = onRequestAccess,
                         onNavigate = { path -> tabs.navigate(tab.id, path) },
                         selection = selection,
+                        drag = drag,
                         refreshTick = refreshTick,
                     )
                 }
@@ -297,9 +341,24 @@ fun MochiApp(
             )
         }
     }
+    DragGhost(drag)
+    }
 
     when (val open = dialog) {
         null -> Unit
+        is OpDialog.Move -> MoveDialog(
+            count = open.paths.size,
+            destName = File(open.dest).name.ifEmpty { open.dest },
+            onYes = {
+                dialog = null
+                selection.clear()
+                startPaste(Clipboard(open.paths, cut = true), open.dest)
+            },
+            onNo = {
+                dialog = null
+                selection.clear()
+            },
+        )
         is OpDialog.Delete -> DeleteDialog(
             count = open.paths.size,
             onDismiss = { dialog = null },

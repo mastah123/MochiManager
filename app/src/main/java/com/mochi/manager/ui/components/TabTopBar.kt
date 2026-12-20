@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mochi.manager.ui.ops.DragState
+import com.mochi.manager.ui.ops.DropTarget
+import com.mochi.manager.ui.ops.dropTarget
 import com.mochi.manager.ui.theme.LocalMochi
 
 data class TabPill(
@@ -54,6 +57,7 @@ fun TabTopBar(
     selectedPage: Int,
     onSelect: (Int) -> Unit,
     onClose: (Int) -> Unit,
+    drag: DragState,
     modifier: Modifier = Modifier,
 ) {
     val tint = LocalMochi.current.onHeader
@@ -83,6 +87,7 @@ fun TabTopBar(
             itemsIndexed(pills, key = { _, pill -> pill.id }) { index, pill ->
                 PillItem(
                     pill = pill,
+                    drag = drag,
                     selected = index == selectedPage,
                     onClick = { onSelect(index) },
                     onClose = { onClose(index) },
@@ -111,15 +116,19 @@ fun TabTopBar(
 @Composable
 private fun PillItem(
     pill: TabPill,
+    drag: DragState,
     selected: Boolean,
     onClick: () -> Unit,
     onClose: () -> Unit,
 ) {
     val tint = LocalMochi.current.onHeader
+    val target = DropTarget.Pill(pill.id)
+    val hovered = drag.dragging && drag.hover == target
     Row(
         modifier = Modifier
+            .dropTarget(drag, target)
             .clip(RoundedCornerShape(50))
-            .background(tint.copy(alpha = if (selected) 0.30f else 0.12f))
+            .background(tint.copy(alpha = if (hovered) 0.55f else if (selected) 0.30f else 0.12f))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

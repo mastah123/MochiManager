@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-20
+
+### Added
+- Drag and drop: long-press a marked item, then move your finger to drag all
+  marked items. A floating copy with the item count follows the finger.
+- Drop on a folder in the same tab, on a breadcrumb segment (to move up), or on a
+  tab pill (into that tab's current folder). The target lights up under the finger.
+- A "Move N items to "folder"?" pop-up with Yes and No; name clashes ask Replace,
+  Skip or Keep both. Dropping on empty space cancels.
+- The grid auto-scrolls when the finger holds near its top or bottom edge.
+- Holding over a tab pill for about half a second switches to that tab.
+- Swiping between tabs is off while dragging.
+
+### Changed
+- Long-press on an unmarked item still only marks it; dragging starts from a marked item.
+
 ## [0.4.0] - 2026-12-20
 
 ### Added

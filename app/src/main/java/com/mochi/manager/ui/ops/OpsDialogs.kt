@@ -38,6 +38,8 @@ sealed interface OpDialog {
         val cut: Boolean,
     ) : OpDialog
     data class Properties(val paths: List<String>) : OpDialog
+    /** Asked after items are dropped on a folder. */
+    data class Move(val paths: List<String>, val dest: String) : OpDialog
 }
 
 private fun itemsText(count: Int) = if (count == 1) "1 item" else "$count items"
@@ -50,6 +52,16 @@ fun DeleteDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
         text = { Text("This can't be undone.") },
         confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
+fun MoveDialog(count: Int, destName: String, onYes: () -> Unit, onNo: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onNo,
+        title = { Text("Move ${itemsText(count)} to \"$destName\"?") },
+        confirmButton = { TextButton(onClick = onYes) { Text("Yes") } },
+        dismissButton = { TextButton(onClick = onNo) { Text("No") } },
     )
 }
 

@@ -1,5 +1,24 @@
 # Manual testing checklist
 
+## 0.5.0 drag and drop
+
+Use a scratch folder with throwaway files.
+
+- [ ] Long-press an unmarked item: it only gets marked, nothing drags
+- [ ] Long-press a marked item and move: a floating copy follows the finger (with a count when several are marked)
+- [ ] Dragging over a folder in the grid highlights it; other items do not highlight
+- [ ] Dragging over the folder the items already live in, or over a marked folder, shows no highlight
+- [ ] Release on a folder: pop-up reads Move 2 items to "name"? with Yes and No
+- [ ] Yes moves the items and reloads the list; No leaves everything where it was
+- [ ] A clashing name shows Replace, Skip, Keep both after Yes
+- [ ] Release on empty space cancels without a pop-up
+- [ ] Dragging onto a breadcrumb segment (not the last one) highlights it and moves the items up
+- [ ] With two tabs open, drop on the other tab's pill: pop-up names that tab's folder
+- [ ] Hold over another pill for about half a second: that tab opens and the drag continues
+- [ ] Holding near the top or bottom edge scrolls the grid while dragging
+- [ ] Swiping between tabs does nothing while dragging, and works again after
+- [ ] Dropping on the Home pill or a Music/Movies tab never moves anything
+
 ## 0.4.0 select mode and file operations
 
 Use a scratch folder with throwaway files for these tests, delete is permanent.

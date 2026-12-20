@@ -4,8 +4,8 @@ A soft pastel file manager for Android, built with Kotlin and Jetpack Compose.
 
 ## Status
 
-**0.4.0** adds select mode with copy, cut, paste, delete, rename, properties and
-share. Earlier: real category counts and category tabs (0.3.0). Storage numbers, folders and
+**0.5.0** adds drag and drop to move items. 0.4.0 added select mode with copy, cut,
+paste, delete, rename, properties and share. Earlier: real category counts and category tabs (0.3.0). Storage numbers, folders and
 the Music, Movies, APP and Images counts are real; the other badges and the
 New Files timeline on Home are still sample data.
 File actions, search, viewers and the tools are not built yet.
@@ -48,7 +48,7 @@ app/src/main/java/com/mochi/manager/
   ui/components/         tab top bar, folder and file icons
   ui/home/               Home screen
   ui/browser/            folder tab and category tab screens
-  ui/ops/                selection state, select bars, operation pop-ups
+  ui/ops/                selection and drag state, select bars, operation pop-ups
 ```
 
 ## License

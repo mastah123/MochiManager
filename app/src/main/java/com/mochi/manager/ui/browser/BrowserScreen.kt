@@ -39,6 +39,17 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import com.mochi.manager.ui.ops.DragAutoScroll
+import com.mochi.manager.ui.ops.DragState
+import com.mochi.manager.ui.ops.DropTarget
+import com.mochi.manager.ui.ops.dropTarget
 import androidx.compose.runtime.snapshotFlow
 import com.mochi.manager.ui.components.SelectableFileCell
 import com.mochi.manager.ui.ops.SelectionState
@@ -75,6 +86,7 @@ fun BrowserScreen(
     onRequestAccess: () -> Unit,
     onNavigate: (String) -> Unit,
     selection: SelectionState,
+    drag: DragState,
     refreshTick: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -85,6 +97,8 @@ fun BrowserScreen(
             .background(MaterialTheme.colorScheme.background),
     ) {
         BreadcrumbBar(
+            tabId = tab.id,
+            drag = drag,
             currentPath = tab.currentPath,
             rootPath = tab.rootPath,
             usagePercent = usage,
@@ -96,6 +110,7 @@ fun BrowserScreen(
                 path = tab.currentPath,
                 onNavigate = onNavigate,
                 selection = selection,
+                drag = drag,
                 refreshTick = refreshTick,
             )
         } else {
@@ -117,6 +132,7 @@ private fun FolderContent(
     path: String,
     onNavigate: (String) -> Unit,
     selection: SelectionState,
+    drag: DragState,
     refreshTick: Int,
 ) {
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -142,9 +158,15 @@ private fun FolderContent(
                 CenterMessage("This folder is empty")
             } else {
                 key(path) {
+                    val gridState = rememberLazyGridState()
+                    var gridBounds by remember { mutableStateOf<Rect?>(null) }
+                    DragAutoScroll(drag, gridState) { gridBounds }
                     LazyVerticalGrid(
+                        state = gridState,
                         columns = GridCells.Fixed(4),
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .onGloballyPositioned { gridBounds = it.boundsInRoot() },
                         contentPadding = PaddingValues(
                             start = 8.dp,
                             end = 8.dp,
@@ -155,6 +177,9 @@ private fun FolderContent(
                         items(state.items, key = { it.path }) { item ->
                             SelectableFileCell(
                                 item = item,
+                                tabId = tabId,
+                                drag = drag,
+                                markedPaths = { selection.ordered() },
                                 selecting = selection.active,
                                 selected = item.path in selection.selected,
                                 onClick = {
@@ -217,6 +242,8 @@ internal fun PermissionCard(onRequestAccess: () -> Unit) {
 
 @Composable
 private fun BreadcrumbBar(
+    tabId: Long,
+    drag: DragState,
     currentPath: String,
     rootPath: String,
     usagePercent: Int,
@@ -258,6 +285,11 @@ private fun BreadcrumbBar(
                         modifier = Modifier.size(20.dp),
                     )
                 }
+                val crumbTarget = DropTarget.Crumb(tabId, fullPath)
+                val hovered = drag.dragging && drag.hover == crumbTarget
+                val clipped = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (hovered) LocalMochi.current.accent.copy(alpha = 0.3f) else Color.Transparent)
                 Text(
                     name,
                     fontSize = 16.sp,
@@ -266,8 +298,7 @@ private fun BreadcrumbBar(
                         reachable -> onSurface.copy(alpha = 0.55f)
                         else -> onSurface.copy(alpha = 0.3f)
                     },
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                    modifier = (if (reachable && !isLast) clipped.dropTarget(drag, crumbTarget) else clipped)
                         .clickable(enabled = reachable && !isLast) { onNavigate(fullPath) }
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
