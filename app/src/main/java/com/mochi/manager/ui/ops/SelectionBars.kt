@@ -134,7 +134,7 @@ fun SelectionBottomBar(
 }
 
 @Composable
-private fun BottomAction(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun BottomAction(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
     val tint = LocalMochi.current.onHeader.copy(alpha = if (enabled) 1f else 0.35f)
     Column(
         modifier = Modifier

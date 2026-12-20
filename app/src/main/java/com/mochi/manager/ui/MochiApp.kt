@@ -29,7 +29,15 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
+import com.mochi.manager.data.AppSettings
 import com.mochi.manager.data.FileOps
+import com.mochi.manager.data.SpecialRoots
+import com.mochi.manager.data.Trash
+import com.mochi.manager.ui.bin.BinBottomBar
+import com.mochi.manager.ui.bin.RecycleBinScreen
+import com.mochi.manager.ui.ops.ConfirmDialog
+import com.mochi.manager.ui.ops.itemsLabel
+import androidx.compose.material.icons.filled.Delete
 import com.mochi.manager.data.MediaCategories
 import com.mochi.manager.data.MediaKind
 import com.mochi.manager.data.StorageRoots
@@ -96,6 +104,14 @@ fun MochiApp(
             emptyMap()
         }
     }
+    val settings = remember { AppSettings(context) }
+    val volumeRoots = remember(storages, tabs.localRoot) {
+        (listOf(tabs.localRoot) + storages.map { it.path }).distinct()
+    }
+    // Items older than 30 days leave the Recycle Bin when the app opens.
+    LaunchedEffect(hasAccess) {
+        if (hasAccess) withContext(Dispatchers.IO) { Trash.purgeExpired(volumeRoots) }
+    }
     val tabList = tabs.tabs
     // Pages: Home, opened tabs, then the fixed Local and Cloud Drive pages.
     val pagerState = rememberPagerState(
@@ -123,7 +139,8 @@ fun MochiApp(
         currentPage == localPage -> localTab
         else -> null
     }
-    val currentIsFolder = currentTab != null && MediaKind.fromRoot(currentTab.rootPath) == null
+    val currentIsFolder = currentTab != null && !SpecialRoots.isVirtual(currentTab.rootPath)
+    val inBin = currentTab?.rootPath == SpecialRoots.RECYCLE
 
     // A new tab is added next to Home; once it is composed, slide over to it.
     LaunchedEffect(openRequest) {
@@ -147,7 +164,7 @@ fun MochiApp(
                     tabs.localPath
                 } else {
                     tabList.firstOrNull { it.id == target.id }
-                        ?.takeIf { MediaKind.fromRoot(it.rootPath) == null }
+                        ?.takeIf { !SpecialRoots.isVirtual(it.rootPath) }
                         ?.currentPath
                 }
             }
@@ -168,6 +185,16 @@ fun MochiApp(
                 else -> -1
             }
             if (target >= 0 && target != pagerState.currentPage) pagerState.animateScrollToPage(target)
+        }
+    }
+
+    fun openRecycleBin() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.RECYCLE }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1) }
+        } else {
+            tabs.open(SpecialRoots.RECYCLE, "Recycle Bin")
+            openRequest++
         }
     }
 
@@ -264,6 +291,7 @@ fun MochiApp(
                     id = tab.id,
                     label = tabLabel(tab),
                     icon = when {
+                        tab.rootPath == SpecialRoots.RECYCLE -> Icons.Filled.Delete
                         MediaKind.fromRoot(tab.rootPath) != null -> Icons.Filled.Folder
                         tab.currentPath == tab.rootPath -> Icons.Filled.SdCard
                         else -> Icons.Filled.Folder
@@ -378,7 +406,17 @@ fun MochiApp(
             } else {
                 val tab = tabList.getOrNull(page - 1)
                 val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }
-                if (tab != null && kind != null) {
+                if (tab != null && tab.rootPath == SpecialRoots.RECYCLE) {
+                    RecycleBinScreen(
+                        tabId = tab.id,
+                        hasAccess = hasAccess,
+                        roots = volumeRoots,
+                        refreshTick = refreshTick,
+                        selection = selection,
+                        onClearAll = { dialog = OpDialog.ClearBin },
+                        onRequestAccess = onRequestAccess,
+                    )
+                } else if (tab != null && kind != null) {
                     CategoryScreen(
                         kind = kind,
                         hasAccess = hasAccess,
@@ -398,7 +436,22 @@ fun MochiApp(
             }
         }
         val cb = clipboard
-        if (selection.active) {
+        if (selection.active && inBin) {
+            BinBottomBar(
+                onRestore = {
+                    val ids = selection.ordered()
+                    scope.launch {
+                        val result = withContext(Dispatchers.IO) {
+                            Trash.restore(Trash.list(volumeRoots).filter { it.id in ids })
+                        }
+                        selection.clear()
+                        refreshTick++
+                        report("Restored", result)
+                    }
+                },
+                onDeleteForever = { dialog = OpDialog.DeleteForever(selection.ordered()) },
+            )
+        } else if (selection.active) {
             SelectionBottomBar(
                 canRename = selection.selected.size == 1,
                 onCopy = {
@@ -425,7 +478,17 @@ fun MochiApp(
         }
     }
     DragGhost(drag)
-    SideMenu(open = menuOpen, onOpen = { menuOpen = true }, onClose = { menuOpen = false })
+    SideMenu(
+        open = menuOpen,
+        onOpen = { menuOpen = true },
+        onClose = { menuOpen = false },
+        recycleBin = settings.recycleBin,
+        onRecycleBinChange = settings::setRecycleBin,
+        onOpenRecycleBin = {
+            menuOpen = false
+            openRecycleBin()
+        },
+    )
     }
 
     when (val open = dialog) {
@@ -445,11 +508,47 @@ fun MochiApp(
         )
         is OpDialog.Delete -> DeleteDialog(
             count = open.paths.size,
+            toBin = settings.recycleBin,
+            onDismiss = { dialog = null },
+            onConfirm = {
+                dialog = null
+                val toBin = settings.recycleBin
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) {
+                        if (toBin) Trash.moveToTrash(open.paths, volumeRoots) else FileOps.delete(open.paths)
+                    }
+                    selection.clear()
+                    refreshTick++
+                    report(if (toBin) "Moved to Recycle Bin:" else "Deleted", result)
+                }
+            },
+        )
+        is OpDialog.DeleteForever -> ConfirmDialog(
+            title = "Delete ${itemsLabel(open.ids.size)} forever?",
+            message = "This can't be undone.",
+            confirmLabel = "Delete",
             onDismiss = { dialog = null },
             onConfirm = {
                 dialog = null
                 scope.launch {
-                    val result = withContext(Dispatchers.IO) { FileOps.delete(open.paths) }
+                    val result = withContext(Dispatchers.IO) {
+                        Trash.deleteForever(Trash.list(volumeRoots).filter { it.id in open.ids })
+                    }
+                    selection.clear()
+                    refreshTick++
+                    report("Deleted", result)
+                }
+            },
+        )
+        OpDialog.ClearBin -> ConfirmDialog(
+            title = "Clear the Recycle Bin?",
+            message = "Everything in it is deleted forever. This can't be undone.",
+            confirmLabel = "Clear All",
+            onDismiss = { dialog = null },
+            onConfirm = {
+                dialog = null
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) { Trash.clearAll(volumeRoots) }
                     selection.clear()
                     refreshTick++
                     report("Deleted", result)

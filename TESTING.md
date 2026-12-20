@@ -124,3 +124,19 @@ Saving
 
 Theme
 - [ ] Light and dark both look right; rotating keeps the current state
+
+Recycle Bin (0.7.0)
+- [ ] Side menu > Recycle Bin row opens a Recycle Bin tab right of Home; tapping again jumps to it
+- [ ] Empty bin shows the folder placeholder and "Recycle Bin is empty"; Clear All is greyed out
+- [ ] Delete in a folder (switch on): pop-up says items go to the Recycle Bin; they appear in the bin
+- [ ] Each bin row shows the original folder and the delete date
+- [ ] Long press marks rows; tap toggles; Select All and Select Interval work
+- [ ] Restore returns items to the original folder; if the folder is gone it is recreated
+- [ ] Restore when the name is taken keeps both, the restored one gets "(1)"
+- [ ] Delete forever asks first, then removes the marked items for good
+- [ ] Clear All asks first, then empties the bin
+- [ ] Switch off: Delete says "This can't be undone" and really deletes; switch back on and it uses the bin again
+- [ ] The switch setting survives closing the app
+- [ ] Items on the SD card go to the bin on the SD card (storage numbers do not shrink for internal)
+- [ ] Items older than 30 days are gone after reopening the app (set the clock forward to check)
+- [ ] The bin tab survives closing and reopening the app; X closes it

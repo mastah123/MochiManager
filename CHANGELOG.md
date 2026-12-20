@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-20
+
+### Added
+- Recycle Bin. Delete now moves items to a hidden `.MochiTrash` folder on the same
+  storage, kept for 30 days and purged when the app opens.
+- Recycle Bin tab, opened from the side menu: original location and delete date under
+  each name, select mode, Restore, Delete forever and Clear All (asks first).
+- Restore puts items back in their original folder, recreating it if needed and adding
+  "(1)" when the name is taken.
+- The side menu's Recycle Bin switch is real: on moves Delete to the bin, off makes
+  Delete permanent again. The setting is remembered.
+
+### Changed
+- The Delete pop-up says items go to the Recycle Bin, or that it can't be undone when
+  the switch is off.
+
 ## [0.6.2] - 2026-12-20
 
 ### Fixed

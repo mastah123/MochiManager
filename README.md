@@ -4,7 +4,7 @@ A soft pastel file manager for Android, built with Kotlin and Jetpack Compose.
 
 ## Status
 
-**0.6.0** adds the fixed Local and Cloud Drive tabs with looping swipe and the side
+**0.7.0** adds the Recycle Bin: Delete moves items there for 30 days, and you can restore or delete them for good. 0.6.0 added the fixed Local and Cloud Drive tabs with looping swipe and the side
 menu (layout only). 0.5.0 added drag and drop to move items. 0.4.0 added select mode with copy, cut,
 paste, delete, rename, properties and share. Earlier: real category counts and category tabs (0.3.0). Storage numbers, folders and
 the Music, Movies, APP and Images counts are real; the other badges and the
@@ -42,7 +42,7 @@ To build locally, open the project in Android Studio.
 ```
 app/src/main/java/com/mochi/manager/
   MainActivity.kt        entry point, permission refresh
-  data/                  storage volumes, file listing, file operations, media categories, permission, sample data
+  data/                  storage volumes, file listing, file operations, Recycle Bin, settings, media categories, permission, sample data
   tabs/                  tab state and saving
   ui/MochiApp.kt         pager: Home page plus one page per tab
   ui/theme/Theme.kt      Mochi light and dark palettes
@@ -51,6 +51,7 @@ app/src/main/java/com/mochi/manager/
   ui/browser/            folder tab and category tab screens
   ui/ops/                selection and drag state, select bars, operation pop-ups
   ui/menu/               side menu
+  ui/bin/                Recycle Bin tab
   ui/cloud/              Cloud Drive page
 ```
 

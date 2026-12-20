@@ -40,20 +40,42 @@ sealed interface OpDialog {
     data class Properties(val paths: List<String>) : OpDialog
     /** Asked after items are dropped on a folder. */
     data class Move(val paths: List<String>, val dest: String) : OpDialog
+    /** Recycle Bin items (by id) to remove for good. */
+    data class DeleteForever(val ids: List<String>) : OpDialog
+    data object ClearBin : OpDialog
 }
 
 private fun itemsText(count: Int) = if (count == 1) "1 item" else "$count items"
 
 @Composable
-fun DeleteDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun DeleteDialog(count: Int, toBin: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Delete ${itemsText(count)}?") },
-        text = { Text("This can't be undone.") },
+        text = { Text(if (toBin) "They go to the Recycle Bin." else "This can't be undone.") },
         confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
+
+@Composable
+fun ConfirmDialog(
+    title: String,
+    message: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(message) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+internal fun itemsLabel(count: Int) = itemsText(count)
 
 @Composable
 fun MoveDialog(count: Int, destName: String, onYes: () -> Unit, onNo: () -> Unit) {

@@ -127,10 +127,13 @@ object FileOps {
         return c == p || c.startsWith(p + File.separator)
     }
 
+    private fun uniqueTarget(dest: File, src: File): File = freeTarget(dest, src.name, src.isDirectory)
+
     /** "name (1).ext" for files and "name (1)" for folders, first one that is free. */
-    private fun uniqueTarget(dest: File, src: File): File {
-        val base = if (src.isDirectory) src.name else src.nameWithoutExtension
-        val ext = if (src.isDirectory || src.extension.isEmpty()) "" else "." + src.extension
+    fun freeTarget(dest: File, name: String, isDirectory: Boolean): File {
+        val file = File(name)
+        val base = if (isDirectory) name else file.nameWithoutExtension
+        val ext = if (isDirectory || file.extension.isEmpty()) "" else "." + file.extension
         var n = 1
         var candidate = File(dest, "$base ($n)$ext")
         while (candidate.exists()) {

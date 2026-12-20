@@ -28,7 +28,7 @@ object FileLister {
             .toList()
     }
 
-    private fun categoryOf(file: File): FileCategory {
+    fun categoryOf(file: File): FileCategory {
         if (file.isDirectory) return FileCategory.FOLDER
         val extension = file.extension.lowercase()
         return when {

@@ -146,7 +146,7 @@ fun SelectableFileCell(
 }
 
 @Composable
-private fun CheckCircle(selected: Boolean, modifier: Modifier = Modifier) {
+internal fun CheckCircle(selected: Boolean, modifier: Modifier = Modifier) {
     val tick = LocalMochi.current.tiles[2]
     val base = modifier
         .size(22.dp)

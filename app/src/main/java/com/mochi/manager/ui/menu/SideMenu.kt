@@ -72,6 +72,9 @@ fun SideMenu(
     open: Boolean,
     onOpen: () -> Unit,
     onClose: () -> Unit,
+    recycleBin: Boolean,
+    onRecycleBinChange: (Boolean) -> Unit,
+    onOpenRecycleBin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val progress by animateFloatAsState(if (open) 1f else 0f, label = "menu")
@@ -145,16 +148,19 @@ fun SideMenu(
                     .navigationBarsPadding()
                     .padding(vertical = 8.dp),
             ) {
-                MenuContent()
+                MenuContent(recycleBin, onRecycleBinChange, onOpenRecycleBin)
             }
         }
     }
 }
 
 @Composable
-private fun MenuContent() {
+private fun MenuContent(
+    recycleBin: Boolean,
+    onRecycleBinChange: (Boolean) -> Unit,
+    onOpenRecycleBin: () -> Unit,
+) {
     val tiles = LocalMochi.current.tiles
-    var recycleBin by remember { mutableStateOf(true) }
     var folderIcons by remember { mutableStateOf(true) }
     var rootExplorer by remember { mutableStateOf(false) }
 
@@ -166,7 +172,7 @@ private fun MenuContent() {
     MenuRow(Icons.Filled.Layers, "Library", tiles[6], expandable = true)
     MenuRow(Icons.Filled.Router, "Network", tiles[5], expandable = true)
     MenuRow(Icons.Filled.Build, "Tools", tiles[1], expandable = true)
-    MenuRow(Icons.Filled.Delete, "Recycle Bin", tiles[0], toggle = recycleBin) { recycleBin = it }
+    MenuRow(Icons.Filled.Delete, "Recycle Bin", tiles[0], toggle = recycleBin, onClick = onOpenRecycleBin, onToggle = onRecycleBinChange)
     MenuRow(Icons.Filled.FolderSpecial, "Show icon on folder", tiles[3], toggle = folderIcons) { folderIcons = it }
     MenuRow(Icons.Filled.VpnKey, "Root Explorer", tiles[4], toggle = rootExplorer) { rootExplorer = it }
     Spacer(Modifier.height(8.dp))
@@ -179,12 +185,13 @@ private fun MenuRow(
     tileColor: Color,
     expandable: Boolean = false,
     toggle: Boolean? = null,
+    onClick: (() -> Unit)? = null,
     onToggle: (Boolean) -> Unit = {},
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { if (toggle != null) onToggle(!toggle) }
+            .clickable { if (onClick != null) onClick() else if (toggle != null) onToggle(!toggle) }
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
