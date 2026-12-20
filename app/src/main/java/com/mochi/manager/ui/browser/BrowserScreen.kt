@@ -38,6 +38,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import com.mochi.manager.ui.components.SelectableFileCell
+import com.mochi.manager.ui.ops.SelectionState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,6 +74,8 @@ fun BrowserScreen(
     hasAccess: Boolean,
     onRequestAccess: () -> Unit,
     onNavigate: (String) -> Unit,
+    selection: SelectionState,
+    refreshTick: Int,
     modifier: Modifier = Modifier,
 ) {
     val usage = remember(tab.rootPath) { usagePercent(tab.rootPath) }
@@ -85,7 +91,13 @@ fun BrowserScreen(
             onNavigate = onNavigate,
         )
         if (hasAccess) {
-            FolderContent(path = tab.currentPath, onNavigate = onNavigate)
+            FolderContent(
+                tabId = tab.id,
+                path = tab.currentPath,
+                onNavigate = onNavigate,
+                selection = selection,
+                refreshTick = refreshTick,
+            )
         } else {
             PermissionCard(onRequestAccess)
         }
@@ -100,12 +112,22 @@ private fun usagePercent(path: String): Int {
 }
 
 @Composable
-private fun FolderContent(path: String, onNavigate: (String) -> Unit) {
+private fun FolderContent(
+    tabId: Long,
+    path: String,
+    onNavigate: (String) -> Unit,
+    selection: SelectionState,
+    refreshTick: Int,
+) {
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val tick by rememberUpdatedState(refreshTick)
+    // Reload when the folder changes (with a spinner) or after a file operation (quietly).
     val listing by produceState<Listing>(Listing.Loading, path) {
         value = Listing.Loading
-        value = withContext(Dispatchers.IO) {
-            FileLister.list(path)?.let { Listing.Ready(it) } ?: Listing.Unreadable
+        snapshotFlow { tick }.collect {
+            value = withContext(Dispatchers.IO) {
+                FileLister.list(path)?.let { Listing.Ready(it) } ?: Listing.Unreadable
+            }
         }
     }
 
@@ -115,6 +137,7 @@ private fun FolderContent(path: String, onNavigate: (String) -> Unit) {
         }
         Listing.Unreadable -> CenterMessage("Can't open this folder")
         is Listing.Ready -> {
+            LaunchedEffect(state) { selection.visible = state.items.map { it.path } }
             if (state.items.isEmpty()) {
                 CenterMessage("This folder is empty")
             } else {
@@ -130,7 +153,19 @@ private fun FolderContent(path: String, onNavigate: (String) -> Unit) {
                         ),
                     ) {
                         items(state.items, key = { it.path }) { item ->
-                            FileCell(item) { if (item.isDirectory) onNavigate(item.path) }
+                            SelectableFileCell(
+                                item = item,
+                                selecting = selection.active,
+                                selected = item.path in selection.selected,
+                                onClick = {
+                                    if (selection.active) {
+                                        selection.toggle(tabId, item.path)
+                                    } else if (item.isDirectory) {
+                                        onNavigate(item.path)
+                                    }
+                                },
+                                onLongClick = { selection.toggle(tabId, item.path) },
+                            )
                         }
                     }
                 }

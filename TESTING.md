@@ -1,5 +1,32 @@
 # Manual testing checklist
 
+## 0.4.0 select mode and file operations
+
+Use a scratch folder with throwaway files for these tests, delete is permanent.
+
+Select mode
+- [ ] Long-press a folder: round checks appear on every item, that one turns green with a grey highlight
+- [ ] Tapping another item toggles its mark; tapping a folder does not open it while marking
+- [ ] Top bar shows 2/19 style count, Select All, Select Interval, Cancel
+- [ ] Select All marks everything; Select Interval marks everything between the first and last marked
+- [ ] Cancel and the Back button leave select mode without leaving the folder
+- [ ] Changing folder, swiping to another tab or going Home clears the marks
+
+Copy, cut, paste
+- [ ] Copy, then open another folder and tap "Paste here": items appear there and the originals stay
+- [ ] Cut then paste: items move; pasting into the same folder does nothing
+- [ ] Pasting a name that exists shows Replace, Skip, Keep both and each does what it says
+- [ ] Keep both names files "name (1).ext" and folders "name (1)"
+- [ ] Pasting a folder into itself is refused (counts as failed)
+- [ ] The paste bar only shows in folder tabs, and Cancel clears it
+
+Delete, rename, more
+- [ ] Delete asks "Delete N items?" and removes them after Delete
+- [ ] Rename is greyed out unless one item is marked; empty, "/" and existing names show an error
+- [ ] More > Properties shows name or count, size and modified date
+- [ ] More > Share opens the system chooser for files; folders show "Folders can't be shared"
+- [ ] The list reloads after every operation without jumping to the top
+
 ## 0.3.0 categories
 
 - [ ] Music, Movies, APP and Images badges show real counts (no badge when zero)

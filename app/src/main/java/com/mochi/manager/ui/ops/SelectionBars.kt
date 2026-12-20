@@ -1,0 +1,185 @@
+package com.mochi.manager.ui.ops
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.mochi.manager.ui.theme.LocalMochi
+
+/** Replaces the tab bar while items are marked: count, Select All, Select Interval, Cancel. */
+@Composable
+fun SelectionTopBar(
+    count: Int,
+    total: Int,
+    onSelectAll: () -> Unit,
+    onSelectInterval: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tint = LocalMochi.current.onHeader
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(60.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text("$count/$total", color = tint, fontSize = 22.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TopAction(Icons.Filled.CheckBox, "Select All", onSelectAll)
+            TopAction(Icons.Filled.SwapHoriz, "Select Interval", onSelectInterval)
+            TopAction(Icons.Filled.Close, "Cancel", onCancel)
+        }
+    }
+}
+
+@Composable
+private fun TopAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val tint = LocalMochi.current.onHeader
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        Text(label, color = tint.copy(alpha = 0.8f), fontSize = 12.sp)
+    }
+}
+
+/** Copy, Cut, Delete, Rename and More. Rename only works on a single item. */
+@Composable
+fun SelectionBottomBar(
+    canRename: Boolean,
+    onCopy: () -> Unit,
+    onCut: () -> Unit,
+    onDelete: () -> Unit,
+    onRename: () -> Unit,
+    onProperties: () -> Unit,
+    onShare: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val mochi = LocalMochi.current
+    var menuOpen by remember { mutableStateOf(false) }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(mochi.headerEnd)
+            .navigationBarsPadding()
+            .height(64.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        BottomAction(Icons.Filled.ContentCopy, "Copy", true, onCopy)
+        BottomAction(Icons.Filled.ContentCut, "Cut", true, onCut)
+        BottomAction(Icons.Filled.Delete, "Delete", true, onDelete)
+        BottomAction(Icons.Filled.DriveFileRenameOutline, "Rename", canRename, onRename)
+        Box {
+            BottomAction(Icons.Filled.MoreVert, "More", true) { menuOpen = true }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text("Properties") },
+                    onClick = {
+                        menuOpen = false
+                        onProperties()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Share") },
+                    onClick = {
+                        menuOpen = false
+                        onShare()
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomAction(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    val tint = LocalMochi.current.onHeader.copy(alpha = if (enabled) 1f else 0.35f)
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
+        Text(label, color = tint, fontSize = 12.sp)
+    }
+}
+
+/** Shown after Copy or Cut, in the tab where the items will land. */
+@Composable
+fun PasteBar(
+    clipboard: Clipboard,
+    onPaste: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val mochi = LocalMochi.current
+    val count = clipboard.paths.size
+    val noun = if (count == 1) "item" else "items"
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(mochi.headerEnd)
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "$count $noun ${if (clipboard.cut) "cut" else "copied"}",
+            color = mochi.onHeader,
+            fontSize = 16.sp,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onCancel) { Text("Cancel", color = mochi.onHeader) }
+        Button(
+            onClick = onPaste,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = mochi.onHeader,
+                contentColor = mochi.headerEnd,
+            ),
+        ) { Text("Paste here") }
+    }
+}

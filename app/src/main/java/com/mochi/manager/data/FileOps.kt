@@ -1,0 +1,142 @@
+package com.mochi.manager.data
+
+import java.io.File
+import java.text.DecimalFormat
+
+/** File operations. Every function blocks, so call them from a background dispatcher. */
+object FileOps {
+    enum class Conflict { REPLACE, SKIP, KEEP_BOTH }
+
+    data class Result(val done: Int = 0, val skipped: Int = 0, val failed: Int = 0)
+
+    /** Names that already exist in [destDir] and would clash with a paste. */
+    fun conflictNames(sources: List<String>, destDir: String, cut: Boolean): List<String> {
+        val dest = File(destDir)
+        return sources.map(::File)
+            .filter { src -> File(dest, src.name).exists() && !(cut && sameFile(src.parentFile, dest)) }
+            .map { it.name }
+    }
+
+    fun paste(sources: List<String>, destDir: String, cut: Boolean, policy: Conflict): Result {
+        val dest = File(destDir)
+        var done = 0
+        var skipped = 0
+        var failed = 0
+        for (path in sources) {
+            val src = File(path)
+            try {
+                if (!src.exists()) {
+                    failed++
+                    continue
+                }
+                if (cut && sameFile(src.parentFile, dest)) {
+                    skipped++
+                    continue
+                }
+                if (src.isDirectory && isInside(src, dest)) {
+                    failed++
+                    continue
+                }
+                var target = File(dest, src.name)
+                if (target.exists()) {
+                    // Copying a file onto itself must never replace it.
+                    if (sameFile(src, target) || policy == Conflict.KEEP_BOTH) {
+                        target = uniqueTarget(dest, src)
+                    } else if (policy == Conflict.SKIP) {
+                        skipped++
+                        continue
+                    } else if (!target.deleteRecursively()) {
+                        failed++
+                        continue
+                    }
+                }
+                val ok = if (cut) moveTo(src, target) else src.copyRecursively(target, overwrite = false)
+                if (ok) done++ else failed++
+            } catch (e: Exception) {
+                failed++
+            }
+        }
+        return Result(done, skipped, failed)
+    }
+
+    fun delete(paths: List<String>): Result {
+        var done = 0
+        var failed = 0
+        for (path in paths) {
+            val ok = try {
+                File(path).deleteRecursively()
+            } catch (e: Exception) {
+                false
+            }
+            if (ok) done++ else failed++
+        }
+        return Result(done = done, failed = failed)
+    }
+
+    /** Returns an error message, or null when the rename worked. */
+    fun rename(path: String, newName: String): String? {
+        val error = validateName(newName)
+        if (error != null) return error
+        val src = File(path)
+        val target = File(src.parentFile, newName)
+        if (target.exists()) return "That name is already used here"
+        return if (src.renameTo(target)) null else "Couldn't rename"
+    }
+
+    fun validateName(name: String): String? = when {
+        name.isBlank() -> "Enter a name"
+        name.contains('/') -> "A name can't contain /"
+        name == "." || name == ".." -> "Pick a different name"
+        else -> null
+    }
+
+    /** Total size in bytes and number of files inside [paths], folders included. */
+    fun measure(paths: List<String>): Pair<Long, Int> {
+        var bytes = 0L
+        var files = 0
+        for (path in paths) {
+            File(path).walkTopDown().filter { it.isFile }.forEach {
+                bytes += it.length()
+                files++
+            }
+        }
+        return bytes to files
+    }
+
+    fun formatSize(bytes: Long): String {
+        if (bytes < 1024) return "$bytes B"
+        val units = arrayOf("KB", "MB", "GB", "TB")
+        var value = bytes.toDouble()
+        var unit = -1
+        while (value >= 1024 && unit < units.lastIndex) {
+            value /= 1024
+            unit++
+        }
+        return DecimalFormat("0.##").format(value) + " " + units[unit]
+    }
+
+    private fun moveTo(src: File, target: File): Boolean =
+        src.renameTo(target) || (src.copyRecursively(target, overwrite = false) && src.deleteRecursively())
+
+    private fun sameFile(a: File?, b: File?): Boolean =
+        a != null && b != null && a.canonicalPath == b.canonicalPath
+
+    private fun isInside(parent: File, child: File): Boolean {
+        val p = parent.canonicalPath
+        val c = child.canonicalPath
+        return c == p || c.startsWith(p + File.separator)
+    }
+
+    /** "name (1).ext" for files and "name (1)" for folders, first one that is free. */
+    private fun uniqueTarget(dest: File, src: File): File {
+        val base = if (src.isDirectory) src.name else src.nameWithoutExtension
+        val ext = if (src.isDirectory || src.extension.isEmpty()) "" else "." + src.extension
+        var n = 1
+        var candidate = File(dest, "$base ($n)$ext")
+        while (candidate.exists()) {
+            n++
+            candidate = File(dest, "$base ($n)$ext")
+        }
+        return candidate
+    }
+}

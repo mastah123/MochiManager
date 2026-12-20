@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-20
+
+### Added
+- Select mode: long-press marks an item, every item shows a round check, marked
+  items get a green tick and a grey highlight; tapping toggles marks.
+- Top bar in select mode: count (for example 2/19), Select All, Select Interval,
+  Cancel. Back also leaves select mode.
+- Bottom bar: Copy, Cut, Delete, Rename (one item) and More (Properties, Share).
+- Paste bar in folder tabs after Copy or Cut, with Replace, Skip or Keep both
+  when names clash.
+- Delete with a confirmation (permanent until the recycle bin arrives).
+- Share through the system chooser (files only).
+
+### Notes
+- Drag and drop is planned for 0.5.0.
+
 ## [0.3.0] - 2026-12-20
 
 ### Added
