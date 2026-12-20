@@ -184,3 +184,11 @@ Faster, grouped search (0.11.1)
 - [ ] Results are split under Folders, Images, Videos, Music, Apps, Archives, Documents, Other files
 - [ ] Search feels faster than 0.11.0 on a full phone
 - [ ] Files inside hidden folders and inside Android/ are not listed (expected)
+
+Home tiles and swipe loop (0.12.0)
+- [ ] Home shows Music, Movies, APP, Images, then Documents, Cleaner, Logger, Recycle Bin
+- [ ] The arrow below the tiles shows Note Editor, Cloud Drive, Network, Downloader, View on PC, Encrypted, Compressed, Sender; tapping again hides them
+- [ ] Recycle Bin tile opens the Recycle Bin tab; the other new tiles do nothing yet
+- [ ] On Home, swipe right and let go: it goes to the last tab (Cloud Drive)
+- [ ] On the last tab, swipe left and let go: it goes to Home
+- [ ] A normal swipe between middle tabs still works, and nothing jumps in the middle of a list

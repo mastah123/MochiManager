@@ -3,7 +3,16 @@ package com.mochi.manager.data
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Computer
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.FolderZip
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Movie
@@ -20,7 +29,11 @@ data class Category(
     val badgeRed: Boolean = false,
     /** Set for categories backed by real data; their badge is the real file count. */
     val kind: MediaKind? = null,
+    /** Set for tiles that open something other than a file list. */
+    val action: HomeAction? = null,
 )
+
+enum class HomeAction { RECYCLE_BIN }
 
 data class NewFilesGroup(
     val time: String,
@@ -36,9 +49,20 @@ object SampleData {
         Category("Movies", Icons.Filled.Movie, kind = MediaKind.MOVIES),
         Category("APP", Icons.Filled.Android, kind = MediaKind.APPS),
         Category("Images", Icons.Filled.Image, kind = MediaKind.IMAGES),
+        // Second row, always visible.
+        Category("Documents", Icons.Filled.Description),
         Category("Cleaner", Icons.Filled.CleaningServices),
-        Category("Cloud Drive", Icons.Filled.Cloud, "NEW", badgeRed = true),
         Category("Logger", Icons.Filled.History, "47", badgeRed = true),
+        Category("Recycle Bin", Icons.Filled.Delete, action = HomeAction.RECYCLE_BIN),
+        // Behind the arrow.
+        Category("Note Editor", Icons.Filled.EditNote),
+        Category("Cloud Drive", Icons.Filled.Cloud, "NEW", badgeRed = true),
+        Category("Network", Icons.Filled.Router),
+        Category("Downloader", Icons.Filled.Download),
+        Category("View on PC", Icons.Filled.Computer),
+        Category("Encrypted", Icons.Filled.Lock),
+        Category("Compressed", Icons.Filled.FolderZip),
+        Category("Sender", Icons.Filled.Bolt),
     )
 
     val newFiles = listOf(

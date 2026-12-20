@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochi.manager.data.Category
+import com.mochi.manager.data.HomeAction
 import com.mochi.manager.data.MediaKind
 import com.mochi.manager.data.NewFilesGroup
 import com.mochi.manager.data.SampleData
@@ -72,9 +73,11 @@ fun HomeScreen(
     counts: Map<MediaKind, Int>,
     onOpenStorage: (StorageInfo) -> Unit,
     onOpenCategory: (MediaKind) -> Unit,
+    onOpenRecycleBin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(true) }
+    // Two rows show by default; the arrow reveals the rest.
+    var expanded by rememberSaveable { mutableStateOf(false) }
     var showNewFiles by rememberSaveable { mutableStateOf(true) }
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
@@ -91,6 +94,7 @@ fun HomeScreen(
                 onToggle = { expanded = !expanded },
                 counts = counts,
                 onOpenCategory = onOpenCategory,
+                onOpenRecycleBin = onOpenRecycleBin,
             )
         }
         item { NewFilesHeader(visible = showNewFiles, onToggle = { showNewFiles = !showNewFiles }) }
@@ -213,9 +217,10 @@ private fun CategoryGrid(
     onToggle: () -> Unit,
     counts: Map<MediaKind, Int>,
     onOpenCategory: (MediaKind) -> Unit,
+    onOpenRecycleBin: () -> Unit,
 ) {
     val rows = SampleData.categories.chunked(4)
-    val visibleRows = if (expanded) rows else rows.take(1)
+    val visibleRows = if (expanded) rows else rows.take(2)
     val tiles = LocalMochi.current.tiles
 
     Column(
@@ -240,7 +245,13 @@ private fun CategoryGrid(
                         category = category,
                         badge = badge,
                         tileColor = tiles[(rowIndex * 4 + colIndex) % tiles.size],
-                        onClick = { if (kind != null) onOpenCategory(kind) },
+                        onClick = {
+                            if (kind != null) {
+                                onOpenCategory(kind)
+                            } else if (category.action == HomeAction.RECYCLE_BIN) {
+                                onOpenRecycleBin()
+                            }
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }

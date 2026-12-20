@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-20
+
+### Added
+- Home tiles behind the arrow: Note Editor, Cloud Drive, Network, Downloader, View on PC,
+  Encrypted, Compressed and Sender (layout only, no Cast).
+- Documents and Recycle Bin tiles on Home. The Recycle Bin tile opens the Recycle Bin tab.
+
+### Changed
+- Home shows two rows by default: Music, Movies, APP, Images, then Documents, Cleaner,
+  Logger, Recycle Bin. The arrow shows the rest and starts closed.
+
+### Fixed
+- Swipe loop (Home to last tab, last tab to Home). The jump started while the finger was
+  still down, and the drag cancelled it. It now starts when the swipe ends.
+
 ## [0.11.1] - 2026-12-20
 
 ### Changed

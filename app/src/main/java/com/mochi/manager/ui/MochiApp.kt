@@ -209,30 +209,27 @@ fun MochiApp(
         }
     }
 
-    // The pager passes on the swipe it can't use at either end; enough of it loops around.
+    // The pager passes on the swipe it can't use at either end. The jump happens once
+    // the finger is up and the pager has settled: starting it mid-drag is cancelled by
+    // the drag itself, which is why the loop used to do nothing.
     val loopConnection = remember {
         object : NestedScrollConnection {
             var pulled = 0f
-            var fired = false
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || fired || drag.dragging) return Offset.Zero
+                if (source != NestedScrollSource.UserInput || drag.dragging) return Offset.Zero
                 val last = pagerState.pageCount - 1
                 val page = pagerState.currentPage
                 val x = available.x
-                if ((x > 0f && page == 0) || (x < 0f && page == last)) {
-                    pulled += x
-                    if (abs(pulled) > 60.dp.value * density) {
-                        fired = true
-                        scope.launch { pagerState.animateScrollToPage(if (pulled > 0f) last else 0) }
-                    }
-                } else {
-                    pulled = 0f
-                }
+                if ((x > 0f && page == 0) || (x < 0f && page == last)) pulled += x else pulled = 0f
                 return Offset.Zero
             }
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                val last = pagerState.pageCount - 1
+                val page = pagerState.currentPage
+                val far = abs(pulled) > 24 * density
+                if (far && pulled > 0f && page == 0) pagerState.animateScrollToPage(last)
+                else if (far && pulled < 0f && page == last) pagerState.animateScrollToPage(0)
                 pulled = 0f
-                fired = false
                 return Velocity.Zero
             }
         }
@@ -437,6 +434,7 @@ fun MochiApp(
                         tabs.open(kind.rootPath, kind.label)
                         openRequest++
                     },
+                    onOpenRecycleBin = { openRecycleBin() },
                 )
             } else if (page == tabList.size + 1) {
                 BrowserScreen(
