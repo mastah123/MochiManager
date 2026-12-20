@@ -53,6 +53,9 @@ class DragState {
     /** Called with the dragged paths and the folder they were dropped on. */
     var onDrop: (List<String>, String) -> Unit = { _, _ -> }
 
+    /** Called with the dragged paths when they are released over empty space. */
+    var onEmptyDrop: (List<String>) -> Unit = { }
+
     fun register(target: DropTarget, bounds: Rect) {
         rects[target] = bounds
     }
@@ -84,10 +87,11 @@ class DragState {
     }
 
     fun finish() {
-        val dest = hover?.let { resolve(it) }?.takeIf { isValidDestination(it) }
+        val target = hover
+        val dest = target?.let { resolve(it) }?.takeIf { isValidDestination(it) }
         val moved = paths
         reset()
-        if (dest != null) onDrop(moved, dest)
+        if (dest != null) onDrop(moved, dest) else if (target == null) onEmptyDrop(moved)
     }
 
     fun cancel() = reset()

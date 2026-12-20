@@ -302,10 +302,10 @@ private fun BreadcrumbBar(
                     color = when {
                         isLast -> onSurface
                         reachable -> onSurface.copy(alpha = 0.55f)
-                        else -> onSurface.copy(alpha = 0.3f)
+                        else -> onSurface.copy(alpha = 0.4f)
                     },
                     modifier = (if (reachable && !isLast) clipped.dropTarget(drag, crumbTarget) else clipped)
-                        .clickable(enabled = reachable && !isLast) { onNavigate(fullPath) }
+                        .clickable(enabled = !isLast) { onNavigate(fullPath) }
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }

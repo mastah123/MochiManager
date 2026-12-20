@@ -34,7 +34,25 @@ class AppSettings(context: Context) {
         prefs.edit().putBoolean(KEY_RECYCLE, enabled).apply()
     }
 
+    /** Folders visited lately, newest first. */
+    var history by mutableStateOf(
+        (prefs.getString(KEY_HISTORY, "") ?: "").split('\n').filter { it.isNotEmpty() },
+    )
+        private set
+
+    fun addHistory(path: String) {
+        if (history.firstOrNull() == path) return
+        history = (listOf(path) + history.filter { it != path }).take(20)
+        prefs.edit().putString(KEY_HISTORY, history.joinToString("\n")).apply()
+    }
+
+    fun clearHistory() {
+        history = emptyList()
+        prefs.edit().remove(KEY_HISTORY).apply()
+    }
+
     private companion object {
+        const val KEY_HISTORY = "history"
         const val KEY_RECYCLE = "recycleBin"
         const val KEY_LOCAL = "showLocal"
         const val KEY_CLOUD = "showCloud"

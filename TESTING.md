@@ -202,3 +202,14 @@ Loop, closable Local and Cloud, Documents (0.13.0)
 - [ ] With only Home open there is no loop (one page)
 - [ ] Documents tile shows a count and opens a list of PDF, Office and text files
 - [ ] Select mode, open and drag also work in the Documents tab
+
+Menu, windows, history, empty drop, path bar (0.14.0)
+- [ ] On Home the 3-dot menu shows REFRESH, WINDOWS, HISTORY (no NEW); on other tabs it does nothing
+- [ ] Refresh updates storage numbers and category counts
+- [ ] Windows shows a card per page with X on closable ones and a check on the current one
+- [ ] Tap a card to jump to it; X closes it; New opens a tab; Default restores Local and Cloud Drive; Clear All leaves only Home
+- [ ] History lists visited folders (storages show used/total); tapping opens a new tab; Clear empties it
+- [ ] Every segment of the path bar is tappable, including ones above the tab's folder
+- [ ] Drag marked items and release on empty space in a folder: "Move N items to <folder>?" Yes moves, No cancels
+- [ ] Releasing on empty space in the folder the items already came from does nothing
+- [ ] Releasing on empty space in a category tab does nothing

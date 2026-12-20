@@ -30,6 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
+import com.mochi.manager.ui.windows.HistoryDialog
+import com.mochi.manager.ui.windows.HistoryEntry
+import com.mochi.manager.ui.windows.WindowsScreen
+import com.mochi.manager.ui.windows.WindowsTopBar
 import com.mochi.manager.ui.search.SearchScreen
 import com.mochi.manager.ui.search.SearchTopBar
 import com.mochi.manager.data.FileOps
@@ -102,8 +106,10 @@ fun MochiApp(
 ) {
     val context = LocalContext.current
     val mochi = LocalMochi.current
-    val storages = remember(refreshKey) { StorageRoots.detect(context) }
-    val counts by produceState(emptyMap<MediaKind, Int>(), refreshKey, hasAccess) {
+    // Bumped by Refresh in the Home menu to reload storage numbers and counts.
+    var homeTick by remember { mutableIntStateOf(0) }
+    val storages = remember(refreshKey, homeTick) { StorageRoots.detect(context) }
+    val counts by produceState(emptyMap<MediaKind, Int>(), refreshKey, hasAccess, homeTick) {
         value = if (hasAccess) {
             withContext(Dispatchers.IO) {
                 MediaKind.entries.associateWith { MediaCategories.count(context, it) }
@@ -151,6 +157,8 @@ fun MochiApp(
     val drag = remember { DragState() }
     var menuOpen by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
+    var windowsOpen by remember { mutableStateOf(false) }
+    var historyOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var clipboard by remember { mutableStateOf<Clipboard?>(null) }
     var dialog by remember { mutableStateOf<OpDialog?>(null) }
@@ -194,6 +202,11 @@ fun MochiApp(
     LaunchedEffect(pagerState, loop) {
         snapshotFlow { toReal(pagerState.currentPage) }.collect { tabs.saveSelected(it) }
     }
+    // Remember folders as they are visited, for History in the Home menu.
+    LaunchedEffect(currentTab?.currentPath, currentIsFolder) {
+        val path = currentTab?.currentPath
+        if (currentIsFolder && path != null) settings.addHistory(path)
+    }
     // Marks belong to one folder in one tab, so leaving it clears them
     // (except while dragging, when hovering a pill may switch tabs).
     LaunchedEffect(currentPage, currentTab?.currentPath) {
@@ -215,6 +228,17 @@ fun MochiApp(
             }
         }
         drag.onDrop = { paths, dest -> dialog = OpDialog.Move(paths, dest) }
+        // Released over empty space: offer to move the items into the folder on screen.
+        drag.onEmptyDrop = { paths ->
+            val tab = currentTab
+            if (tab != null && currentIsFolder) {
+                val dest = tab.currentPath
+                val movable = paths.filter {
+                    File(it).parent != dest && it != dest && !dest.startsWith(it + File.separator)
+                }
+                if (movable.isNotEmpty()) dialog = OpDialog.Move(movable, dest)
+            }
+        }
     }
     // Holding items over a pill for a moment switches to that tab.
     val hovered = drag.hover
@@ -254,6 +278,14 @@ fun MochiApp(
             val index = tabList.indexOfFirst { it.id == id }
             if (index >= 0 && index + 1 == currentPage) pagerState.scrollToPage(off)
             tabs.close(id)
+        }
+    }
+
+    fun closePage(page: Int) {
+        when {
+            page in 1..tabCount -> closeTab(tabList[page - 1].id)
+            page == localPage -> hidePage(PageIds.LOCAL)
+            page == cloudPage -> hidePage(PageIds.CLOUD)
         }
     }
 
@@ -334,6 +366,7 @@ fun MochiApp(
     BackHandler(enabled = selection.active) { selection.clear() }
     BackHandler(enabled = menuOpen) { menuOpen = false }
     BackHandler(enabled = searching && !menuOpen) { searching = false }
+    BackHandler(enabled = windowsOpen && !menuOpen) { windowsOpen = false }
 
     val pills = buildList {
         add(TabPill(-1L, "Home", Icons.Filled.Home, closable = false))
@@ -369,7 +402,9 @@ fun MochiApp(
                 .statusBarsPadding(),
         ) {
             // While dragging, the tab bar comes back so items can be dropped on a tab.
-            if (searching) {
+            if (windowsOpen) {
+                WindowsTopBar(onBack = { windowsOpen = false })
+            } else if (searching) {
                 SearchTopBar(
                     query = query,
                     onQueryChange = { query = it },
@@ -388,13 +423,17 @@ fun MochiApp(
                     pills = pills,
                     selectedPage = currentPage,
                     onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page + off) } },
-                    onClose = { page ->
-                        when {
-                            page in 1..tabCount -> closeTab(tabList[page - 1].id)
-                            page == localPage -> hidePage(PageIds.LOCAL)
-                            page == cloudPage -> hidePage(PageIds.CLOUD)
-                        }
+                    onClose = ::closePage,
+                    isHome = currentPage == 0,
+                    onRefresh = {
+                        homeTick++
+                        refreshTick++
                     },
+                    onWindows = {
+                        selection.clear()
+                        windowsOpen = true
+                    },
+                    onHistory = { historyOpen = true },
                     drag = drag,
                     onMenu = { menuOpen = true },
                     onSearch = {
@@ -405,7 +444,40 @@ fun MochiApp(
                 )
             }
         }
-        if (searching) {
+        if (windowsOpen) {
+            WindowsScreen(
+                pills = pills,
+                currentPage = currentPage,
+                onSelect = { page ->
+                    windowsOpen = false
+                    scope.launch { pagerState.scrollToPage(page + off) }
+                },
+                onClose = ::closePage,
+                onNew = {
+                    windowsOpen = false
+                    val first = storages.firstOrNull()
+                    tabs.open(first?.path ?: tabs.localRoot, first?.tabLabel ?: "Internal")
+                    openRequest++
+                },
+                onDefault = {
+                    scope.launch {
+                        pagerState.scrollToPage(off)
+                        tabs.closeAll()
+                        settings.updateShowLocal(true)
+                        settings.updateShowCloud(true)
+                    }
+                },
+                onClearAll = {
+                    scope.launch {
+                        pagerState.scrollToPage(off)
+                        tabs.closeAll()
+                        settings.updateShowLocal(false)
+                        settings.updateShowCloud(false)
+                    }
+                },
+                modifier = Modifier.weight(1f),
+            )
+        } else if (searching) {
             SearchScreen(
                 query = query,
                 roots = volumeRoots,
@@ -563,6 +635,30 @@ fun MochiApp(
             showPage(PageIds.LOCAL)
         },
     )
+    }
+
+    if (historyOpen) {
+        HistoryDialog(
+            entries = settings.history.map { path ->
+                val storage = storages.firstOrNull { it.path == path }
+                HistoryEntry(
+                    path = path,
+                    label = when {
+                        path == "/" -> "Device"
+                        storage != null -> "%s (%.2f GB/%.2f GB)".format(storage.title, storage.usedGb, storage.totalGb)
+                        else -> File(path).name.ifEmpty { path }
+                    },
+                    isStorage = path == "/" || storage != null,
+                )
+            },
+            onOpen = { entry ->
+                historyOpen = false
+                tabs.open(entry.path, File(entry.path).name.ifEmpty { entry.label })
+                openRequest++
+            },
+            onClear = { settings.clearHistory() },
+            onDismiss = { historyOpen = false },
+        )
     }
 
     when (val open = dialog) {

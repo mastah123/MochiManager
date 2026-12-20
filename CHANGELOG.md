@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.14.0] - 2026-12-20
+
+### Added
+- Home's 3-dot menu: Refresh (reloads storage numbers and counts), Windows and History.
+  Other pages' 3-dot buttons still do nothing.
+- Windows: every open page as a card with X, a check on the current one, and New, Default
+  and Clear All at the bottom. New opens internal storage in a new tab, Default closes the
+  opened tabs and brings Local and Cloud Drive back, Clear All closes everything but Home.
+- History: folders visited lately (kept between launches, up to 20); tap one to open it in a new tab,
+  Clear empties the list.
+- Dropping dragged items on empty space now asks to move them into the folder on screen
+  ("Move N items to <folder>?"). Items already in that folder are left out.
+
+### Changed
+- Every folder in the path bar is tappable, including the ones above the tab's own folder.
+
 ## [0.13.0] - 2026-12-20
 
 ### Added

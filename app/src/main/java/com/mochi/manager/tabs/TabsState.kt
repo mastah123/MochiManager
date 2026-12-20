@@ -69,6 +69,11 @@ class TabsState(
         save()
     }
 
+    fun closeAll() {
+        tabs.clear()
+        save()
+    }
+
     fun saveSelected(page: Int) {
         selectedPage = page
         save()

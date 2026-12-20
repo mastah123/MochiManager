@@ -23,6 +23,16 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -60,6 +70,10 @@ fun TabTopBar(
     drag: DragState,
     onMenu: () -> Unit,
     onSearch: () -> Unit,
+    isHome: Boolean,
+    onRefresh: () -> Unit,
+    onWindows: () -> Unit,
+    onHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val tint = LocalMochi.current.onHeader
@@ -99,8 +113,29 @@ fun TabTopBar(
         IconButton(onClick = onSearch, modifier = Modifier.size(40.dp)) {
             Icon(Icons.Filled.Search, contentDescription = "Search", tint = tint)
         }
-        IconButton(onClick = {}, modifier = Modifier.size(40.dp)) {
-            Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = tint)
+        var moreOpen by remember { mutableStateOf(false) }
+        Box {
+            // Only Home has a menu for now.
+            IconButton(onClick = { if (isHome) moreOpen = true }, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = tint)
+            }
+            DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text("REFRESH") },
+                    leadingIcon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
+                    onClick = { moreOpen = false; onRefresh() },
+                )
+                DropdownMenuItem(
+                    text = { Text("WINDOWS") },
+                    leadingIcon = { Icon(Icons.Filled.Layers, contentDescription = null) },
+                    onClick = { moreOpen = false; onWindows() },
+                )
+                DropdownMenuItem(
+                    text = { Text("HISTORY") },
+                    leadingIcon = { Icon(Icons.Filled.History, contentDescription = null) },
+                    onClick = { moreOpen = false; onHistory() },
+                )
+            }
         }
     }
 }
