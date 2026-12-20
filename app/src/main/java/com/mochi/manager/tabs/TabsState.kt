@@ -1,13 +1,32 @@
 package com.mochi.manager.tabs
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import java.io.File
+
+/** Ids of the pages that are always there. Opened folder tabs get positive ids. */
+object PageIds {
+    const val HOME = -1L
+    const val LOCAL = -3L
+    const val CLOUD = -4L
+}
 
 /**
- * Open folder tabs. Page 0 of the pager is the fixed Home page, so tab N
- * lives on page N + 1. New tabs always go right next to Home (index 0).
+ * Open folder tabs. The pager is laid out as Home, the opened tabs (newest
+ * first, right next to Home), then the fixed Local and Cloud Drive pages.
  */
-class TabsState(private val store: TabStore) {
+class TabsState(
+    private val store: TabStore,
+    /** Where the fixed Local tab starts: the root of internal storage. */
+    val localRoot: String,
+) {
     val tabs = mutableStateListOf<FolderTab>()
+
+    /** Folder shown in the fixed Local tab. */
+    var localPath by mutableStateOf(localRoot)
+        private set
 
     /** Page that was selected when the app was last closed. */
     var savedPage: Int = 0
@@ -20,9 +39,10 @@ class TabsState(private val store: TabStore) {
         store.load()?.let { snapshot ->
             tabs.addAll(snapshot.tabs)
             nextId = snapshot.nextId
-            savedPage = snapshot.selectedPage.coerceIn(0, snapshot.tabs.size)
+            savedPage = snapshot.selectedPage.coerceIn(0, snapshot.tabs.size + 2)
             selectedPage = savedPage
         }
+        store.loadLocalPath()?.takeIf { File(it).isDirectory }?.let { localPath = it }
     }
 
     /** Always creates a new tab, even if the same folder is already open. */
@@ -37,6 +57,11 @@ class TabsState(private val store: TabStore) {
             tabs[index] = tabs[index].copy(currentPath = path)
             save()
         }
+    }
+
+    fun navigateLocal(path: String) {
+        localPath = path
+        store.saveLocalPath(path)
     }
 
     fun close(id: Long) {

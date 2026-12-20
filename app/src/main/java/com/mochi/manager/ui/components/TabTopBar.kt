@@ -58,6 +58,7 @@ fun TabTopBar(
     onSelect: (Int) -> Unit,
     onClose: (Int) -> Unit,
     drag: DragState,
+    onMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val tint = LocalMochi.current.onHeader
@@ -74,7 +75,7 @@ fun TabTopBar(
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = {}, modifier = Modifier.size(40.dp)) {
+        IconButton(onClick = onMenu, modifier = Modifier.size(40.dp)) {
             Icon(Icons.Filled.Menu, contentDescription = "Menu", tint = tint)
         }
         LazyRow(
@@ -91,16 +92,6 @@ fun TabTopBar(
                     selected = index == selectedPage,
                     onClick = { onSelect(index) },
                     onClose = { onClose(index) },
-                )
-            }
-            item(key = "cloud") {
-                Icon(
-                    Icons.Filled.Cloud,
-                    contentDescription = "Cloud",
-                    tint = tint.copy(alpha = 0.7f),
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .size(22.dp),
                 )
             }
         }

@@ -1,5 +1,30 @@
 # Manual testing checklist
 
+## 0.6.0 default tabs and side menu
+
+Tabs and loop
+- [ ] The pill bar ends with Local and Cloud Drive pills, both without an X
+- [ ] Opened tabs still appear right of Home, before Local and Cloud Drive
+- [ ] Swiping left from Home goes through your tabs, then Local, then Cloud Drive
+- [ ] Swipe right on Home loops to Cloud Drive; swipe left on Cloud Drive loops to Home
+- [ ] Swiping right from a new tab still goes to Home
+- [ ] Local opens at the internal storage root, remembers its folder after reopening, and supports select, copy, paste and drag
+- [ ] Back inside Local goes up a folder; at its root it returns to Home
+- [ ] Back on Cloud Drive returns to Home
+- [ ] Hovering a dragged item over the Local pill switches to it and dropping on it moves into its folder
+
+Cloud Drive page
+- [ ] Shows the illustration, the two lines of text, the gradient button and the link
+- [ ] Both buttons do nothing; light and dark look right
+
+Side menu
+- [ ] Hamburger opens the menu over a dimmed screen
+- [ ] Swiping right from the very left edge (under the top bar) opens it
+- [ ] Tapping the dimmed area, swiping the menu left, or Back closes it
+- [ ] Rows: Settings, Theme, Swipe, Favorite, Local, Library, Network, Tools, Recycle Bin, Show icon on folder, Root Explorer
+- [ ] The three switches flip but change nothing; the other rows do nothing
+- [ ] The menu scrolls when the screen is short
+
 ## 0.5.0 drag and drop
 
 Use a scratch folder with throwaway files.

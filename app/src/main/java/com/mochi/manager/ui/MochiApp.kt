@@ -43,6 +43,17 @@ import com.mochi.manager.ui.home.HomeScreen
 import com.mochi.manager.ui.ops.Clipboard
 import com.mochi.manager.ui.ops.ConflictDialog
 import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.unit.dp
+import com.mochi.manager.tabs.PageIds
+import com.mochi.manager.ui.cloud.CloudScreen
+import com.mochi.manager.ui.menu.SideMenu
+import kotlin.math.abs
 import com.mochi.manager.ui.ops.DeleteDialog
 import com.mochi.manager.ui.ops.DragGhost
 import com.mochi.manager.ui.ops.DragState
@@ -86,21 +97,32 @@ fun MochiApp(
         }
     }
     val tabList = tabs.tabs
+    // Pages: Home, opened tabs, then the fixed Local and Cloud Drive pages.
     val pagerState = rememberPagerState(
-        initialPage = tabs.savedPage.coerceIn(0, tabList.size),
-        pageCount = { tabList.size + 1 },
+        initialPage = tabs.savedPage.coerceIn(0, tabList.size + 2),
+        pageCount = { tabList.size + 3 },
     )
     val scope = rememberCoroutineScope()
     var openRequest by remember { mutableIntStateOf(0) }
 
     val selection = remember { SelectionState() }
     val drag = remember { DragState() }
+    var menuOpen by remember { mutableStateOf(false) }
     var clipboard by remember { mutableStateOf<Clipboard?>(null) }
     var dialog by remember { mutableStateOf<OpDialog?>(null) }
     // Bumped after every file operation so open folders reload.
     var refreshTick by remember { mutableIntStateOf(0) }
 
-    val currentTab = tabList.getOrNull(pagerState.currentPage - 1)
+    val tabCount = tabList.size
+    val localPage = tabCount + 1
+    val cloudPage = tabCount + 2
+    val localTab = FolderTab(PageIds.LOCAL, tabs.localRoot, tabs.localPath, "Local")
+    val currentPage = pagerState.currentPage
+    val currentTab: FolderTab? = when {
+        currentPage in 1..tabCount -> tabList[currentPage - 1]
+        currentPage == localPage -> localTab
+        else -> null
+    }
     val currentIsFolder = currentTab != null && MediaKind.fromRoot(currentTab.rootPath) == null
 
     // A new tab is added next to Home; once it is composed, slide over to it.
@@ -121,9 +143,13 @@ fun MochiApp(
             when (target) {
                 is DropTarget.Folder -> target.path
                 is DropTarget.Crumb -> target.path
-                is DropTarget.Pill -> tabList.firstOrNull { it.id == target.id }
-                    ?.takeIf { MediaKind.fromRoot(it.rootPath) == null }
-                    ?.currentPath
+                is DropTarget.Pill -> if (target.id == PageIds.LOCAL) {
+                    tabs.localPath
+                } else {
+                    tabList.firstOrNull { it.id == target.id }
+                        ?.takeIf { MediaKind.fromRoot(it.rootPath) == null }
+                        ?.currentPath
+                }
             }
         }
         drag.onDrop = { paths, dest -> dialog = OpDialog.Move(paths, dest) }
@@ -134,12 +160,14 @@ fun MochiApp(
         if (hovered is DropTarget.Pill) {
             delay(600)
             val index = tabList.indexOfFirst { it.id == hovered.id }
-            val page = when {
-                hovered.id == -1L -> 0
+            val target = when {
+                hovered.id == PageIds.HOME -> 0
+                hovered.id == PageIds.LOCAL -> localPage
+                hovered.id == PageIds.CLOUD -> cloudPage
                 index >= 0 -> index + 1
                 else -> -1
             }
-            if (page >= 0 && page != pagerState.currentPage) pagerState.animateScrollToPage(page)
+            if (target >= 0 && target != pagerState.currentPage) pagerState.animateScrollToPage(target)
         }
     }
 
@@ -206,19 +234,27 @@ fun MochiApp(
         }
     }
 
-    // Back goes up one folder; at the tab's top level it closes the tab.
-    BackHandler(enabled = currentTab != null) {
-        currentTab?.let { tab ->
+    // Back goes up one folder. At a tab's top level it closes the tab; the
+    // fixed Local and Cloud Drive pages go back to Home instead.
+    BackHandler(enabled = currentPage != 0) {
+        val tab = currentTab
+        if (tab == null) {
+            scope.launch { pagerState.animateScrollToPage(0) }
+        } else {
             val parent = File(tab.currentPath).parent
+            val isLocal = tab.id == PageIds.LOCAL
             if (tab.currentPath != tab.rootPath && parent != null) {
-                tabs.navigate(tab.id, parent)
+                if (isLocal) tabs.navigateLocal(parent) else tabs.navigate(tab.id, parent)
+            } else if (isLocal) {
+                scope.launch { pagerState.animateScrollToPage(0) }
             } else {
                 closeTab(tab.id)
             }
         }
     }
-    // Declared last so it wins: Back leaves select mode first.
+    // Declared last so these win: Back closes the menu, then leaves select mode.
     BackHandler(enabled = selection.active) { selection.clear() }
+    BackHandler(enabled = menuOpen) { menuOpen = false }
 
     val pills = buildList {
         add(TabPill(-1L, "Home", Icons.Filled.Home, closable = false))
@@ -236,6 +272,8 @@ fun MochiApp(
                 ),
             )
         }
+        add(TabPill(PageIds.LOCAL, "Local", Icons.Filled.SdCard, closable = false))
+        add(TabPill(PageIds.CLOUD, "Cloud Drive", Icons.Filled.Cloud, closable = false))
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -265,6 +303,7 @@ fun MochiApp(
                     onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page) } },
                     onClose = { page -> tabList.getOrNull(page - 1)?.let { closeTab(it.id) } },
                     drag = drag,
+                    onMenu = { menuOpen = true },
                 )
             }
         }
@@ -276,8 +315,40 @@ fun MochiApp(
             beyondViewportPageCount = if (drag.dragging) tabList.size else 0,
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
-            key = { page -> if (page == 0) -1L else tabList.getOrNull(page - 1)?.id ?: (-2L - page) },
+                .fillMaxWidth()
+                // Swiping past either end loops around: right on Home goes to
+                // Cloud Drive, left on Cloud Drive goes to Home.
+                .pointerInput(tabCount) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        val startPage = pagerState.currentPage
+                        var dx = 0f
+                        var dy = 0f
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            dx += change.positionChange().x
+                            dy += change.positionChange().y
+                        } while (change.pressed)
+                        val farEnough = abs(dx) > 90.dp.toPx() && abs(dx) > 2 * abs(dy)
+                        if (farEnough && !drag.dragging) {
+                            val last = tabCount + 2
+                            if (dx > 0 && startPage == 0) {
+                                scope.launch { pagerState.animateScrollToPage(last) }
+                            } else if (dx < 0 && startPage == last) {
+                                scope.launch { pagerState.animateScrollToPage(0) }
+                            }
+                        }
+                    }
+                },
+            key = { page ->
+                when {
+                    page == 0 -> PageIds.HOME
+                    page <= tabList.size -> tabList[page - 1].id
+                    page == tabList.size + 1 -> PageIds.LOCAL
+                    else -> PageIds.CLOUD
+                }
+            },
         ) { page ->
             if (page == 0) {
                 HomeScreen(
@@ -292,6 +363,18 @@ fun MochiApp(
                         openRequest++
                     },
                 )
+            } else if (page == tabList.size + 1) {
+                BrowserScreen(
+                    tab = localTab,
+                    hasAccess = hasAccess,
+                    onRequestAccess = onRequestAccess,
+                    onNavigate = { path -> tabs.navigateLocal(path) },
+                    selection = selection,
+                    drag = drag,
+                    refreshTick = refreshTick,
+                )
+            } else if (page == tabList.size + 2) {
+                CloudScreen()
             } else {
                 val tab = tabList.getOrNull(page - 1)
                 val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }
@@ -342,6 +425,7 @@ fun MochiApp(
         }
     }
     DragGhost(drag)
+    SideMenu(open = menuOpen, onOpen = { menuOpen = true }, onClose = { menuOpen = false })
     }
 
     when (val open = dialog) {

@@ -60,7 +60,14 @@ class TabStore(context: Context) {
         prefs.edit().putString(KEY, json.toString()).apply()
     }
 
+    fun loadLocalPath(): String? = prefs.getString(LOCAL_KEY, null)
+
+    fun saveLocalPath(path: String) {
+        prefs.edit().putString(LOCAL_KEY, path).apply()
+    }
+
     private companion object {
         const val KEY = "state"
+        const val LOCAL_KEY = "localPath"
     }
 }

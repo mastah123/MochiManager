@@ -2,6 +2,7 @@ package com.mochi.manager
 
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Environment
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -28,7 +29,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
-        val tabs = TabsState(TabStore(this))
+        @Suppress("DEPRECATION")
+        val localRoot = Environment.getExternalStorageDirectory().path
+        val tabs = TabsState(TabStore(this), localRoot)
         setContent {
             MochiManagerTheme {
                 val hasAccess = remember(resumeCount) { FileAccess.hasAccess(this@MainActivity) }

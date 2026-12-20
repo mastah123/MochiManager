@@ -4,6 +4,25 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-20
+
+### Added
+- Two fixed default tabs after the opened tabs: Local (internal storage, starts at
+  the root and remembers its folder) and Cloud Drive. Home, Local and Cloud Drive
+  cannot be closed.
+- Swiping loops: swipe right on Home goes to Cloud Drive, swipe left on Cloud
+  Drive goes to Home.
+- Cloud Drive page in the Mochi look: illustration, message, Log in to Google Drive
+  button and Log in with other cloud drive link (the buttons do nothing yet).
+- Side menu from the hamburger or a swipe from the left edge, over a dimmed screen:
+  Settings, Theme, Swipe, Favorite, Local, Library, Network, Tools, Recycle Bin,
+  Show icon on folder and Root Explorer. Rows and switches are layout only.
+
+### Changed
+- The small cloud icon in the pill bar is replaced by the Cloud Drive pill.
+- Back on the Local or Cloud Drive page returns to Home (Local goes up a folder first).
+- The Internal Storage card on Home still opens a new tab, as before.
+
 ## [0.5.0] - 2026-12-20
 
 ### Added
