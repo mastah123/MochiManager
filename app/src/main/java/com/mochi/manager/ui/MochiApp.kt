@@ -488,7 +488,7 @@ fun MochiApp(
         onOpen = { menuOpen = true },
         onClose = { menuOpen = false },
         recycleBin = settings.recycleBin,
-        onRecycleBinChange = settings::setRecycleBin,
+        onRecycleBinChange = settings::updateRecycleBin,
         onOpenRecycleBin = {
             menuOpen = false
             openRecycleBin()

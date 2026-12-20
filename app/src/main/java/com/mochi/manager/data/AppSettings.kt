@@ -13,7 +13,7 @@ class AppSettings(context: Context) {
     var recycleBin by mutableStateOf(prefs.getBoolean(KEY_RECYCLE, true))
         private set
 
-    fun setRecycleBin(enabled: Boolean) {
+    fun updateRecycleBin(enabled: Boolean) {
         recycleBin = enabled
         prefs.edit().putBoolean(KEY_RECYCLE, enabled).apply()
     }
