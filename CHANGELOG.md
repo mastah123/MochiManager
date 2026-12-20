@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+- Music, Movies, APP and Images on Home show real file counts.
+- Tapping one opens a new tab listing those files, newest first, with the same
+  tab, swipe and Back behavior as folder tabs.
+
+### Changed
+- The Cleaner, Cloud Drive and Logger badges are still sample data.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added

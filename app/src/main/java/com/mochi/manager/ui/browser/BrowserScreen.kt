@@ -140,14 +140,14 @@ private fun FolderContent(path: String, onNavigate: (String) -> Unit) {
 }
 
 @Composable
-private fun CenterMessage(text: String) {
+internal fun CenterMessage(text: String) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(text, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
     }
 }
 
 @Composable
-private fun PermissionCard(onRequestAccess: () -> Unit) {
+internal fun PermissionCard(onRequestAccess: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -259,7 +259,7 @@ private fun BreadcrumbBar(
 }
 
 @Composable
-private fun FileCell(item: FileItem, onClick: () -> Unit) {
+internal fun FileCell(item: FileItem, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))

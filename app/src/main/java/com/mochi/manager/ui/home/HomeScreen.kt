@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochi.manager.data.Category
+import com.mochi.manager.data.MediaKind
 import com.mochi.manager.data.NewFilesGroup
 import com.mochi.manager.data.SampleData
 import com.mochi.manager.data.StorageInfo
@@ -68,7 +69,9 @@ import com.mochi.manager.ui.theme.LocalMochi
 @Composable
 fun HomeScreen(
     storages: List<StorageInfo>,
+    counts: Map<MediaKind, Int>,
     onOpenStorage: (StorageInfo) -> Unit,
+    onOpenCategory: (MediaKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by rememberSaveable { mutableStateOf(true) }
@@ -82,7 +85,14 @@ fun HomeScreen(
         contentPadding = PaddingValues(bottom = bottomInset + 16.dp),
     ) {
         item { HomeHeader(storages, onOpenStorage) }
-        item { CategoryGrid(expanded = expanded, onToggle = { expanded = !expanded }) }
+        item {
+            CategoryGrid(
+                expanded = expanded,
+                onToggle = { expanded = !expanded },
+                counts = counts,
+                onOpenCategory = onOpenCategory,
+            )
+        }
         item { NewFilesHeader(visible = showNewFiles, onToggle = { showNewFiles = !showNewFiles }) }
         if (showNewFiles) {
             items(SampleData.newFiles) { group -> NewFilesGroupRow(group) }
@@ -201,7 +211,12 @@ private fun StorageCard(info: StorageInfo, onClick: () -> Unit, modifier: Modifi
 }
 
 @Composable
-private fun CategoryGrid(expanded: Boolean, onToggle: () -> Unit) {
+private fun CategoryGrid(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    counts: Map<MediaKind, Int>,
+    onOpenCategory: (MediaKind) -> Unit,
+) {
     val rows = SampleData.categories.chunked(4)
     val visibleRows = if (expanded) rows else rows.take(1)
     val tiles = LocalMochi.current.tiles
@@ -218,9 +233,17 @@ private fun CategoryGrid(expanded: Boolean, onToggle: () -> Unit) {
                     .padding(vertical = 8.dp),
             ) {
                 row.forEachIndexed { colIndex, category ->
+                    val kind = category.kind
+                    val badge = if (kind != null) {
+                        counts[kind]?.takeIf { it > 0 }?.toString()
+                    } else {
+                        category.badge
+                    }
                     CategoryTile(
                         category = category,
+                        badge = badge,
                         tileColor = tiles[(rowIndex * 4 + colIndex) % tiles.size],
+                        onClick = { if (kind != null) onOpenCategory(kind) },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -241,9 +264,15 @@ private fun CategoryGrid(expanded: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun CategoryTile(category: Category, tileColor: Color, modifier: Modifier = Modifier) {
+private fun CategoryTile(
+    category: Category,
+    badge: String?,
+    tileColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        modifier = modifier.clickable { },
+        modifier = modifier.clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
@@ -261,9 +290,9 @@ private fun CategoryTile(category: Category, tileColor: Color, modifier: Modifie
                     modifier = Modifier.size(32.dp),
                 )
             }
-            if (category.badge != null) {
+            if (badge != null) {
                 CountBadge(
-                    text = category.badge,
+                    text = badge,
                     red = category.badgeRed,
                     modifier = Modifier
                         .align(Alignment.TopEnd)

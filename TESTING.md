@@ -1,5 +1,15 @@
 # Manual testing checklist
 
+## 0.3.0 categories
+
+- [ ] Music, Movies, APP and Images badges show real counts (no badge when zero)
+- [ ] Cross-check one count against another app (for example the Images count against Gallery)
+- [ ] Tapping a category opens a tab right of Home named after it
+- [ ] The tab lists files newest first with a "Music · N files" header
+- [ ] Back or the X closes the category tab; swiping and restoring after reopening work
+- [ ] Without file access the category tab shows the "Allow access" card
+- [ ] Tapping a file does nothing yet (opening files comes later)
+
 ## 0.2.0 tabs and folders
 
 Permission

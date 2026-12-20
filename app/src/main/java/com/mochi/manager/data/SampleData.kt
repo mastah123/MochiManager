@@ -10,7 +10,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.ui.graphics.vector.ImageVector
 
-// Still sample data: category counts and the New Files timeline.
+// Still sample data: the Cleaner, Cloud Drive and Logger badges and the New Files timeline.
 // They will be replaced by real data in later releases.
 
 data class Category(
@@ -18,6 +18,8 @@ data class Category(
     val icon: ImageVector,
     val badge: String? = null,
     val badgeRed: Boolean = false,
+    /** Set for categories backed by real data; their badge is the real file count. */
+    val kind: MediaKind? = null,
 )
 
 data class NewFilesGroup(
@@ -30,10 +32,10 @@ data class NewFilesGroup(
 
 object SampleData {
     val categories = listOf(
-        Category("Music", Icons.Filled.MusicNote, "5"),
-        Category("Movies", Icons.Filled.Movie),
-        Category("APP", Icons.Filled.Android, "3"),
-        Category("Images", Icons.Filled.Image, "21"),
+        Category("Music", Icons.Filled.MusicNote, kind = MediaKind.MUSIC),
+        Category("Movies", Icons.Filled.Movie, kind = MediaKind.MOVIES),
+        Category("APP", Icons.Filled.Android, kind = MediaKind.APPS),
+        Category("Images", Icons.Filled.Image, kind = MediaKind.IMAGES),
         Category("Cleaner", Icons.Filled.CleaningServices),
         Category("Cloud Drive", Icons.Filled.Cloud, "NEW", badgeRed = true),
         Category("Logger", Icons.Filled.History, "47", badgeRed = true),

@@ -24,7 +24,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.produceState
+import com.mochi.manager.data.MediaCategories
+import com.mochi.manager.data.MediaKind
 import com.mochi.manager.data.StorageRoots
+import com.mochi.manager.ui.browser.CategoryScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.mochi.manager.tabs.FolderTab
 import com.mochi.manager.tabs.TabsState
 import com.mochi.manager.ui.browser.BrowserScreen
@@ -49,6 +55,15 @@ fun MochiApp(
     val context = LocalContext.current
     val mochi = LocalMochi.current
     val storages = remember(refreshKey) { StorageRoots.detect(context) }
+    val counts by produceState(emptyMap<MediaKind, Int>(), refreshKey, hasAccess) {
+        value = if (hasAccess) {
+            withContext(Dispatchers.IO) {
+                MediaKind.entries.associateWith { MediaCategories.count(context, it) }
+            }
+        } else {
+            emptyMap()
+        }
+    }
     val tabList = tabs.tabs
     val pagerState = rememberPagerState(
         initialPage = tabs.savedPage.coerceIn(0, tabList.size),
@@ -93,7 +108,11 @@ fun MochiApp(
                 TabPill(
                     id = tab.id,
                     label = tabLabel(tab),
-                    icon = if (tab.currentPath == tab.rootPath) Icons.Filled.SdCard else Icons.Filled.Folder,
+                    icon = when {
+                        MediaKind.fromRoot(tab.rootPath) != null -> Icons.Filled.Folder
+                        tab.currentPath == tab.rootPath -> Icons.Filled.SdCard
+                        else -> Icons.Filled.Folder
+                    },
                     closable = true,
                 ),
             )
@@ -128,14 +147,26 @@ fun MochiApp(
             if (page == 0) {
                 HomeScreen(
                     storages = storages,
+                    counts = counts,
                     onOpenStorage = { info ->
                         tabs.open(info.path, info.tabLabel)
+                        openRequest++
+                    },
+                    onOpenCategory = { kind ->
+                        tabs.open(kind.rootPath, kind.label)
                         openRequest++
                     },
                 )
             } else {
                 val tab = tabList.getOrNull(page - 1)
-                if (tab != null) {
+                val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }
+                if (tab != null && kind != null) {
+                    CategoryScreen(
+                        kind = kind,
+                        hasAccess = hasAccess,
+                        onRequestAccess = onRequestAccess,
+                    )
+                } else if (tab != null) {
                     BrowserScreen(
                         tab = tab,
                         hasAccess = hasAccess,
