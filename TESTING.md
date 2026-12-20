@@ -1,5 +1,11 @@
 # Manual testing checklist
 
+## 0.6.1 bigger storage cards
+
+- [ ] Both cards are clearly bigger, with the ring and percent on top and the name and sizes below
+- [ ] "Internal Storage" and the sizes fit without cutting off, in both light and dark
+- [ ] Tapping a card still opens a new tab; with no SD card the single card sits on the left
+
 ## 0.6.0 default tabs and side menu
 
 Tabs and loop

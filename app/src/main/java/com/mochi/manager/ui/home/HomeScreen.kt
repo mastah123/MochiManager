@@ -155,57 +155,54 @@ private fun StorageCard(info: StorageInfo, onClick: () -> Unit, modifier: Modifi
     val mochi = LocalMochi.current
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         color = mochi.card,
         shadowElevation = 4.dp,
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .clickable(onClick = onClick)
-                .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(14.dp),
         ) {
-            Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    progress = { info.fraction },
-                    modifier = Modifier.fillMaxSize(),
-                    color = mochi.ring,
-                    trackColor = mochi.ringTrack,
-                    strokeWidth = 5.dp,
-                )
-                Text(
-                    "${info.percent}%",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        info.title,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f, fill = false),
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.size(68.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        progress = { info.fraction },
+                        modifier = Modifier.fillMaxSize(),
+                        color = mochi.ring,
+                        trackColor = mochi.ringTrack,
+                        strokeWidth = 8.dp,
                     )
-                    Icon(
-                        Icons.Filled.ChevronRight,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.outline,
+                    Text(
+                        "${info.percent}%",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
-                Text(
-                    info.summary,
-                    fontSize = 10.sp,
-                    maxLines = 1,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    Icons.Filled.ChevronRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                    tint = MaterialTheme.colorScheme.outline,
                 )
             }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                info.title,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                info.summary,
+                fontSize = 13.sp,
+                maxLines = 1,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
+            )
         }
     }
 }

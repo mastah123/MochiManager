@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.2] - 2026-12-20
+
+### Fixed
+- Build failed in the side menu because the status bar insets import was missing.
+
+## [0.6.1] - 2026-12-20
+
+### Changed
+- Internal Storage and SD card cards on Home are bigger: larger ring and text,
+  with the ring on top and the name and sizes below it.
+
 ## [0.6.0] - 2026-12-20
 
 ### Added
