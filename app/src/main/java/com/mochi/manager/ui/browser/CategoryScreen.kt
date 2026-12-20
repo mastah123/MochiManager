@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochi.manager.data.FileItem
+import com.mochi.manager.data.FileOpener
 import com.mochi.manager.data.MediaCategories
 import com.mochi.manager.data.MediaKind
 import com.mochi.manager.ui.theme.LocalMochi
@@ -78,7 +79,7 @@ fun CategoryScreen(
                         bottom = bottomInset + 16.dp,
                     ),
                 ) {
-                    items(list, key = { it.path }) { item -> FileCell(item) { } }
+                    items(list, key = { it.path }) { item -> FileCell(item) { FileOpener.open(context, item.path, chooser = false) } }
                 }
             }
         }

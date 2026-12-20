@@ -94,6 +94,8 @@ fun SelectionBottomBar(
     onRename: () -> Unit,
     onProperties: () -> Unit,
     onShare: () -> Unit,
+    canOpenWith: Boolean = false,
+    onOpenWith: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val mochi = LocalMochi.current
@@ -119,6 +121,14 @@ fun SelectionBottomBar(
                     onClick = {
                         menuOpen = false
                         onProperties()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Open with") },
+                    enabled = canOpenWith,
+                    onClick = {
+                        menuOpen = false
+                        onOpenWith()
                     },
                 )
                 DropdownMenuItem(

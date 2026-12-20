@@ -140,3 +140,12 @@ Recycle Bin (0.7.0)
 - [ ] Items on the SD card go to the bin on the SD card (storage numbers do not shrink for internal)
 - [ ] Items older than 30 days are gone after reopening the app (set the clock forward to check)
 - [ ] The bin tab survives closing and reopening the app; X closes it
+
+Opening files (0.8.0)
+- [ ] Tapping a photo, video, music file, PDF or text file opens it in an app
+- [ ] Tapping a file in Music, Movies, APP and Images tabs opens it
+- [ ] Tapping while items are marked toggles the mark and does not open
+- [ ] Mark one file > More > Open with shows the app chooser
+- [ ] Open with is greyed out for a folder or for several items
+- [ ] A file nothing can open shows "No app can open this file"
+- [ ] Tapping an APK opens the installer (Android asks to allow installs the first time)

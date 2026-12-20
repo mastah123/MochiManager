@@ -1,5 +1,6 @@
 package com.mochi.manager.ui.browser
 
+import com.mochi.manager.data.FileOpener
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -135,6 +136,7 @@ private fun FolderContent(
     drag: DragState,
     refreshTick: Int,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tick by rememberUpdatedState(refreshTick)
     // Reload when the folder changes (with a spinner) or after a file operation (quietly).
@@ -187,6 +189,8 @@ private fun FolderContent(
                                         selection.toggle(tabId, item.path)
                                     } else if (item.isDirectory) {
                                         onNavigate(item.path)
+                                    } else {
+                                        FileOpener.open(context, item.path, chooser = false)
                                     }
                                 },
                                 onLongClick = { selection.toggle(tabId, item.path) },

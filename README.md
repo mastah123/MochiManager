@@ -4,7 +4,7 @@ A soft pastel file manager for Android, built with Kotlin and Jetpack Compose.
 
 ## Status
 
-**0.7.0** adds the Recycle Bin: Delete moves items there for 30 days, and you can restore or delete them for good. 0.6.0 added the fixed Local and Cloud Drive tabs with looping swipe and the side
+**0.8.0** opens files in other apps (tap, or More > Open with). 0.7.0 added the Recycle Bin: Delete moves items there for 30 days, and you can restore or delete them for good. 0.6.0 added the fixed Local and Cloud Drive tabs with looping swipe and the side
 menu (layout only). 0.5.0 added drag and drop to move items. 0.4.0 added select mode with copy, cut,
 paste, delete, rename, properties and share. Earlier: real category counts and category tabs (0.3.0). Storage numbers, folders and
 the Music, Movies, APP and Images counts are real; the other badges and the

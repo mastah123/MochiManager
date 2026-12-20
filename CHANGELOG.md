@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-20
+
+### Added
+- Tapping a file opens it in the default app (folders and category tabs both).
+- "Open with" in the More menu for a single marked file, always asking which app.
+- APK files can be opened to install (adds the install-packages permission).
+
 ## [0.7.0] - 2026-12-20
 
 ### Added

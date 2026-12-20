@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
 import com.mochi.manager.data.FileOps
+import com.mochi.manager.data.FileOpener
 import com.mochi.manager.data.SpecialRoots
 import com.mochi.manager.data.Trash
 import com.mochi.manager.ui.bin.BinBottomBar
@@ -468,6 +469,10 @@ fun MochiApp(
                 onRename = { selection.ordered().singleOrNull()?.let { dialog = OpDialog.Rename(it) } },
                 onProperties = { dialog = OpDialog.Properties(selection.ordered()) },
                 onShare = { share(selection.ordered()) },
+                canOpenWith = selection.ordered().singleOrNull()?.let { File(it).isFile } == true,
+                onOpenWith = {
+                    selection.ordered().singleOrNull()?.let { FileOpener.open(context, it, chooser = true) }
+                },
             )
         } else if (cb != null && currentIsFolder && currentTab != null) {
             PasteBar(
