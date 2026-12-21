@@ -51,6 +51,8 @@ import com.mochi.manager.ui.search.SearchScreen
 import com.mochi.manager.ui.search.SearchTopBar
 import com.mochi.manager.data.FileOps
 import com.mochi.manager.data.FileOpener
+import com.mochi.manager.data.NewFiles
+import com.mochi.manager.data.NewFilesGroup
 import com.mochi.manager.data.ZipOps
 import com.mochi.manager.data.SpecialRoots
 import com.mochi.manager.data.Trash
@@ -181,6 +183,13 @@ fun MochiApp(
     var dialog by remember { mutableStateOf<OpDialog?>(null) }
     // Bumped after every file operation so open folders reload.
     var refreshTick by remember { mutableIntStateOf(0) }
+    // How many items sit in the Recycle Bin, for the Home tile.
+    val newFiles by produceState(emptyList<NewFilesGroup>(), hasAccess, homeTick, refreshTick) {
+        value = if (hasAccess) withContext(Dispatchers.IO) { NewFiles.load(context) } else emptyList()
+    }
+    val binCount by produceState(0, hasAccess, homeTick, refreshTick) {
+        value = if (hasAccess) withContext(Dispatchers.IO) { Trash.list(volumeRoots).size } else 0
+    }
 
     val tabCount = tabList.size
     val localPage = pageIds.indexOf(PageIds.LOCAL)
@@ -585,6 +594,12 @@ fun MochiApp(
                 HomeScreen(
                     storages = storages,
                     counts = counts,
+                    binCount = binCount,
+                    newFiles = newFiles,
+                    onOpenFolder = { folder ->
+                        tabs.open(folder, File(folder).name.ifEmpty { folder })
+                        openRequest++
+                    },
                     onOpenStorage = { info ->
                         tabs.open(info.path, info.tabLabel)
                         openRequest++

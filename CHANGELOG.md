@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.23.0] - 2026-12-21
+
+### Added
+- Recycle Bin tile on Home shows how many items are in the bin (hidden when empty).
+- Real New Files timeline on Home, replacing the sample cards.
+  - Newest files from the media database, grouped by folder and by 30 minute gaps, up to 10 cards.
+  - Card title like "4 images from Screenshots", time like "A moment ago", "12 min ago", "Today", "Yesterday".
+  - Up to 4 real thumbnails (pictures, videos, app icons) per card.
+  - Tapping a card opens that folder in a new tab.
+  - Hidden folders and Android/ are skipped.
+
 ## [0.22.1] - 2026-12-21
 
 ### Added

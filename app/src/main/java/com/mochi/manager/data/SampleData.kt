@@ -35,14 +35,6 @@ data class Category(
 
 enum class HomeAction { RECYCLE_BIN, CLOUD, NOTES }
 
-data class NewFilesGroup(
-    val time: String,
-    val title: String,
-    val thumbs: Int,
-    val isImage: Boolean,
-    val highlight: Boolean = false,
-)
-
 object SampleData {
     val categories = listOf(
         Category("Music", Icons.Filled.MusicNote, kind = MediaKind.MUSIC),
@@ -63,11 +55,5 @@ object SampleData {
         Category("Encrypted", Icons.Filled.Lock),
         Category("Compressed", Icons.Filled.FolderZip),
         Category("Sender", Icons.Filled.Bolt),
-    )
-
-    val newFiles = listOf(
-        NewFilesGroup("A moment ago", "4 images from Screenshots", 4, isImage = true, highlight = true),
-        NewFilesGroup("1 min ago", "3 files from Download", 3, isImage = false),
-        NewFilesGroup("Today", "12 images from Camera", 4, isImage = true),
     )
 }

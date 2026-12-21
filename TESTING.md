@@ -305,3 +305,10 @@ Note Editor (0.18.0)
 - [ ] The X at the top right of the music strip stops the music and hides the strip; tapping a song brings it back
 - [ ] The X doesn't overlap previous / play / next
 - [ ] Show / hide hidden files still works in a folder tab
+
+## 0.23.0 bin count and New Files
+- [ ] Delete a file to the bin: Home Recycle Bin tile shows a count; empty bin shows none
+- [ ] New Files shows real cards (e.g. a fresh screenshot gives "1 image from Screenshots", "A moment ago")
+- [ ] Thumbnails show; non-media files show the pastel icon
+- [ ] Tapping a card opens its folder in a new tab
+- [ ] Refresh in the Home menu updates the list; with no recent files it says "No new files yet"

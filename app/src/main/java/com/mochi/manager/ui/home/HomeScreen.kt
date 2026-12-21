@@ -62,7 +62,10 @@ import androidx.compose.ui.unit.sp
 import com.mochi.manager.data.Category
 import com.mochi.manager.data.HomeAction
 import com.mochi.manager.data.MediaKind
+import com.mochi.manager.data.FileLister
 import com.mochi.manager.data.NewFilesGroup
+import com.mochi.manager.ui.components.FileThumb
+import java.io.File
 import com.mochi.manager.data.SampleData
 import com.mochi.manager.data.StorageInfo
 import com.mochi.manager.ui.theme.LocalMochi
@@ -77,6 +80,9 @@ fun HomeScreen(
     onOpenCloud: () -> Unit,
     onAnalyze: () -> Unit,
     onOpenNotes: () -> Unit,
+    binCount: Int = 0,
+    newFiles: List<NewFilesGroup> = emptyList(),
+    onOpenFolder: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // Two rows show by default; the arrow reveals the rest.
@@ -100,11 +106,21 @@ fun HomeScreen(
                 onOpenRecycleBin = onOpenRecycleBin,
                 onOpenCloud = onOpenCloud,
                 onOpenNotes = onOpenNotes,
+                binCount = binCount,
             )
         }
         item { NewFilesHeader(visible = showNewFiles, onToggle = { showNewFiles = !showNewFiles }) }
         if (showNewFiles) {
-            items(SampleData.newFiles) { group -> NewFilesGroupRow(group) }
+            if (newFiles.isEmpty()) {
+                item {
+                    Text(
+                        "No new files yet",
+                        color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            items(newFiles) { group -> NewFilesGroupRow(group, onClick = { onOpenFolder(group.folder) }) }
         }
     }
 }
@@ -225,6 +241,7 @@ private fun CategoryGrid(
     onOpenRecycleBin: () -> Unit,
     onOpenCloud: () -> Unit,
     onOpenNotes: () -> Unit,
+    binCount: Int = 0,
 ) {
     val rows = SampleData.categories.chunked(4)
     val visibleRows = if (expanded) rows else rows.take(2)
@@ -245,6 +262,8 @@ private fun CategoryGrid(
                     val kind = category.kind
                     val badge = if (kind != null) {
                         counts[kind]?.takeIf { it > 0 }?.toString()
+                    } else if (category.action == HomeAction.RECYCLE_BIN) {
+                        binCount.takeIf { it > 0 }?.toString()
                     } else {
                         category.badge
                     }
@@ -372,7 +391,7 @@ private fun NewFilesHeader(visible: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun NewFilesGroupRow(group: NewFilesGroup) {
+private fun NewFilesGroupRow(group: NewFilesGroup, onClick: () -> Unit) {
     val mochi = LocalMochi.current
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     val dotColor = if (group.highlight) mochi.accent else MaterialTheme.colorScheme.outline
@@ -402,6 +421,7 @@ private fun NewFilesGroupRow(group: NewFilesGroup) {
                 shape = RoundedCornerShape(12.dp),
                 color = mochi.card,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.clickable(onClick = onClick),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -423,24 +443,12 @@ private fun NewFilesGroupRow(group: NewFilesGroup) {
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .aspectRatio(1f)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(
-                                        if (index < group.thumbs) {
-                                            tiles[index % tiles.size].copy(alpha = 0.55f)
-                                        } else {
-                                            Color.Transparent
-                                        },
-                                    ),
+                                    .aspectRatio(1f),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                if (index < group.thumbs) {
-                                    Icon(
-                                        if (group.isImage) Icons.Filled.Image else Icons.Filled.Description,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(30.dp),
-                                    )
+                                val path = group.paths.getOrNull(index)
+                                if (path != null) {
+                                    FileThumb(path, FileLister.categoryOfName(File(path).name))
                                 }
                             }
                         }
