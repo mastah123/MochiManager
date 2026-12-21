@@ -285,3 +285,10 @@ Note Editor (0.18.0)
 - [ ] Tap a .txt, .log or .json: name on top, text selectable, scrolls both ways
 - [ ] A file over 2 MB shows "(first 2 MB)" in the title
 - [ ] Back closes the viewer; Open with on a picture or text file still asks for another app
+
+## 0.21.0 zip and hidden files
+- [ ] Select a file and a folder, More > Compress, name it: a .zip appears and opens in another app with the folder inside
+- [ ] Compress with a taken name shows an error; typing a name without .zip adds it
+- [ ] Select one .zip, More > Extract: a new folder with the contents appears; extracting again makes "name (2)"
+- [ ] Extract is greyed out unless exactly one .zip is selected
+- [ ] 3-dot menu SHOW HIDDEN FILES reveals dot files and folders; HIDE HIDDEN FILES hides them; the choice survives closing the app

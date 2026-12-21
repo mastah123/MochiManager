@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.21.0] - 2026-12-21
+
+### Added
+- Zip. Select items, More > Compress asks for a name and makes a .zip in the same folder (folders included).
+- Unzip. Select one .zip, More > Extract unpacks it into a new folder next to it (named like the zip, "(2)" if taken). Names that try to escape the folder are skipped.
+- Hidden files. The folder 3-dot menu has SHOW HIDDEN FILES / HIDE HIDDEN FILES. The choice is remembered.
+
 ## [0.20.0] - 2026-12-21
 
 ### Added

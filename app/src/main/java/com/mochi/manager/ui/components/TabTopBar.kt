@@ -30,6 +30,8 @@ import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.getValue
@@ -83,6 +85,8 @@ fun TabTopBar(
     onWindows: () -> Unit,
     onAnalyzer: () -> Unit,
     onHistory: () -> Unit,
+    showHidden: Boolean = false,
+    onToggleHidden: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val tint = LocalMochi.current.onHeader
@@ -141,6 +145,16 @@ fun TabTopBar(
                     onClick = { moreOpen = false; onRefresh() },
                 )
                 if (menu == MoreMenu.FOLDER) {
+                    DropdownMenuItem(
+                        text = { Text(if (showHidden) "HIDE HIDDEN FILES" else "SHOW HIDDEN FILES") },
+                        leadingIcon = {
+                            Icon(
+                                if (showHidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = { moreOpen = false; onToggleHidden() },
+                    )
                     DropdownMenuItem(
                         text = { Text("VIEW") },
                         leadingIcon = { Icon(Icons.Filled.GridView, contentDescription = null) },

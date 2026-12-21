@@ -145,16 +145,17 @@ private fun FolderContent(
     refreshTick: Int,
     view: ViewMode,
     sort: SortOrder,
+    showHidden: Boolean = false,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tick by rememberUpdatedState(refreshTick)
     // Reload when the folder changes (with a spinner) or after a file operation (quietly).
-    val listing by produceState<Listing>(Listing.Loading, path) {
+    val listing by produceState<Listing>(Listing.Loading, path, showHidden) {
         value = Listing.Loading
         snapshotFlow { tick }.collect {
             value = withContext(Dispatchers.IO) {
-                FileLister.list(path)?.let { Listing.Ready(it) } ?: Listing.Unreadable
+                FileLister.list(path, showHidden)?.let { Listing.Ready(it) } ?: Listing.Unreadable
             }
         }
     }

@@ -49,6 +49,7 @@ import com.mochi.manager.ui.search.SearchScreen
 import com.mochi.manager.ui.search.SearchTopBar
 import com.mochi.manager.data.FileOps
 import com.mochi.manager.data.FileOpener
+import com.mochi.manager.data.ZipOps
 import com.mochi.manager.data.SpecialRoots
 import com.mochi.manager.data.Trash
 import com.mochi.manager.ui.bin.BinBottomBar
@@ -468,6 +469,8 @@ fun MochiApp(
                     },
                     onNew = { dialog = OpDialog.New },
                     onView = { dialog = OpDialog.View },
+                    showHidden = settings.showHidden,
+                    onToggleHidden = { settings.updateShowHidden(!settings.showHidden) },
                     onAnalyzer = { openAnalyze() },
                     onRefresh = {
                         homeTick++
@@ -640,6 +643,7 @@ fun MochiApp(
                         refreshTick = refreshTick,
                         view = settings.viewMode,
                         sort = settings.sort,
+                        showHidden = settings.showHidden,
                     )
                 }
             }
@@ -699,6 +703,22 @@ fun MochiApp(
                 onOpenWith = {
                     selection.ordered().singleOrNull()?.let { FileOpener.open(context, it, chooser = true) }
                 },
+                canExtract = selection.ordered().singleOrNull()
+                    ?.let { File(it).isFile && File(it).extension.equals("zip", true) } == true,
+                onExtract = {
+                    selection.ordered().singleOrNull()?.let { zipPath ->
+                        selection.clear()
+                        val zip = File(zipPath)
+                        val dest = ZipOps.freeFolder(zip)
+                        toast("Extracting…")
+                        scope.launch {
+                            val error = withContext(Dispatchers.IO) { ZipOps.extract(zip, dest) }
+                            refreshTick++
+                            toast(error ?: "Extracted to ${dest.name}")
+                        }
+                    }
+                },
+                onCompress = { dialog = OpDialog.Zip(selection.ordered()) },
             )
         } else if (cb != null && currentIsFolder && currentTab != null) {
             PasteBar(
@@ -785,6 +805,29 @@ fun MochiApp(
                     toast("Saved " + File(notes.path ?: name).name)
                 }
                 error
+            },
+        )
+        is OpDialog.Zip -> CreateDialog(
+            folder = false,
+            title = "Compress",
+            initial = (if (open.paths.size == 1) File(open.paths[0]).nameWithoutExtension else "Archive") + ".zip",
+            hint = null,
+            onDismiss = { dialog = null },
+            onConfirm = { raw ->
+                val error = FileOps.validateName(raw.trim())
+                if (error != null) return@CreateDialog error
+                val name = raw.trim().let { if (it.endsWith(".zip", true)) it else "$it.zip" }
+                val target = File(File(open.paths[0]).parentFile, name)
+                if (target.exists()) return@CreateDialog "That name is already used here"
+                dialog = null
+                selection.clear()
+                toast("Compressing…")
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) { ZipOps.compress(open.paths, target) }
+                    refreshTick++
+                    toast(result ?: "Created $name")
+                }
+                null
             },
         )
         OpDialog.View -> ViewDialog(

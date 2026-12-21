@@ -96,6 +96,9 @@ fun SelectionBottomBar(
     onShare: () -> Unit,
     canOpenWith: Boolean = false,
     onOpenWith: () -> Unit = {},
+    canExtract: Boolean = false,
+    onExtract: () -> Unit = {},
+    onCompress: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val mochi = LocalMochi.current
@@ -116,6 +119,21 @@ fun SelectionBottomBar(
         Box {
             BottomAction(Icons.Filled.MoreVert, "More", true) { menuOpen = true }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text("Compress") },
+                    onClick = {
+                        menuOpen = false
+                        onCompress()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Extract") },
+                    enabled = canExtract,
+                    onClick = {
+                        menuOpen = false
+                        onExtract()
+                    },
+                )
                 DropdownMenuItem(
                     text = { Text("Properties") },
                     onClick = {

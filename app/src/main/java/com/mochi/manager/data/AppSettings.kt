@@ -29,6 +29,15 @@ class AppSettings(context: Context) {
         prefs.edit().putBoolean(KEY_CLOUD, show).apply()
     }
 
+    /** Show files and folders whose names start with a dot. */
+    var showHidden by mutableStateOf(prefs.getBoolean(KEY_HIDDEN, false))
+        private set
+
+    fun updateShowHidden(show: Boolean) {
+        showHidden = show
+        prefs.edit().putBoolean(KEY_HIDDEN, show).apply()
+    }
+
     fun updateRecycleBin(enabled: Boolean) {
         recycleBin = enabled
         prefs.edit().putBoolean(KEY_RECYCLE, enabled).apply()
@@ -76,6 +85,7 @@ class AppSettings(context: Context) {
     private companion object {
         const val KEY_HISTORY = "history"
         const val KEY_VIEW = "viewMode"
+        const val KEY_HIDDEN = "showHidden"
         const val KEY_SORT = "sortKey"
         const val KEY_ASC = "sortAsc"
         const val KEY_RECYCLE = "recycleBin"

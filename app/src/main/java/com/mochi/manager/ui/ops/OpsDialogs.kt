@@ -48,6 +48,8 @@ sealed interface OpDialog {
     data class Create(val folder: Boolean, val parent: String) : OpDialog
     data object View : OpDialog
     data object SaveNote : OpDialog
+    /** Name prompt for a new zip made from [paths]. */
+    data class Zip(val paths: List<String>) : OpDialog
 }
 
 private fun itemsText(count: Int) = if (count == 1) "1 item" else "$count items"
