@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.23.1] - 2026-12-21
+
+### Fixed
+- Build error in `NewFiles.kt`: `MediaStore.Files.FileColumns` is an interface and can't be stored in a variable, so its column names are now written out in full.
+
 ## [0.23.0] - 2026-12-21
 
 ### Added

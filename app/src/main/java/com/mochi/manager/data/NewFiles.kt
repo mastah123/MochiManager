@@ -63,26 +63,25 @@ object NewFiles {
     }
 
     private fun query(context: Context): List<Entry> {
-        val f = MediaStore.Files.FileColumns
         val args = Bundle().apply {
             putString(
                 ContentResolver.QUERY_ARG_SQL_SELECTION,
-                "${f.DATA} NOT LIKE ? AND ${f.DATA} NOT LIKE ? AND ${f.MIME_TYPE} IS NOT NULL AND ${f.SIZE}>0",
+                "${MediaStore.Files.FileColumns.DATA} NOT LIKE ? AND ${MediaStore.Files.FileColumns.DATA} NOT LIKE ? AND ${MediaStore.Files.FileColumns.MIME_TYPE} IS NOT NULL AND ${MediaStore.Files.FileColumns.SIZE}>0",
             )
             putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf("%/Android/%", "%/.%"))
-            putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${f.DATE_ADDED} DESC")
+            putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${MediaStore.Files.FileColumns.DATE_ADDED} DESC")
             putInt(ContentResolver.QUERY_ARG_LIMIT, 150)
         }
         val out = mutableListOf<Entry>()
         try {
             context.contentResolver.query(
                 MediaStore.Files.getContentUri("external"),
-                arrayOf(f.DATA, f.DATE_ADDED),
+                arrayOf(MediaStore.Files.FileColumns.DATA, MediaStore.Files.FileColumns.DATE_ADDED),
                 args,
                 null,
             )?.use { c ->
-                val d = c.getColumnIndexOrThrow(f.DATA)
-                val t = c.getColumnIndexOrThrow(f.DATE_ADDED)
+                val d = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATA)
+                val t = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.DATE_ADDED)
                 while (c.moveToNext()) {
                     val path = c.getString(d) ?: continue
                     if (File(path).isFile) out.add(Entry(path, c.getLong(t)))
