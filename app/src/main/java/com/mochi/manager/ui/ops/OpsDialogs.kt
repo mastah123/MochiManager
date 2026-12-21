@@ -48,6 +48,8 @@ sealed interface OpDialog {
     data class Create(val folder: Boolean, val parent: String) : OpDialog
     data object View : OpDialog
     data object SaveNote : OpDialog
+    /** The Note Editor has unsaved changes; ask before loading [path]. */
+    data class OpenNote(val path: String) : OpDialog
     /** Name prompt for a new zip made from [paths]. */
     data class Zip(val paths: List<String>) : OpDialog
 }
@@ -83,6 +85,17 @@ fun ConfirmDialog(
 }
 
 internal fun itemsLabel(count: Int) = itemsText(count)
+
+@Composable
+fun OpenNoteDialog(onYes: () -> Unit, onNo: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onNo,
+        title = { Text("Replace the text in the Note Editor?") },
+        text = { Text("The changes you haven't saved will be lost.") },
+        confirmButton = { TextButton(onClick = onYes) { Text("Replace") } },
+        dismissButton = { TextButton(onClick = onNo) { Text("Cancel") } },
+    )
+}
 
 @Composable
 fun MoveDialog(count: Int, destName: String, onYes: () -> Unit, onNo: () -> Unit) {

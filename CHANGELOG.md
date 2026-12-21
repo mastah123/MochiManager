@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.22.0] - 2026-12-21
+
+### Changed
+- Text files (txt, log, md, json, xml, csv, code and similar) now open in the Note Editor tab instead of the separate viewer.
+  - They open read-only; tap Edit to change them. Save overwrites the same file.
+  - If the editor holds unsaved changes, it asks before replacing them.
+  - Files over 1 MB still open in the read-only text viewer.
+
 ## [0.21.0] - 2026-12-21
 
 ### Added

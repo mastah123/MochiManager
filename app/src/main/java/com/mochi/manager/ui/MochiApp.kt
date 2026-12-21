@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.SdCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,6 +37,7 @@ import com.mochi.manager.ui.notes.NoteState
 import com.mochi.manager.ui.components.MoreMenu
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
+import com.mochi.manager.ui.ops.OpenNoteDialog
 import com.mochi.manager.ui.ops.ViewDialog
 import androidx.compose.material.icons.filled.PieChart
 import com.mochi.manager.ui.analyze.AnalyzeScreen
@@ -335,6 +337,30 @@ fun MochiApp(
                 if (result.failed > 0) append(", ${result.failed} failed")
             },
         )
+    }
+
+    fun loadNote(path: String): Boolean {
+        val error = notes.load(File(path))
+        if (error != null) {
+            toast(error)
+            return false
+        }
+        openNotes()
+        return true
+    }
+    DisposableEffect(Unit) {
+        FileOpener.textHandler = { path ->
+            if (notes.dirty && notes.path != path) {
+                dialog = OpDialog.OpenNote(path)
+                true
+            } else if (notes.path == path) {
+                openNotes()
+                true
+            } else {
+                loadNote(path)
+            }
+        }
+        onDispose { FileOpener.textHandler = null }
     }
 
     fun doPaste(cb: Clipboard, dest: String, policy: FileOps.Conflict) {
@@ -829,6 +855,13 @@ fun MochiApp(
                 }
                 null
             },
+        )
+        is OpDialog.OpenNote -> OpenNoteDialog(
+            onYes = {
+                dialog = null
+                loadNote(open.path)
+            },
+            onNo = { dialog = null },
         )
         OpDialog.View -> ViewDialog(
             view = settings.viewMode,

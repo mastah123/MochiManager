@@ -130,6 +130,24 @@ class NoteState {
         change(TextFieldValue(""))
     }
 
+    /** Puts the contents of [file] into the editor (read-only until Edit is tapped). Returns an error, or null. */
+    fun load(file: File): String? {
+        return try {
+            val text = file.readText(Charsets.UTF_8)
+            value = TextFieldValue(text)
+            undoStack.clear()
+            redoStack.clear()
+            path = file.path
+            name = file.nameWithoutExtension
+            dirty = false
+            editing = false
+            lastPush = 0L
+            null
+        } catch (e: Exception) {
+            "Couldn't open this file"
+        }
+    }
+
     /** Writes the note into [dir] as [rawName]. Returns an error message, or null when saved. */
     fun save(dir: File, rawName: String): String? {
         val trimmed = rawName.trim()

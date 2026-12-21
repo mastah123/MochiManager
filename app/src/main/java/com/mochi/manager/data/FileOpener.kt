@@ -14,6 +14,10 @@ import java.io.File
 
 /** Opens a file in another app. Music, video, images and text open in our own viewers; other files go to other apps. */
 object FileOpener {
+    /** Set by the app: opens a text file in the Note Editor. Returns false when it can't (file too big). */
+    var textHandler: ((String) -> Boolean)? = null
+    const val NOTE_LIMIT = 1024 * 1024L
+
     fun mimeOf(file: File): String =
         MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*"
 
@@ -26,6 +30,9 @@ object FileOpener {
         }
         if (!chooser && PlayerHub.isAudio(path)) {
             PlayerHub.play(context, path)
+            return
+        }
+        if (!chooser && ViewerKinds.isText(path) && file.length() <= NOTE_LIMIT && textHandler?.invoke(path) == true) {
             return
         }
         val own = when {

@@ -292,3 +292,11 @@ Note Editor (0.18.0)
 - [ ] Select one .zip, More > Extract: a new folder with the contents appears; extracting again makes "name (2)"
 - [ ] Extract is greyed out unless exactly one .zip is selected
 - [ ] 3-dot menu SHOW HIDDEN FILES reveals dot files and folders; HIDE HIDDEN FILES hides them; the choice survives closing the app
+
+## 0.22.0 text files in the Note Editor
+- [ ] Tap a .txt: the Note Editor tab opens with its text, no keyboard
+- [ ] Edit, change, Save: the same file is overwritten (no name prompt)
+- [ ] Tap another text file while the editor has unsaved changes: asks Replace or Cancel
+- [ ] Tap the same file again: just jumps to the Note Editor tab
+- [ ] A text file over 1 MB opens in the read-only viewer
+- [ ] More > Open with on a text file still asks for another app
