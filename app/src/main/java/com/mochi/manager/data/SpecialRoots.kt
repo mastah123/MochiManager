@@ -4,6 +4,7 @@ package com.mochi.manager.data
 object SpecialRoots {
     const val RECYCLE = "special:recyclebin"
     const val ANALYZE = "special:analyze"
+    const val NOTES = "special:notes"
 
     /** True for category tabs and other tabs that have no folder behind them. */
     fun isVirtual(rootPath: String): Boolean =

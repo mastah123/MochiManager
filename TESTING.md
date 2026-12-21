@@ -246,3 +246,16 @@ Folder menu, New, View and Sort (0.17.0)
 - [ ] Select mode, drag and drop and long press still work in every layout
 - [ ] View and sort survive closing the app and apply to Local and folder tabs
 - [ ] FILE ANALYZER opens the Analyze tab
+
+Note Editor (0.18.0)
+- [ ] Note Editor tile (behind the arrow on Home) opens a Note Editor tab; opening it again jumps to it
+- [ ] Opening the tab does not show the keyboard; tapping the text does not show it either
+- [ ] Edit turns green and shows the keyboard and the symbol panel; tapping Edit again hides both
+- [ ] Back with Edit on turns Edit off first; a second Back closes the tab
+- [ ] Symbols insert at the cursor (including \t and \n); the arrow collapses and expands the panel
+- [ ] Undo and Redo work and are greyed out when there is nothing to undo or redo
+- [ ] Line numbers match the lines; long lines scroll sideways
+- [ ] Save asks for a name, saves to Documents/Notes, and a taken name shows an error
+- [ ] Save again on the same note keeps its name and overwrites it; the * on the title goes away after saving
+- [ ] The saved .txt is visible in the folder (Documents/Notes) and opens in another app
+- [ ] Closing and reopening the tab keeps the text (until the app is closed)

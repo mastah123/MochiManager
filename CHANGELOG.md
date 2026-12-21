@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.18.0] - 2026-12-21
+
+### Added
+- Note Editor. The Note Editor tile on Home (behind the arrow) opens a "Note Editor" tab.
+  - Toolbar: Edit, Undo, Redo, Save and a 3-dot menu (Select all, Clear).
+  - The keyboard only comes up while Edit is on (green). Back turns Edit off first.
+  - Monospace editor with line numbers and sideways scrolling.
+  - A symbol panel while editing: { } < > , ; ' " ( ) / \ % [ ] | # = $ : & ? ! @ ^ + * - _ ` and \t \n.
+  - Save asks for a name (".txt" added if left off). New notes go to Documents/Notes; a note you
+    already saved is written next to its file, and its own name is allowed.
+  - Typing in one burst is one undo step. The text stays while the app is open, even if the tab is closed.
+- "Save as" and name prompts can now show a hint line.
+
 ## [0.17.0] - 2026-12-21
 
 ### Added

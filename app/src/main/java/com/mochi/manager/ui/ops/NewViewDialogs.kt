@@ -64,12 +64,19 @@ fun NewDialog(onFolder: () -> Unit, onTextFile: () -> Unit, onDismiss: () -> Uni
 
 /** Asks for a name; [onConfirm] returns an error to show, or null when it worked. */
 @Composable
-fun CreateDialog(folder: Boolean, onConfirm: (String) -> String?, onDismiss: () -> Unit) {
-    var name by remember { mutableStateOf(if (folder) "New folder" else "New file.txt") }
+fun CreateDialog(
+    folder: Boolean,
+    onConfirm: (String) -> String?,
+    onDismiss: () -> Unit,
+    title: String? = null,
+    initial: String? = null,
+    hint: String? = null,
+) {
+    var name by remember { mutableStateOf(initial ?: if (folder) "New folder" else "New file.txt") }
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (folder) "New folder" else "New text file") },
+        title = { Text(title ?: if (folder) "New folder" else "New text file") },
         text = {
             OutlinedTextField(
                 value = name,
@@ -79,7 +86,7 @@ fun CreateDialog(folder: Boolean, onConfirm: (String) -> String?, onDismiss: () 
                 },
                 singleLine = true,
                 isError = error != null,
-                supportingText = error?.let { message -> { Text(message) } },
+                supportingText = (error ?: hint)?.let { message -> { Text(message) } },
             )
         },
         confirmButton = { TextButton(onClick = { error = onConfirm(name) }) { Text("OK") } },

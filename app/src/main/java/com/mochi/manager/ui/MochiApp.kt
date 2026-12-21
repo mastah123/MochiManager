@@ -30,6 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
+import androidx.compose.material.icons.filled.EditNote
+import com.mochi.manager.ui.notes.NoteEditorScreen
+import com.mochi.manager.ui.notes.NoteState
 import com.mochi.manager.ui.components.MoreMenu
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
@@ -165,6 +168,7 @@ fun MochiApp(
     val drag = remember { DragState() }
     var menuOpen by remember { mutableStateOf(false) }
     val analyze = remember { AnalyzeState() }
+    val notes = remember { NoteState() }
     var searching by remember { mutableStateOf(false) }
     var windowsOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
@@ -266,6 +270,16 @@ fun MochiApp(
             scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
         } else {
             tabs.open(SpecialRoots.RECYCLE, "Recycle Bin")
+            openRequest++
+        }
+    }
+
+    fun openNotes() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.NOTES }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(SpecialRoots.NOTES, "Note Editor")
             openRequest++
         }
     }
@@ -398,6 +412,7 @@ fun MochiApp(
                     icon = when {
                         tab.rootPath == SpecialRoots.RECYCLE -> Icons.Filled.Delete
                         tab.rootPath == SpecialRoots.ANALYZE -> Icons.Filled.PieChart
+                        tab.rootPath == SpecialRoots.NOTES -> Icons.Filled.EditNote
                         MediaKind.fromRoot(tab.rootPath) != null -> Icons.Filled.Folder
                         tab.currentPath == tab.rootPath -> Icons.Filled.SdCard
                         else -> Icons.Filled.Folder
@@ -549,6 +564,7 @@ fun MochiApp(
                         openRequest++
                     },
                     onAnalyze = { openAnalyze() },
+                    onOpenNotes = { openNotes() },
                     onOpenRecycleBin = { openRecycleBin() },
                     onOpenCloud = { showPage(PageIds.CLOUD) },
                 )
@@ -569,7 +585,13 @@ fun MochiApp(
             } else {
                 val tab = tabList.getOrNull(page - 1)
                 val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }
-                if (tab != null && tab.rootPath == SpecialRoots.ANALYZE) {
+                if (tab != null && tab.rootPath == SpecialRoots.NOTES) {
+                    NoteEditorScreen(
+                        state = notes,
+                        active = currentTab?.rootPath == SpecialRoots.NOTES,
+                        onSave = { dialog = OpDialog.SaveNote },
+                    )
+                } else if (tab != null && tab.rootPath == SpecialRoots.ANALYZE) {
                     AnalyzeScreen(
                         state = analyze,
                         storages = storages,
@@ -742,6 +764,23 @@ fun MochiApp(
                     dialog = null
                     refreshTick++
                     toast(if (open.folder) "Folder created" else "File created")
+                }
+                error
+            },
+        )
+        OpDialog.SaveNote -> CreateDialog(
+            folder = false,
+            title = "Save as",
+            initial = notes.suggestedName,
+            hint = if (notes.path == null) "Saved in Documents/Notes" else null,
+            onDismiss = { dialog = null },
+            onConfirm = { name ->
+                val dir = notes.path?.let { File(it).parentFile } ?: File(tabs.localRoot, "Documents/Notes")
+                val error = notes.save(dir, name)
+                if (error == null) {
+                    dialog = null
+                    refreshTick++
+                    toast("Saved " + File(notes.path ?: name).name)
                 }
                 error
             },

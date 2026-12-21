@@ -33,7 +33,7 @@ data class Category(
     val action: HomeAction? = null,
 )
 
-enum class HomeAction { RECYCLE_BIN, CLOUD }
+enum class HomeAction { RECYCLE_BIN, CLOUD, NOTES }
 
 data class NewFilesGroup(
     val time: String,
@@ -55,7 +55,7 @@ object SampleData {
         Category("Logger", Icons.Filled.History, "47", badgeRed = true),
         Category("Recycle Bin", Icons.Filled.Delete, action = HomeAction.RECYCLE_BIN),
         // Behind the arrow.
-        Category("Note Editor", Icons.Filled.EditNote),
+        Category("Note Editor", Icons.Filled.EditNote, action = HomeAction.NOTES),
         Category("Cloud Drive", Icons.Filled.Cloud, "NEW", badgeRed = true, action = HomeAction.CLOUD),
         Category("Network", Icons.Filled.Router),
         Category("Downloader", Icons.Filled.Download),
