@@ -93,16 +93,54 @@ private val DarkScheme = darkColorScheme(
     outlineVariant = Color(0xFF3A3450),
 )
 
+enum class ThemeMode(val label: String) { SYSTEM("Follow system"), LIGHT("Light"), DARK("Dark") }
+
+/** Pastel accent for the header, ring and buttons. */
+enum class Accent(
+    val label: String,
+    val swatch: Color,
+    val headerStart: Color,
+    val headerEnd: Color,
+    val ring: Color,
+    val track: Color,
+    val darkStart: Color,
+    val darkEnd: Color,
+    val darkRing: Color,
+    val darkTrack: Color,
+) {
+    LAVENDER("Lavender", Color(0xFF8E7BE6), Color(0xFFA997EE), Color(0xFF8E7BE6), Color(0xFF8E7BE6), Color(0xFFE6DFFA),
+        Color(0xFF4E4392), Color(0xFF3A3078), Color(0xFFB7A6F5), Color(0xFF3F3856)),
+    PINK("Pink", Color(0xFFE8799F), Color(0xFFF29BB9), Color(0xFFE8799F), Color(0xFFE8799F), Color(0xFFFADDE8),
+        Color(0xFF93476A), Color(0xFF7A3558), Color(0xFFF0A0BF), Color(0xFF5A3347)),
+    MINT("Mint", Color(0xFF5DB88F), Color(0xFF7FCBA8), Color(0xFF5DB88F), Color(0xFF5DB88F), Color(0xFFD8F0E4),
+        Color(0xFF3E7A5F), Color(0xFF2D6049), Color(0xFF8FDDB9), Color(0xFF2F4F40)),
+    PEACH("Peach", Color(0xFFE8956D), Color(0xFFF2B08F), Color(0xFFE8956D), Color(0xFFE8956D), Color(0xFFFBE3D6),
+        Color(0xFF9A5A3E), Color(0xFF7F472D), Color(0xFFF5B895), Color(0xFF5A3D2E)),
+}
+
 val LocalMochi = staticCompositionLocalOf { LightPalette }
 
 @Composable
 fun MochiManagerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    accent: Accent = Accent.LAVENDER,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalMochi provides if (darkTheme) DarkPalette else LightPalette) {
+    val palette = if (darkTheme) {
+        DarkPalette.copy(
+            headerStart = accent.darkStart, headerEnd = accent.darkEnd,
+            ring = accent.darkRing, ringTrack = accent.darkTrack, accent = accent.darkRing,
+        )
+    } else {
+        LightPalette.copy(
+            headerStart = accent.headerStart, headerEnd = accent.headerEnd,
+            ring = accent.ring, ringTrack = accent.track, accent = accent.ring,
+        )
+    }
+    val scheme = (if (darkTheme) DarkScheme else LightScheme).copy(primary = palette.ring)
+    CompositionLocalProvider(LocalMochi provides palette) {
         MaterialTheme(
-            colorScheme = if (darkTheme) DarkScheme else LightScheme,
+            colorScheme = scheme,
             content = content,
         )
     }

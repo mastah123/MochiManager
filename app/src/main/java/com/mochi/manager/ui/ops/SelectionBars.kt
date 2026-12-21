@@ -99,6 +99,8 @@ fun SelectionBottomBar(
     canExtract: Boolean = false,
     onExtract: () -> Unit = {},
     onCompress: () -> Unit = {},
+    canFavorite: Boolean = false,
+    onFavorite: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val mochi = LocalMochi.current
@@ -119,6 +121,14 @@ fun SelectionBottomBar(
         Box {
             BottomAction(Icons.Filled.MoreVert, "More", true) { menuOpen = true }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text("Add to Favorite") },
+                    enabled = canFavorite,
+                    onClick = {
+                        menuOpen = false
+                        onFavorite()
+                    },
+                )
                 DropdownMenuItem(
                     text = { Text("Compress") },
                     onClick = {

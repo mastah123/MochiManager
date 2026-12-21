@@ -77,7 +77,9 @@ private object Thumbs {
 /** Picture or video preview in the file tile. Other files, and files still loading, show the pastel icon. */
 @Composable
 fun FileThumb(path: String, category: FileCategory, modifier: Modifier = Modifier) {
-    if (category != FileCategory.IMAGE && category != FileCategory.VIDEO && category != FileCategory.APP) {
+    if (!LocalThumbnails.current ||
+        (category != FileCategory.IMAGE && category != FileCategory.VIDEO && category != FileCategory.APP)
+    ) {
         FileIcon(category, modifier)
         return
     }

@@ -43,7 +43,13 @@ class TextViewerActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AColor.TRANSPARENT))
         val path = intent.getStringExtra("path") ?: run { finish(); return }
         setContent {
-            MochiManagerTheme {
+            val prefs = com.mochi.manager.data.AppSettings(this)
+            val dark = when (prefs.themeMode) {
+                com.mochi.manager.ui.theme.ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
+                com.mochi.manager.ui.theme.ThemeMode.LIGHT -> false
+                com.mochi.manager.ui.theme.ThemeMode.DARK -> true
+            }
+            MochiManagerTheme(darkTheme = dark, accent = prefs.accent) {
                 val file = File(path)
                 var text by remember { mutableStateOf<String?>(null) }
                 var cut by remember { mutableStateOf(false) }

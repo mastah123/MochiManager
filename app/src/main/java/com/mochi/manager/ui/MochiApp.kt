@@ -32,9 +32,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Settings
 import com.mochi.manager.ui.notes.NoteEditorScreen
 import com.mochi.manager.ui.notes.NoteState
 import com.mochi.manager.ui.components.MoreMenu
+import com.mochi.manager.ui.settings.SettingsScreen
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
 import com.mochi.manager.ui.ops.OpenNoteDialog
@@ -119,6 +121,7 @@ fun MochiApp(
     tabs: TabsState,
     hasAccess: Boolean,
     refreshKey: Int,
+    settings: AppSettings,
     onRequestAccess: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -135,7 +138,6 @@ fun MochiApp(
             emptyMap()
         }
     }
-    val settings = remember { AppSettings(context) }
     val volumeRoots = remember(storages, tabs.localRoot) {
         (listOf(tabs.localRoot) + storages.map { it.path }).distinct()
     }
@@ -297,6 +299,16 @@ fun MochiApp(
         }
     }
 
+    fun openSettings() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.SETTINGS }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(SpecialRoots.SETTINGS, "Settings")
+            openRequest++
+        }
+    }
+
     fun openAnalyze() {
         val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.ANALYZE }
         if (existing >= 0) {
@@ -450,6 +462,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.RECYCLE -> Icons.Filled.Delete
                         tab.rootPath == SpecialRoots.ANALYZE -> Icons.Filled.PieChart
                         tab.rootPath == SpecialRoots.NOTES -> Icons.Filled.EditNote
+                        tab.rootPath == SpecialRoots.SETTINGS -> Icons.Filled.Settings
                         MediaKind.fromRoot(tab.rootPath) != null -> Icons.Filled.Folder
                         tab.currentPath == tab.rootPath -> Icons.Filled.SdCard
                         else -> Icons.Filled.Folder
@@ -630,7 +643,9 @@ fun MochiApp(
             } else {
                 val tab = tabList.getOrNull(page - 1)
                 val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }
-                if (tab != null && tab.rootPath == SpecialRoots.NOTES) {
+                if (tab != null && tab.rootPath == SpecialRoots.SETTINGS) {
+                    SettingsScreen(settings)
+                } else if (tab != null && tab.rootPath == SpecialRoots.NOTES) {
                     NoteEditorScreen(
                         state = notes,
                         active = currentTab?.rootPath == SpecialRoots.NOTES,
@@ -760,6 +775,13 @@ fun MochiApp(
                     }
                 },
                 onCompress = { dialog = OpDialog.Zip(selection.ordered()) },
+                canFavorite = selection.ordered().any { File(it).isDirectory },
+                onFavorite = {
+                    val folders = selection.ordered().filter { File(it).isDirectory }
+                    settings.addFavorites(folders)
+                    selection.clear()
+                    toast("Added to Favorite")
+                },
             )
         } else if (cb != null && currentIsFolder && currentTab != null) {
             PasteBar(
@@ -774,15 +796,31 @@ fun MochiApp(
         open = menuOpen,
         onOpen = { menuOpen = true },
         onClose = { menuOpen = false },
-        recycleBin = settings.recycleBin,
-        onRecycleBinChange = settings::updateRecycleBin,
+        settings = settings,
         onOpenRecycleBin = {
             menuOpen = false
             openRecycleBin()
         },
-        onOpenLocal = {
+        onOpenSettings = {
             menuOpen = false
-            showPage(PageIds.LOCAL)
+            openSettings()
+        },
+        onOpenAnalyzer = {
+            menuOpen = false
+            openAnalyze()
+        },
+        onOpenNotes = {
+            menuOpen = false
+            openNotes()
+        },
+        onOpenFolder = { folder ->
+            menuOpen = false
+            if (File(folder).isDirectory) {
+                tabs.open(folder, File(folder).name.ifEmpty { folder })
+                openRequest++
+            } else {
+                toast("That folder is gone")
+            }
         },
     )
     }

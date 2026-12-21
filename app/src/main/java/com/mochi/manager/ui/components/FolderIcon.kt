@@ -20,6 +20,7 @@ import com.mochi.manager.ui.theme.LocalMochi
 @Composable
 fun FolderIcon(modifier: Modifier = Modifier, overlay: ImageVector? = null) {
     val mochi = LocalMochi.current
+    val overlay = if (LocalFolderIcons.current) overlay else null
     Box(modifier = modifier.size(width = 64.dp, height = 54.dp), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val tabHeight = size.height * 0.2f

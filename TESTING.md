@@ -312,3 +312,16 @@ Note Editor (0.18.0)
 - [ ] Thumbnails show; non-media files show the pastel icon
 - [ ] Tapping a card opens its folder in a new tab
 - [ ] Refresh in the Home menu updates the list; with no recent files it says "No new files yet"
+
+## 0.24.0 side menu
+- [ ] Side menu rows: Settings, Theme, Favorite, Network, Tools, Recycle Bin, Show icon on folder, Root Explorer, Show hidden files, Thumbnails (no Swipe, Local, Library)
+- [ ] Settings and Theme open one Settings tab; opening again jumps to it
+- [ ] Light, Dark and Follow system change the app at once and are kept after restart
+- [ ] Each color (Lavender, Pink, Mint, Peach) changes the header, ring and buttons in light and dark
+- [ ] Show hidden files switch matches the folder 3-dot item
+- [ ] Thumbnails off: pictures, videos and apps show plain icons; on brings previews back
+- [ ] Show icon on folder off: folders lose the small picture; on brings it back
+- [ ] Select a folder, More > Add to Favorite; it appears under Favorite; tap opens it; X removes it
+- [ ] Add to Favorite is greyed out when only files are selected
+- [ ] Tools lists File Analyzer, Note Editor and Recycle Bin and each opens its tab
+- [ ] Network says "Coming soon"

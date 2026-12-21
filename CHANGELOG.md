@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.24.0] - 2026-12-21
+
+### Added
+- Settings page (own tab): Theme (Follow system, Light, Dark), pastel Color (Lavender, Pink, Mint, Peach), and switches for Recycle Bin, Show hidden files, Thumbnails and Show icon on folder.
+- Theme row in the side menu opens the same page. The theme and color apply to the whole app, including the text viewer.
+- Favorite: select folders, More > Add to Favorite. The side menu Favorite row lists them; tap opens the folder in a tab, X removes it.
+- Side menu Tools row: File Analyzer, Note Editor, Recycle Bin. Network row shows "Coming soon".
+- Working switches in the side menu: Show hidden files, Thumbnails (off = plain icons) and Show icon on folder (off = plain folders).
+
+### Removed
+- Swipe, Local and Library rows from the side menu.
+
 ## [0.23.1] - 2026-12-21
 
 ### Fixed

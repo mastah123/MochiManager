@@ -28,16 +28,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,23 +59,27 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
+import com.mochi.manager.data.AppSettings
 import com.mochi.manager.ui.theme.LocalMochi
+import java.io.File
 import kotlin.math.roundToInt
 
 /**
  * Slide-in menu: opens from the hamburger or a swipe from the left edge,
- * closes by tapping the dimmed area or swiping it back. The rows are layout
- * only for now, and the switches don't change anything yet.
+ * closes by tapping the dimmed area or swiping it back.
  */
 @Composable
 fun SideMenu(
     open: Boolean,
     onOpen: () -> Unit,
     onClose: () -> Unit,
-    recycleBin: Boolean,
-    onRecycleBinChange: (Boolean) -> Unit,
+    settings: AppSettings,
     onOpenRecycleBin: () -> Unit,
-    onOpenLocal: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenAnalyzer: () -> Unit,
+    onOpenNotes: () -> Unit,
+    onOpenFolder: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val progress by animateFloatAsState(if (open) 1f else 0f, label = "menu")
@@ -149,7 +153,14 @@ fun SideMenu(
                     .navigationBarsPadding()
                     .padding(vertical = 8.dp),
             ) {
-                MenuContent(recycleBin, onRecycleBinChange, onOpenRecycleBin, onOpenLocal)
+                MenuContent(
+                    settings = settings,
+                    onOpenRecycleBin = onOpenRecycleBin,
+                    onOpenSettings = onOpenSettings,
+                    onOpenAnalyzer = onOpenAnalyzer,
+                    onOpenNotes = onOpenNotes,
+                    onOpenFolder = onOpenFolder,
+                )
             }
         }
     }
@@ -157,27 +168,86 @@ fun SideMenu(
 
 @Composable
 private fun MenuContent(
-    recycleBin: Boolean,
-    onRecycleBinChange: (Boolean) -> Unit,
+    settings: AppSettings,
     onOpenRecycleBin: () -> Unit,
-    onOpenLocal: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenAnalyzer: () -> Unit,
+    onOpenNotes: () -> Unit,
+    onOpenFolder: (String) -> Unit,
 ) {
     val tiles = LocalMochi.current.tiles
-    var folderIcons by remember { mutableStateOf(true) }
     var rootExplorer by remember { mutableStateOf(false) }
+    var favoriteOpen by remember { mutableStateOf(false) }
+    var networkOpen by remember { mutableStateOf(false) }
+    var toolsOpen by remember { mutableStateOf(false) }
 
-    MenuRow(Icons.Filled.Settings, "Settings", tiles[1])
-    MenuRow(Icons.Filled.Palette, "Theme", tiles[0])
-    MenuRow(Icons.Filled.TouchApp, "Swipe", tiles[3])
-    MenuRow(Icons.Filled.Star, "Favorite", tiles[4], expandable = true)
-    MenuRow(Icons.Filled.PhoneAndroid, "Local", tiles[2], expandable = true, onClick = onOpenLocal)
-    MenuRow(Icons.Filled.Layers, "Library", tiles[6], expandable = true)
-    MenuRow(Icons.Filled.Router, "Network", tiles[5], expandable = true)
-    MenuRow(Icons.Filled.Build, "Tools", tiles[1], expandable = true)
-    MenuRow(Icons.Filled.Delete, "Recycle Bin", tiles[0], toggle = recycleBin, onClick = onOpenRecycleBin, onToggle = onRecycleBinChange)
-    MenuRow(Icons.Filled.FolderSpecial, "Show icon on folder", tiles[3], toggle = folderIcons) { folderIcons = it }
+    MenuRow(Icons.Filled.Settings, "Settings", tiles[1], onClick = onOpenSettings)
+    MenuRow(Icons.Filled.Palette, "Theme", tiles[0], onClick = onOpenSettings)
+    MenuRow(Icons.Filled.Star, "Favorite", tiles[4], expandable = true, expanded = favoriteOpen, onClick = { favoriteOpen = !favoriteOpen })
+    if (favoriteOpen) {
+        if (settings.favorites.isEmpty()) {
+            SubNote("Nothing here yet. Select a folder, then More > Add to Favorite.")
+        }
+        settings.favorites.forEach { path ->
+            SubRow(
+                File(path).name.ifEmpty { path },
+                onClick = { onOpenFolder(path) },
+                onRemove = { settings.removeFavorite(path) },
+            )
+        }
+    }
+    MenuRow(Icons.Filled.Router, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })
+    if (networkOpen) SubNote("Coming soon")
+    MenuRow(Icons.Filled.Build, "Tools", tiles[1], expandable = true, expanded = toolsOpen, onClick = { toolsOpen = !toolsOpen })
+    if (toolsOpen) {
+        SubRow("File Analyzer", onClick = onOpenAnalyzer)
+        SubRow("Note Editor", onClick = onOpenNotes)
+        SubRow("Recycle Bin", onClick = onOpenRecycleBin)
+    }
+    MenuRow(Icons.Filled.Delete, "Recycle Bin", tiles[0], toggle = settings.recycleBin, onClick = onOpenRecycleBin, onToggle = settings::updateRecycleBin)
+    MenuRow(Icons.Filled.FolderSpecial, "Show icon on folder", tiles[3], toggle = settings.folderIcons, onToggle = settings::updateFolderIcons)
     MenuRow(Icons.Filled.VpnKey, "Root Explorer", tiles[4], toggle = rootExplorer) { rootExplorer = it }
+    MenuRow(Icons.Filled.VisibilityOff, "Show hidden files", tiles[2], toggle = settings.showHidden, onToggle = settings::updateShowHidden)
+    MenuRow(Icons.Filled.Image, "Thumbnails", tiles[6], toggle = settings.thumbnails, onToggle = settings::updateThumbnails)
     Spacer(Modifier.height(8.dp))
+}
+
+@Composable
+private fun SubRow(label: String, onClick: () -> Unit, onRemove: (() -> Unit)? = null) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(start = 78.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            fontSize = 16.sp,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (onRemove != null) {
+            Icon(
+                Icons.Filled.Close,
+                contentDescription = "Remove",
+                tint = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.size(20.dp).clickable(onClick = onRemove),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SubNote(text: String) {
+    Text(
+        text,
+        fontSize = 14.sp,
+        color = MaterialTheme.colorScheme.outline,
+        modifier = Modifier.padding(start = 78.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
+    )
 }
 
 @Composable
@@ -186,6 +256,7 @@ private fun MenuRow(
     label: String,
     tileColor: Color,
     expandable: Boolean = false,
+    expanded: Boolean = false,
     toggle: Boolean? = null,
     onClick: (() -> Unit)? = null,
     onToggle: (Boolean) -> Unit = {},
@@ -219,6 +290,7 @@ private fun MenuRow(
                 Icons.Filled.KeyboardArrowDown,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.outline,
+                modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f },
             )
         }
         if (toggle != null) {
