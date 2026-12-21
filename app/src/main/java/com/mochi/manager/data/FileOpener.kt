@@ -6,10 +6,13 @@ import android.content.Intent
 import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.mochi.manager.ImageViewerActivity
+import com.mochi.manager.TextViewerActivity
 import com.mochi.manager.VideoPlayerActivity
+import com.mochi.manager.ViewerKinds
 import java.io.File
 
-/** Opens a file in another app. Music and video open in our own players; other files go to other apps. */
+/** Opens a file in another app. Music, video, images and text open in our own viewers; other files go to other apps. */
 object FileOpener {
     fun mimeOf(file: File): String =
         MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*"
@@ -25,8 +28,15 @@ object FileOpener {
             PlayerHub.play(context, path)
             return
         }
-        if (!chooser && PlayerHub.isVideo(path)) {
-            val intent = Intent(context, VideoPlayerActivity::class.java).putExtra("path", path)
+        val own = when {
+            chooser -> null
+            PlayerHub.isVideo(path) -> VideoPlayerActivity::class.java
+            ViewerKinds.isImage(path) -> ImageViewerActivity::class.java
+            ViewerKinds.isText(path) -> TextViewerActivity::class.java
+            else -> null
+        }
+        if (own != null) {
+            val intent = Intent(context, own).putExtra("path", path)
             if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
             return

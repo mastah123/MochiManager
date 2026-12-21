@@ -276,3 +276,12 @@ Note Editor (0.18.0)
 - [ ] Rewind and forward jump 10 seconds; the seek bar scrubs; times match
 - [ ] Back closes the video and returns to the folder
 - [ ] Open with (More > Open with) on a song or video still asks for another app
+
+## 0.20.0 viewers
+- [ ] Tap a photo: full screen, name only on top; tap hides and shows the name
+- [ ] Swipe left and right moves through the folder's pictures in name order
+- [ ] Pinch and double-tap zoom; zoomed in, drag moves the picture and swiping does not change picture; zoom resets on the next picture
+- [ ] A photo taken in portrait shows upright; a large photo opens without crashing
+- [ ] Tap a .txt, .log or .json: name on top, text selectable, scrolls both ways
+- [ ] A file over 2 MB shows "(first 2 MB)" in the title
+- [ ] Back closes the viewer; Open with on a picture or text file still asks for another app

@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.20.0] - 2026-12-21
+
+### Added
+- Image viewer. Tapping a picture opens it full screen with the name on top.
+  - Swipe left and right through the other pictures in the folder.
+  - Pinch or double-tap to zoom, drag to move; tap to hide the name bar.
+  - Photos are turned the right way up using their rotation tag.
+- Text viewer. Tapping a text-like file (txt, log, md, json, xml, csv, code and similar) opens a read-only page with the name on top and selectable text. Files over 2 MB show the first 2 MB.
+
+### Changed
+- "Open with" still sends the file to another app.
+
 ## [0.19.0] - 2026-12-21
 
 ### Added
