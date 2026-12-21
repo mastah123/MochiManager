@@ -300,3 +300,8 @@ Note Editor (0.18.0)
 - [ ] Tap the same file again: just jumps to the Note Editor tab
 - [ ] A text file over 1 MB opens in the read-only viewer
 - [ ] More > Open with on a text file still asks for another app
+
+## 0.22.1
+- [ ] The X at the top right of the music strip stops the music and hides the strip; tapping a song brings it back
+- [ ] The X doesn't overlap previous / play / next
+- [ ] Show / hide hidden files still works in a folder tab

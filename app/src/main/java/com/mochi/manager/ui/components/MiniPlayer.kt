@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -33,8 +34,9 @@ import com.mochi.manager.data.PlayerHub
 fun MiniPlayer() {
     if (!PlayerHub.loaded) return
     Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+        Box {
         Row(
-            Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             VinylDisc(44.dp)
@@ -70,6 +72,17 @@ fun MiniPlayer() {
                     Icon(Icons.Filled.SkipNext, "Next", Modifier.size(28.dp), MaterialTheme.colorScheme.onSurface)
                 }
             }
+        }
+        Icon(
+            Icons.Filled.Close, "Close player",
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 4.dp, end = 6.dp)
+                .size(22.dp)
+                .clip(CircleShape)
+                .clickable { PlayerHub.stop() },
+        )
         }
     }
 }

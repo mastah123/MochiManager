@@ -95,6 +95,7 @@ fun BrowserScreen(
     refreshTick: Int,
     view: ViewMode,
     sort: SortOrder,
+    showHidden: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val usage = remember(tab.rootPath) { usagePercent(tab.rootPath) }
@@ -121,6 +122,7 @@ fun BrowserScreen(
                 refreshTick = refreshTick,
                 view = view,
                 sort = sort,
+                showHidden = showHidden,
             )
         } else {
             PermissionCard(onRequestAccess)

@@ -59,6 +59,16 @@ object PlayerHub {
         }
     }
 
+    /** Stops the music and hides the strip. */
+    fun stop() {
+        player?.release()
+        player = null
+        queue = emptyList()
+        index = -1
+        playing = false
+        loaded = false
+    }
+
     fun next() = step(1)
     fun previous() = step(-1)
 

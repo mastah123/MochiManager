@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.22.1] - 2026-12-21
+
+### Added
+- X button in the top right of the music player. It stops the music and hides the strip.
+
+### Fixed
+- Build error: `showHidden` was added to the wrong function (`BrowserScreen` now takes it and passes it on).
+
 ## [0.22.0] - 2026-12-21
 
 ### Changed
