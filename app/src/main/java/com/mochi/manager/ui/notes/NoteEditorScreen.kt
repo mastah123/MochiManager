@@ -76,7 +76,8 @@ class NoteState {
     var name by mutableStateOf("Untitled 1")
     var path by mutableStateOf<String?>(null)
         private set
-    var symbolsOpen by mutableStateOf(true)
+    /** Symbols show one row above the keyboard; the arrow opens all four. */
+    var symbolsOpen by mutableStateOf(false)
     private var lastPush = 0L
 
     /** What the Save box starts with. */
@@ -157,7 +158,7 @@ private val symbolRows = listOf(
     listOf("^", "+", "*", "-", "_", "`", "\\t", "\\n"),
 )
 
-private val editorStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 18.sp, lineHeight = 26.sp)
+private val editorStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 16.sp)
 
 @Composable
 fun NoteEditorScreen(
@@ -197,7 +198,7 @@ private fun Toolbar(state: NoteState, onSave: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().background(mochi.headerEnd)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -207,7 +208,7 @@ private fun Toolbar(state: NoteState, onSave: () -> Unit) {
             ToolButton(Icons.Filled.Save, "Save", true, false, onSave)
             Box {
                 Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable { menu = true },
+                    Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).clickable { menu = true },
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = mochi.onHeader) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -219,8 +220,8 @@ private fun Toolbar(state: NoteState, onSave: () -> Unit) {
         Text(
             (if (state.dirty) "*" else "") + state.name + "  |  UTF-8  Text",
             color = mochi.onHeader.copy(alpha = 0.7f),
-            fontSize = 13.sp,
-            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
+            fontSize = 12.sp,
+            modifier = Modifier.padding(start = 16.dp, bottom = 6.dp),
         )
     }
 }
@@ -233,18 +234,19 @@ private fun ToolButton(icon: ImageVector, label: String, enabled: Boolean, on: B
             .clip(RoundedCornerShape(12.dp))
             .background(if (on) Color(0xFF4CD964) else Color.Transparent)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, contentDescription = null, tint = if (on) Color.White else tint, modifier = Modifier.size(28.dp))
-        Text(label, fontSize = 13.sp, color = if (on) Color.White else tint)
+        Icon(icon, contentDescription = null, tint = if (on) Color.White else tint, modifier = Modifier.size(22.dp))
+        Text(label, fontSize = 11.sp, color = if (on) Color.White else tint)
     }
 }
 
 @Composable
 private fun Editor(state: NoteState, focus: FocusRequester) {
     val gutterColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-    val gutterWidth = 52.dp
+    val digits = (state.value.text.count { it == '\n' } + 1).toString().length
+    val gutterWidth = (digits * 8 + 14).dp
     val vScroll = rememberScrollState()
     val hScroll = rememberScrollState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -285,7 +287,7 @@ private fun Editor(state: NoteState, focus: FocusRequester) {
 private fun SymbolPanel(state: NoteState) {
     Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         Column(Modifier.navigationBarsPadding()) {
-            Row(Modifier.fillMaxWidth().height(32.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(26.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     if (state.symbolsOpen) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
                     contentDescription = "Symbols",
@@ -293,14 +295,14 @@ private fun SymbolPanel(state: NoteState) {
                     modifier = Modifier.padding(end = 16.dp).clickable { state.symbolsOpen = !state.symbolsOpen },
                 )
             }
-            if (state.symbolsOpen) {
-                symbolRows.forEach { row ->
+            (if (state.symbolsOpen) symbolRows else symbolRows.take(1)).let { shown ->
+                shown.forEach { row ->
                     Row(Modifier.fillMaxWidth()) {
                         row.forEach { symbol ->
                             Box(
                                 Modifier
                                     .weight(1f)
-                                    .height(46.dp)
+                                    .height(42.dp)
                                     .clickable {
                                         state.insert(
                                             when (symbol) {

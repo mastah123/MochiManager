@@ -53,8 +53,8 @@ fun NewDialog(onFolder: () -> Unit, onTextFile: () -> Unit, onDismiss: () -> Uni
         title = { Text("New") },
         text = {
             Column {
-                Text("Folder", fontSize = 17.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onFolder).padding(vertical = 14.dp))
-                Text("Text file", fontSize = 17.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onTextFile).padding(vertical = 14.dp))
+                Text("Folder", fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onFolder).padding(vertical = 14.dp))
+                Text("Text file", fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable(onClick = onTextFile).padding(vertical = 14.dp))
             }
         },
         confirmButton = {},

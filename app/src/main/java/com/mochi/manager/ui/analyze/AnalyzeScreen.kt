@@ -227,7 +227,7 @@ private fun ScanView(state: AnalyzeState) {
                 .padding(vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Analyze All", color = mochi.onHeader, fontSize = 24.sp)
+            Text("Analyze All", color = mochi.onHeader, fontSize = 20.sp)
             Spacer(Modifier.height(24.dp))
             Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -266,7 +266,7 @@ private fun ScanView(state: AnalyzeState) {
                 } else {
                     CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.outline)
                 }
-                Text(label, fontSize = 18.sp, modifier = Modifier.padding(start = 18.dp), color = MaterialTheme.colorScheme.onSurface)
+                Text(label, fontSize = 16.sp, modifier = Modifier.padding(start = 18.dp), color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -298,7 +298,7 @@ private fun ResultHeader(state: AnalyzeState, storages: List<StorageInfo>) {
                     Row(Modifier.clickable { open = true }, verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             if (state.scopeIndex == 0) "Analyze All" else storages.getOrNull(state.scopeIndex - 1)?.title ?: "Analyze",
-                            fontSize = 22.sp,
+                            fontSize = 20.sp,
                             color = blue,
                         )
                         Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = blue, modifier = Modifier.padding(start = 8.dp))
@@ -385,7 +385,7 @@ private fun Ring(r: AnalyzeResult, chosen: List<StorageInfo>, all: Boolean) {
                             }
                         }
                     }
-                    Text("$percent%", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Text("$percent%", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
                 Column(Modifier.weight(1f).padding(start = 16.dp)) {
                     listOf(
@@ -450,16 +450,16 @@ private fun Card(
 ) {
     CardShell {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             if (total != null) {
-                Text(FileOps.formatSize(total), fontSize = 20.sp, color = orange, modifier = Modifier.padding(start = 14.dp))
+                Text(FileOps.formatSize(total), fontSize = 17.sp, color = orange, modifier = Modifier.padding(start = 14.dp))
             }
             if (countText != null) {
-                Text(countText, fontSize = 20.sp, color = orange, modifier = Modifier.padding(start = 14.dp))
+                Text(countText, fontSize = 17.sp, color = orange, modifier = Modifier.padding(start = 14.dp))
             }
         }
         if (blurb != null) {
-            Text(blurb, fontSize = 15.sp, color = MaterialTheme.colorScheme.outline, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+            Text(blurb, fontSize = 14.sp, color = MaterialTheme.colorScheme.outline, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
         }
         Spacer(Modifier.height(8.dp))
         items.forEach { SizedRow(it, onOpenFile, onOpenFolder, showNote = showNote || it.note != null, showSize = showSize, dateAsNote = dateAsNote) }
@@ -478,7 +478,7 @@ private fun DetailsButton(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val blue = LocalMochi.current.ring
-        Text("Details", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = blue)
+        Text("Details", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = blue)
         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = blue, modifier = Modifier.padding(start = 6.dp).size(20.dp))
     }
 }
@@ -492,14 +492,14 @@ private fun JunkCard() {
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Filled.CleaningServices, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp)) }
             Column(Modifier.padding(start = 16.dp)) {
-                Text("Junk Files", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                Text("Scan for Ad junk and more junk files", fontSize = 15.sp, color = MaterialTheme.colorScheme.outline)
+                Text("Junk Files", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text("Scan for Ad junk and more junk files", fontSize = 14.sp, color = MaterialTheme.colorScheme.outline)
             }
         }
         // The Cleaner is not built yet, so this only looks like the button for now.
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             val blue = LocalMochi.current.ring
-            Text("Clean Now", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = blue)
+            Text("Clean Now", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = blue)
             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = blue, modifier = Modifier.padding(start = 6.dp).size(20.dp))
         }
     }
@@ -542,7 +542,7 @@ private fun SizedRow(
             }
         }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-            Text(item.name, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
+            Text(item.name, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
             val note = when {
                 dateAsNote -> DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(item.modified))
                 showNote -> if (showSize) item.note ?: item.path else item.path
@@ -551,9 +551,9 @@ private fun SizedRow(
             Text(note, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.outline)
         }
         if (showSize) {
-            Text(FileOps.formatSize(item.size), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
+            Text(FileOps.formatSize(item.size), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
         } else if (item.note != null) {
-            Text(item.note, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
+            Text(item.note, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f))
         }
         if (selecting) CheckCircle(selected = marked, modifier = Modifier.padding(start = 10.dp))
     }

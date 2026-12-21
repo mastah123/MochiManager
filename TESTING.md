@@ -259,3 +259,9 @@ Note Editor (0.18.0)
 - [ ] Save again on the same note keeps its name and overwrites it; the * on the title goes away after saving
 - [ ] The saved .txt is visible in the folder (Documents/Notes) and opens in another app
 - [ ] Closing and reopening the tab keeps the text (until the app is closed)
+
+## 0.18.1 text sizes
+- [ ] Note Editor text is small like ES; the toolbar is compact
+- [ ] Symbol panel shows one row above the keyboard; the arrow expands to four rows
+- [ ] Line-number gutter is narrow and widens only at 10, 100 lines
+- [ ] Space Analyzer cards, Details lists, Windows cards and New dialog use smaller text

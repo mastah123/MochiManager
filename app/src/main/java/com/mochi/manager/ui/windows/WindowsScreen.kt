@@ -128,7 +128,7 @@ fun WindowsScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(
                         pill.label,
-                        fontSize = 18.sp,
+                        fontSize = 17.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
@@ -144,9 +144,9 @@ fun WindowsScreen(
                     .height(60.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onNew, modifier = Modifier.weight(1f)) { Text("New", fontSize = 20.sp) }
-                TextButton(onClick = onDefault, modifier = Modifier.weight(1f)) { Text("Default", fontSize = 20.sp) }
-                TextButton(onClick = onClearAll, modifier = Modifier.weight(1f)) { Text("Clear All", fontSize = 20.sp) }
+                TextButton(onClick = onNew, modifier = Modifier.weight(1f)) { Text("New", fontSize = 16.sp) }
+                TextButton(onClick = onDefault, modifier = Modifier.weight(1f)) { Text("Default", fontSize = 16.sp) }
+                TextButton(onClick = onClearAll, modifier = Modifier.weight(1f)) { Text("Clear All", fontSize = 16.sp) }
             }
         }
     }

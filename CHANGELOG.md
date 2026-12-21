@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.18.1] - 2026-12-21
+
+### Changed
+- Text sizes brought down to the ES scale across the app.
+  - Note Editor: 13sp text with 16sp lines, compact toolbar, narrower line-number gutter.
+  - Note Editor symbols: one row by default, the arrow opens all four rows.
+  - Space Analyzer, Windows and New dialog: smaller titles, sizes, notes and buttons.
+
 ## [0.18.0] - 2026-12-21
 
 ### Added
