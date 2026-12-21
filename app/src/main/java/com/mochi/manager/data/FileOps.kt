@@ -83,6 +83,22 @@ object FileOps {
         return if (src.renameTo(target)) null else "Couldn't rename"
     }
 
+    /** Creates a folder or an empty text file in [parent]. Returns an error message, or null on success. */
+    fun create(parent: String, name: String, folder: Boolean): String? {
+        val trimmed = name.trim()
+        val error = validateName(trimmed)
+        if (error != null) return error
+        val fileName = if (!folder && !trimmed.contains('.')) "$trimmed.txt" else trimmed
+        val target = File(parent, fileName)
+        if (target.exists()) return "That name is already used here"
+        val ok = try {
+            if (folder) target.mkdir() else target.createNewFile()
+        } catch (e: java.io.IOException) {
+            false
+        }
+        return if (ok) null else "Couldn't create it here"
+    }
+
     fun validateName(name: String): String? = when {
         name.isBlank() -> "Enter a name"
         name.contains('/') -> "A name can't contain /"

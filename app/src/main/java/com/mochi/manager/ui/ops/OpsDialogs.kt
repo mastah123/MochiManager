@@ -43,6 +43,10 @@ sealed interface OpDialog {
     /** Recycle Bin items (by id) to remove for good. */
     data class DeleteForever(val ids: List<String>) : OpDialog
     data object ClearBin : OpDialog
+    data object New : OpDialog
+    /** Name prompt for a new folder or text file in [parent]. */
+    data class Create(val folder: Boolean, val parent: String) : OpDialog
+    data object View : OpDialog
 }
 
 private fun itemsText(count: Int) = if (count == 1) "1 item" else "$count items"

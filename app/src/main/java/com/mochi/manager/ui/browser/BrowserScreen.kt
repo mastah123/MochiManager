@@ -1,6 +1,9 @@
 package com.mochi.manager.ui.browser
 
 import com.mochi.manager.data.FileOpener
+import com.mochi.manager.data.SortOrder
+import com.mochi.manager.data.ViewMode
+import com.mochi.manager.data.sortItems
 import com.mochi.manager.ui.components.FileThumb
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -90,6 +93,8 @@ fun BrowserScreen(
     selection: SelectionState,
     drag: DragState,
     refreshTick: Int,
+    view: ViewMode,
+    sort: SortOrder,
     modifier: Modifier = Modifier,
 ) {
     val usage = remember(tab.rootPath) { usagePercent(tab.rootPath) }
@@ -114,6 +119,8 @@ fun BrowserScreen(
                 selection = selection,
                 drag = drag,
                 refreshTick = refreshTick,
+                view = view,
+                sort = sort,
             )
         } else {
             PermissionCard(onRequestAccess)
@@ -136,6 +143,8 @@ private fun FolderContent(
     selection: SelectionState,
     drag: DragState,
     refreshTick: Int,
+    view: ViewMode,
+    sort: SortOrder,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -156,8 +165,9 @@ private fun FolderContent(
         }
         Listing.Unreadable -> CenterMessage("Can't open this folder")
         is Listing.Ready -> {
-            LaunchedEffect(state) { selection.visible = state.items.map { it.path } }
-            if (state.items.isEmpty()) {
+            val items = remember(state, sort) { sortItems(state.items, sort) }
+            LaunchedEffect(items) { selection.visible = items.map { it.path } }
+            if (items.isEmpty()) {
                 CenterMessage("This folder is empty")
             } else {
                 key(path) {
@@ -166,8 +176,8 @@ private fun FolderContent(
                     DragAutoScroll(drag, gridState) { gridBounds }
                     LazyVerticalGrid(
                         state = gridState,
-                        columns = GridCells.Fixed(4),
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                        columns = GridCells.Fixed(view.columns),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(if (view.isList) 0.dp else 8.dp),
                         modifier = Modifier
                             .fillMaxSize()
                             .onGloballyPositioned { gridBounds = it.boundsInRoot() },
@@ -178,8 +188,9 @@ private fun FolderContent(
                             bottom = bottomInset + 16.dp,
                         ),
                     ) {
-                        items(state.items, key = { it.path }) { item ->
+                        items(items, key = { it.path }) { item ->
                             SelectableFileCell(
+                                view = view,
                                 item = item,
                                 tabId = tabId,
                                 drag = drag,

@@ -9,6 +9,8 @@ data class FileItem(
     val path: String,
     val isDirectory: Boolean,
     val category: FileCategory,
+    val size: Long = 0L,
+    val modified: Long = 0L,
 )
 
 object FileLister {
@@ -23,7 +25,15 @@ object FileLister {
         val children = File(path).listFiles() ?: return null
         return children.asSequence()
             .filter { showHidden || !it.name.startsWith(".") }
-            .map { FileItem(it.name, it.path, it.isDirectory, categoryOf(it)) }
+            .map {
+                val dir = it.isDirectory
+                FileItem(
+                    it.name, it.path, dir,
+                    if (dir) FileCategory.FOLDER else categoryOfName(it.name),
+                    if (dir) 0L else it.length(),
+                    it.lastModified(),
+                )
+            }
             .sortedWith(compareByDescending<FileItem> { it.isDirectory }.thenBy { it.name.lowercase() })
             .toList()
     }

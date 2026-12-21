@@ -24,6 +24,9 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Refresh
@@ -50,6 +53,9 @@ import com.mochi.manager.ui.ops.DropTarget
 import com.mochi.manager.ui.ops.dropTarget
 import com.mochi.manager.ui.theme.LocalMochi
 
+/** Which 3-dot menu to show: Home's, a folder's (New, View, File Analyzer too), or the short one. */
+enum class MoreMenu { HOME, FOLDER, OTHER }
+
 data class TabPill(
     val id: Long,
     val label: String,
@@ -70,9 +76,12 @@ fun TabTopBar(
     drag: DragState,
     onMenu: () -> Unit,
     onSearch: () -> Unit,
-    isHome: Boolean,
+    menu: MoreMenu,
+    onNew: () -> Unit,
     onRefresh: () -> Unit,
+    onView: () -> Unit,
     onWindows: () -> Unit,
+    onAnalyzer: () -> Unit,
     onHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -115,21 +124,41 @@ fun TabTopBar(
         }
         var moreOpen by remember { mutableStateOf(false) }
         Box {
-            // Only Home has a menu for now.
-            IconButton(onClick = { if (isHome) moreOpen = true }, modifier = Modifier.size(40.dp)) {
+            IconButton(onClick = { moreOpen = true }, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Filled.MoreVert, contentDescription = "More", tint = tint)
             }
             DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                if (menu == MoreMenu.FOLDER) {
+                    DropdownMenuItem(
+                        text = { Text("NEW") },
+                        leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                        onClick = { moreOpen = false; onNew() },
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text("REFRESH") },
                     leadingIcon = { Icon(Icons.Filled.Refresh, contentDescription = null) },
                     onClick = { moreOpen = false; onRefresh() },
                 )
+                if (menu == MoreMenu.FOLDER) {
+                    DropdownMenuItem(
+                        text = { Text("VIEW") },
+                        leadingIcon = { Icon(Icons.Filled.GridView, contentDescription = null) },
+                        onClick = { moreOpen = false; onView() },
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text("WINDOWS") },
                     leadingIcon = { Icon(Icons.Filled.Layers, contentDescription = null) },
                     onClick = { moreOpen = false; onWindows() },
                 )
+                if (menu == MoreMenu.FOLDER) {
+                    DropdownMenuItem(
+                        text = { Text("FILE ANALYZER") },
+                        leadingIcon = { Icon(Icons.Filled.PieChart, contentDescription = null) },
+                        onClick = { moreOpen = false; onAnalyzer() },
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text("HISTORY") },
                     leadingIcon = { Icon(Icons.Filled.History, contentDescription = null) },

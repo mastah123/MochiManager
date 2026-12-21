@@ -34,6 +34,28 @@ class AppSettings(context: Context) {
         prefs.edit().putBoolean(KEY_RECYCLE, enabled).apply()
     }
 
+    var viewMode by mutableStateOf(
+        ViewMode.entries.firstOrNull { it.name == prefs.getString(KEY_VIEW, null) } ?: ViewMode.ICON_L,
+    )
+        private set
+    var sort by mutableStateOf(
+        SortOrder(
+            SortKey.entries.firstOrNull { it.name == prefs.getString(KEY_SORT, null) } ?: SortKey.NAME,
+            prefs.getBoolean(KEY_ASC, true),
+        ),
+    )
+        private set
+
+    fun updateViewMode(mode: ViewMode) {
+        viewMode = mode
+        prefs.edit().putString(KEY_VIEW, mode.name).apply()
+    }
+
+    fun updateSort(order: SortOrder) {
+        sort = order
+        prefs.edit().putString(KEY_SORT, order.key.name).putBoolean(KEY_ASC, order.ascending).apply()
+    }
+
     /** Folders visited lately, newest first. */
     var history by mutableStateOf(
         (prefs.getString(KEY_HISTORY, "") ?: "").split('\n').filter { it.isNotEmpty() },
@@ -53,6 +75,9 @@ class AppSettings(context: Context) {
 
     private companion object {
         const val KEY_HISTORY = "history"
+        const val KEY_VIEW = "viewMode"
+        const val KEY_SORT = "sortKey"
+        const val KEY_ASC = "sortAsc"
         const val KEY_RECYCLE = "recycleBin"
         const val KEY_LOCAL = "showLocal"
         const val KEY_CLOUD = "showCloud"

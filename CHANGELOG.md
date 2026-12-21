@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.17.0] - 2026-12-21
+
+### Added
+- Folder 3-dot menu (Local and opened folder tabs): NEW, REFRESH, VIEW, WINDOWS, FILE ANALYZER, HISTORY.
+  Other tabs get REFRESH, WINDOWS, HISTORY; Home keeps its own.
+- NEW: Folder or Text file, with a name prompt (text files get .txt if you leave the extension off).
+- VIEW: nine layouts (Large, Medium, Small x Icon, List, Detail) and sort by Name, Type,
+  Size or Modified, up or down. Folders always stay first. Detail layouts show size and date.
+  The choice is remembered.
+
 ## [0.16.0] - 2026-12-20
 
 ### Added

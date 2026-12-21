@@ -30,6 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
+import com.mochi.manager.ui.components.MoreMenu
+import com.mochi.manager.ui.ops.CreateDialog
+import com.mochi.manager.ui.ops.NewDialog
+import com.mochi.manager.ui.ops.ViewDialog
 import androidx.compose.material.icons.filled.PieChart
 import com.mochi.manager.ui.analyze.AnalyzeScreen
 import com.mochi.manager.ui.analyze.AnalyzeBottomBar
@@ -441,7 +445,14 @@ fun MochiApp(
                     selectedPage = currentPage,
                     onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page + off) } },
                     onClose = ::closePage,
-                    isHome = currentPage == 0,
+                    menu = when {
+                        currentPage == 0 -> MoreMenu.HOME
+                        currentIsFolder -> MoreMenu.FOLDER
+                        else -> MoreMenu.OTHER
+                    },
+                    onNew = { dialog = OpDialog.New },
+                    onView = { dialog = OpDialog.View },
+                    onAnalyzer = { openAnalyze() },
                     onRefresh = {
                         homeTick++
                         refreshTick++
@@ -550,6 +561,8 @@ fun MochiApp(
                     selection = selection,
                     drag = drag,
                     refreshTick = refreshTick,
+                    view = settings.viewMode,
+                    sort = settings.sort,
                 )
             } else if (page == cloudPage) {
                 CloudScreen()
@@ -602,6 +615,8 @@ fun MochiApp(
                         selection = selection,
                         drag = drag,
                         refreshTick = refreshTick,
+                        view = settings.viewMode,
+                        sort = settings.sort,
                     )
                 }
             }
@@ -713,6 +728,31 @@ fun MochiApp(
 
     when (val open = dialog) {
         null -> Unit
+        OpDialog.New -> NewDialog(
+            onFolder = { dialog = currentTab?.let { OpDialog.Create(true, it.currentPath) } },
+            onTextFile = { dialog = currentTab?.let { OpDialog.Create(false, it.currentPath) } },
+            onDismiss = { dialog = null },
+        )
+        is OpDialog.Create -> CreateDialog(
+            folder = open.folder,
+            onDismiss = { dialog = null },
+            onConfirm = { name ->
+                val error = FileOps.create(open.parent, name, open.folder)
+                if (error == null) {
+                    dialog = null
+                    refreshTick++
+                    toast(if (open.folder) "Folder created" else "File created")
+                }
+                error
+            },
+        )
+        OpDialog.View -> ViewDialog(
+            view = settings.viewMode,
+            sort = settings.sort,
+            onView = settings::updateViewMode,
+            onSort = settings::updateSort,
+            onDismiss = { dialog = null },
+        )
         is OpDialog.Move -> MoveDialog(
             count = open.paths.size,
             destName = File(open.dest).name.ifEmpty { open.dest },

@@ -76,9 +76,9 @@ private object Thumbs {
 
 /** Picture or video preview in the file tile. Other files, and files still loading, show the pastel icon. */
 @Composable
-fun FileThumb(path: String, category: FileCategory) {
+fun FileThumb(path: String, category: FileCategory, modifier: Modifier = Modifier) {
     if (category != FileCategory.IMAGE && category != FileCategory.VIDEO && category != FileCategory.APP) {
-        FileIcon(category)
+        FileIcon(category, modifier)
         return
     }
     val video = category == FileCategory.VIDEO
@@ -93,10 +93,10 @@ fun FileThumb(path: String, category: FileCategory) {
     }
     val shown = bitmap
     if (shown == null) {
-        FileIcon(category)
+        FileIcon(category, modifier)
         return
     }
-    Box(Modifier.size(width = 64.dp, height = 54.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.size(width = 64.dp, height = 54.dp), contentAlignment = Alignment.Center) {
         Image(
             bitmap = shown.asImageBitmap(),
             contentDescription = null,

@@ -235,3 +235,14 @@ Space Analyzer part 2 (0.16.0)
 - [ ] Show in folder (one item marked) opens its folder in a new tab
 - [ ] Deleting a duplicate leaves the other copy untouched
 - [ ] Recycle Bin Files rows are not selectable and open the bin
+
+Folder menu, New, View and Sort (0.17.0)
+- [ ] 3-dot on Local and on a folder tab shows NEW, REFRESH, VIEW, WINDOWS, FILE ANALYZER, HISTORY
+- [ ] NEW > Folder creates a folder; NEW > Text file creates an empty .txt; a taken name shows an error
+- [ ] VIEW shows nine layouts and four sort keys with up/down; the current choice has a border
+- [ ] Each icon size changes the number of columns; list and detail layouts are one column
+- [ ] Detail layouts show size and date under the name (folders show the date)
+- [ ] Sorting by Size, Type and Modified reorders files, folders stay first; descending reverses
+- [ ] Select mode, drag and drop and long press still work in every layout
+- [ ] View and sort survive closing the app and apply to Local and folder tabs
+- [ ] FILE ANALYZER opens the Analyze tab

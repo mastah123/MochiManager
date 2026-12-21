@@ -1,5 +1,12 @@
 package com.mochi.manager.ui.components
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import com.mochi.manager.data.FileOps
+import com.mochi.manager.data.ViewMode
+import java.text.DateFormat
+import java.util.Date
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -61,6 +68,7 @@ fun SelectableFileCell(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    view: ViewMode = ViewMode.ICON_L,
 ) {
     val accent = LocalMochi.current.accent
     val hovered = drag.dragging && drag.hover == DropTarget.Folder(tabId, item.path)
@@ -117,32 +125,68 @@ fun SelectableFileCell(
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box {
-            if (item.isDirectory) {
-                FolderIcon(overlay = FolderOverlays.forName(item.name))
-            } else {
-                FileThumb(item.path, item.category)
+        val iconModifier = Modifier.size(view.iconW.dp, view.iconH.dp)
+        if (view.isList) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (item.isDirectory) {
+                    FolderIcon(iconModifier, FolderOverlays.forName(item.name))
+                } else {
+                    FileThumb(item.path, item.category, iconModifier)
+                }
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text(
+                        item.name,
+                        fontSize = view.textSp.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (view.detail) {
+                        val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                            .format(Date(item.modified))
+                        Text(
+                            if (item.isDirectory) date else FileOps.formatSize(item.size) + "  ·  " + date,
+                            fontSize = (view.textSp - 4).sp,
+                            maxLines = 1,
+                            color = MaterialTheme.colorScheme.outline,
+                        )
+                    }
+                }
+                if (selecting) CheckCircle(selected = selected)
             }
-            if (selecting) {
-                CheckCircle(
-                    selected = selected,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = 4.dp, y = 2.dp),
-                )
+        } else {
+            Box {
+                if (item.isDirectory) {
+                    FolderIcon(iconModifier, FolderOverlays.forName(item.name))
+                } else {
+                    FileThumb(item.path, item.category, iconModifier)
+                }
+                if (selecting) {
+                    CheckCircle(
+                        selected = selected,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = 4.dp, y = 2.dp),
+                    )
+                }
             }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                item.name,
+                fontSize = view.textSp.sp,
+                lineHeight = (view.textSp + 3).sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 6.dp),
+            )
         }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            item.name,
-            fontSize = 12.sp,
-            lineHeight = 15.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 6.dp),
-        )
     }
 }
 
