@@ -52,6 +52,7 @@ import com.mochi.manager.data.FileOpener
 import com.mochi.manager.data.SpecialRoots
 import com.mochi.manager.data.Trash
 import com.mochi.manager.ui.bin.BinBottomBar
+import com.mochi.manager.ui.components.MiniPlayer
 import com.mochi.manager.ui.bin.RecycleBinScreen
 import com.mochi.manager.ui.ops.ConfirmDialog
 import com.mochi.manager.ui.ops.itemsLabel
@@ -644,6 +645,7 @@ fun MochiApp(
             }
         }
         val cb = clipboard
+        if (!drag.dragging) MiniPlayer()
         if (drag.dragging) {
             // No bottom bar while dragging, so the whole screen is a drop area.
         } else if (selection.active && inBin) {

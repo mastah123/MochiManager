@@ -1,13 +1,15 @@
 package com.mochi.manager.data
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.mochi.manager.VideoPlayerActivity
 import java.io.File
 
-/** Opens a file in another app. Viewers of our own come later. */
+/** Opens a file in another app. Music and video open in our own players; other files go to other apps. */
 object FileOpener {
     fun mimeOf(file: File): String =
         MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*"
@@ -17,6 +19,16 @@ object FileOpener {
         val file = File(path)
         if (!file.isFile) {
             toast(context, "Folders can't be opened this way")
+            return
+        }
+        if (!chooser && PlayerHub.isAudio(path)) {
+            PlayerHub.play(context, path)
+            return
+        }
+        if (!chooser && PlayerHub.isVideo(path)) {
+            val intent = Intent(context, VideoPlayerActivity::class.java).putExtra("path", path)
+            if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
             return
         }
         try {

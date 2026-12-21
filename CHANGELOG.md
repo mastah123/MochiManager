@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.19.0] - 2026-12-21
+
+### Added
+- Simple music player. Tapping a music file plays it; a strip at the bottom shows the disc, title, artist and previous / play / next.
+  - Plays the other songs in the same folder in name order, then loops.
+  - Plays while the app is open (no background service yet).
+- Simple video player. Tapping a video opens a full-screen player with only the file name on top, centre play/pause, 10 second back and forward, time, seek bar and length. No web, cast or menu buttons.
+- Music files now show the little record icon in lists and grids.
+
+### Changed
+- "Open with" still sends the file to another app.
+
 ## [0.18.1] - 2026-12-21
 
 ### Changed

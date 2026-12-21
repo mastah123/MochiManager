@@ -24,6 +24,12 @@ import com.mochi.manager.ui.theme.LocalMochi
 /** Pastel tile for a file, colored by what kind of file it is. */
 @Composable
 fun FileIcon(category: FileCategory, modifier: Modifier = Modifier) {
+    if (category == FileCategory.AUDIO) {
+        Box(modifier = modifier.size(width = 64.dp, height = 54.dp), contentAlignment = Alignment.Center) {
+            VinylDisc(46.dp)
+        }
+        return
+    }
     val tiles = LocalMochi.current.tiles
     val icon = when (category) {
         FileCategory.IMAGE -> Icons.Filled.Image

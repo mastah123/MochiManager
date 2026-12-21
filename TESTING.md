@@ -265,3 +265,14 @@ Note Editor (0.18.0)
 - [ ] Symbol panel shows one row above the keyboard; the arrow expands to four rows
 - [ ] Line-number gutter is narrow and widens only at 10, 100 lines
 - [ ] Space Analyzer cards, Details lists, Windows cards and New dialog use smaller text
+
+## 0.19.0 players
+- [ ] Tap a song: the strip appears at the bottom and music plays
+- [ ] Play/pause, previous and next work; the song after the last one goes back to the first
+- [ ] The strip stays when you switch tabs; it hides while dragging files
+- [ ] Music files show the record icon in the Music tab and in folders
+- [ ] Tap a video: full screen, name only on top, no web, cast or 3-dot buttons
+- [ ] Tap the screen to show or hide controls; they hide by themselves while playing
+- [ ] Rewind and forward jump 10 seconds; the seek bar scrubs; times match
+- [ ] Back closes the video and returns to the folder
+- [ ] Open with (More > Open with) on a song or video still asks for another app
