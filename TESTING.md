@@ -333,3 +333,13 @@ Note Editor (0.18.0)
 - [ ] Clean asks first; after Delete the files are gone and it says "Cleaned N items, freed X"
 - [ ] APK installers start unticked
 - [ ] Make a .tmp file and an empty folder, scan again: both are found
+
+## 0.26.0 background music
+- [ ] Play a song, press Home: music keeps playing and a notification shows title, previous, pause, next
+- [ ] Notification buttons and the lock-screen controls work
+- [ ] Tap the notification: the app opens
+- [ ] Swipe the app away from recents: music keeps playing; Pause then swipe the notification: it goes away
+- [ ] Play a video or get a call: music pauses; after a short interruption it resumes
+- [ ] Unplug headphones: music pauses
+- [ ] The X on the strip stops the music and removes the notification
+- [ ] Android 13+: first song asks to allow notifications; saying no still plays the music

@@ -29,6 +29,12 @@ object FileOpener {
             return
         }
         if (!chooser && PlayerHub.isAudio(path)) {
+            // Android 13+ needs a yes before the music notification can show; playback starts either way.
+            if (context is Activity && android.os.Build.VERSION.SDK_INT >= 33 &&
+                context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                context.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
+            }
             PlayerHub.play(context, path)
             return
         }

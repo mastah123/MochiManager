@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.26.0] - 2026-12-22
+
+### Added
+- Music keeps playing when you leave or close the app. A notification shows the song with previous, play/pause and next, and the lock screen shows the same controls.
+- Music pauses when another app takes the sound (a call, a video) and resumes after short interruptions; it also pauses when headphones are unplugged.
+- Swiping the notification away (while paused) stops the music; the X on the in-app strip stops it and removes the notification.
+- Android 13 and newer ask once for permission to show the notification the first time you play a song.
+
 ## [0.25.0] - 2026-12-21
 
 ### Added
