@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mochi.manager.data.FileOps
@@ -52,6 +54,8 @@ sealed interface OpDialog {
     data class OpenNote(val path: String) : OpDialog
     /** Name prompt for a new zip made from [paths]. */
     data class Zip(val paths: List<String>) : OpDialog
+    /** Address prompt for the Downloader; [url] may come from the clipboard. */
+    data class Download(val url: String) : OpDialog
 }
 
 private fun itemsText(count: Int) = if (count == 1) "1 item" else "$count items"
@@ -85,6 +89,39 @@ fun ConfirmDialog(
 }
 
 internal fun itemsLabel(count: Int) = itemsText(count)
+
+@Composable
+fun DownloadDialog(initialUrl: String, onStart: (url: String, name: String) -> String?, onDismiss: () -> Unit) {
+    var url by remember { mutableStateOf(initialUrl) }
+    var name by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Download") },
+        text = {
+            androidx.compose.foundation.layout.Column {
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it; error = null },
+                    label = { Text("Web address") },
+                    singleLine = true,
+                    isError = error != null,
+                    supportingText = error?.let { { Text(it) } },
+                )
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Save as (optional)") },
+                    singleLine = true,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                Text("Saved in the Download folder.", fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = { error = onStart(url.trim(), name.trim()) }) { Text("Download") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
 
 @Composable
 fun OpenNoteDialog(onYes: () -> Unit, onNo: () -> Unit) {

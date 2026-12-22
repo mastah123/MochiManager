@@ -350,3 +350,9 @@ Note Editor (0.18.0)
 - [ ] Clear the text, close and reopen: the editor is empty
 - [ ] Home > arrow > Compressed shows a count and opens a list of archives
 - [ ] Select an archive in that list: Copy, Delete and More > Extract work
+
+## 0.28.0 Downloader
+- [ ] Home > arrow > Downloader opens a Download box; with a copied https link the address is already filled in
+- [ ] A bad address shows an error and stays open
+- [ ] A good link starts a download with a notification; the file appears in the Download folder (Refresh if needed)
+- [ ] "Save as" renames the file

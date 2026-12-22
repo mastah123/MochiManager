@@ -81,6 +81,7 @@ fun HomeScreen(
     onAnalyze: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit = {},
+    onOpenDownloader: () -> Unit = {},
     binCount: Int = 0,
     newFiles: List<NewFilesGroup> = emptyList(),
     onOpenFolder: (String) -> Unit = {},
@@ -108,6 +109,7 @@ fun HomeScreen(
                 onOpenCloud = onOpenCloud,
                 onOpenNotes = onOpenNotes,
                 onOpenCleaner = onOpenCleaner,
+                onOpenDownloader = onOpenDownloader,
                 binCount = binCount,
             )
         }
@@ -244,6 +246,7 @@ private fun CategoryGrid(
     onOpenCloud: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit = {},
+    onOpenDownloader: () -> Unit = {},
     binCount: Int = 0,
 ) {
     val rows = SampleData.categories.chunked(4)
@@ -285,6 +288,8 @@ private fun CategoryGrid(
                                 onOpenNotes()
                             } else if (category.action == HomeAction.CLEANER) {
                                 onOpenCleaner()
+                            } else if (category.action == HomeAction.DOWNLOADER) {
+                                onOpenDownloader()
                             }
                         },
                         modifier = Modifier.weight(1f),

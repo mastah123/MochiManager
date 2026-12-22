@@ -42,6 +42,7 @@ import com.mochi.manager.ui.cleaner.CleanerState
 import com.mochi.manager.ui.settings.SettingsScreen
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
+import com.mochi.manager.ui.ops.DownloadDialog
 import com.mochi.manager.ui.ops.OpenNoteDialog
 import com.mochi.manager.ui.ops.ViewDialog
 import androidx.compose.material.icons.filled.PieChart
@@ -650,6 +651,11 @@ fun MochiApp(
                     onAnalyze = { openAnalyze() },
                     onOpenNotes = { openNotes() },
                     onOpenCleaner = { openCleaner() },
+                    onOpenDownloader = {
+                        val clip = (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                            .primaryClip?.getItemAt(0)?.text?.toString().orEmpty().trim()
+                        dialog = OpDialog.Download(if (clip.startsWith("http://") || clip.startsWith("https://")) clip else "")
+                    },
                     onOpenRecycleBin = { openRecycleBin() },
                     onOpenCloud = { showPage(PageIds.CLOUD) },
                 )
@@ -949,6 +955,30 @@ fun MochiApp(
                     toast(result ?: "Created $name")
                 }
                 null
+            },
+        )
+        is OpDialog.Download -> DownloadDialog(
+            initialUrl = open.url,
+            onDismiss = { dialog = null },
+            onStart = { url, rawName ->
+                val uri = runCatching { android.net.Uri.parse(url) }.getOrNull()
+                if (uri == null || (uri.scheme != "http" && uri.scheme != "https") || uri.host.isNullOrEmpty()) {
+                    return@DownloadDialog "Enter an address starting with http:// or https://"
+                }
+                val fileName = rawName.ifEmpty { android.webkit.URLUtil.guessFileName(url, null, null) }
+                if (fileName.contains('/')) return@DownloadDialog "A name can't contain /"
+                try {
+                    val request = android.app.DownloadManager.Request(uri)
+                        .setTitle(fileName)
+                        .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                        .setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, fileName)
+                    (context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager).enqueue(request)
+                    dialog = null
+                    toast("Downloading $fileName. Progress is in the notifications.")
+                    null
+                } catch (e: Exception) {
+                    "Couldn't start this download"
+                }
             },
         )
         is OpDialog.OpenNote -> OpenNoteDialog(

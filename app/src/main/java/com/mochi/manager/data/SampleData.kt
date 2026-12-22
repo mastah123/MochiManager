@@ -33,7 +33,7 @@ data class Category(
     val action: HomeAction? = null,
 )
 
-enum class HomeAction { RECYCLE_BIN, CLOUD, NOTES, CLEANER }
+enum class HomeAction { RECYCLE_BIN, CLOUD, NOTES, CLEANER, DOWNLOADER }
 
 object SampleData {
     val categories = listOf(
@@ -50,7 +50,7 @@ object SampleData {
         Category("Note Editor", Icons.Filled.EditNote, action = HomeAction.NOTES),
         Category("Cloud Drive", Icons.Filled.Cloud, "NEW", badgeRed = true, action = HomeAction.CLOUD),
         Category("Network", Icons.Filled.Router),
-        Category("Downloader", Icons.Filled.Download),
+        Category("Downloader", Icons.Filled.Download, action = HomeAction.DOWNLOADER),
         Category("View on PC", Icons.Filled.Computer),
         Category("Encrypted", Icons.Filled.Lock),
         Category("Compressed", Icons.Filled.FolderZip, kind = MediaKind.ARCHIVES),

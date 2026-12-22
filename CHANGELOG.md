@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.28.0] - 2026-12-22
+
+### Added
+- Downloader tile on Home (behind the arrow). Tap it, paste or type a web address (it fills in from the clipboard when you have copied a link), optionally name the file, and the phone downloads it into the Download folder with a progress notification.
+- Internet permission (needed only for the Downloader).
+
 ## [0.27.0] - 2026-12-22
 
 ### Added
