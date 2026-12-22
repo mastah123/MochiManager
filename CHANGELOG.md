@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.32.1]
+### Fixed
+- Build error in the Logger: media column names are now written in full.
+
 ## [0.32.0]
 ### Added
 - Theme page (side menu > Theme) with a small preview for each theme and a check on the one in use.

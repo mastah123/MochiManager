@@ -103,17 +103,16 @@ object ActionLog {
     }
 
     private fun newFiles(context: Context, sinceMillis: Long, limit: Int): List<LogEntry> {
-        val c = MediaStore.Files.FileColumns
         val args = Bundle().apply {
             putString(
                 ContentResolver.QUERY_ARG_SQL_SELECTION,
-                "${c.DATA} NOT LIKE ? AND ${c.DATA} NOT LIKE ? AND ${c.DATA} NOT LIKE ? AND ${c.MIME_TYPE} IS NOT NULL AND ${c.SIZE}>0 AND ${c.DATE_ADDED}>=?",
+                "${MediaStore.Files.FileColumns.DATA} NOT LIKE ? AND ${MediaStore.Files.FileColumns.DATA} NOT LIKE ? AND ${MediaStore.Files.FileColumns.DATA} NOT LIKE ? AND ${MediaStore.Files.FileColumns.MIME_TYPE} IS NOT NULL AND ${MediaStore.Files.FileColumns.SIZE}>0 AND ${MediaStore.Files.FileColumns.DATE_ADDED}>=?",
             )
             putStringArray(
                 ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS,
                 arrayOf("%/Android/%", "%/.%", "%/${Trash.DIR_NAME}/%", (sinceMillis / 1000).toString()),
             )
-            putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${c.DATE_ADDED} DESC")
+            putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, "${MediaStore.Files.FileColumns.DATE_ADDED} DESC")
             putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
         }
         val out = ArrayList<LogEntry>()
