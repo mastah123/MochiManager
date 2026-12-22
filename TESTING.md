@@ -381,3 +381,10 @@ Note Editor (0.18.0)
 - [ ] Take a screenshot: it shows under New after reopening or refreshing
 - [ ] Filter chips work; tapping a folder entry opens the folder, a file entry opens the file; a deleted file says "That file is gone"
 - [ ] Clear All asks, then the list is empty and the Home count drops
+
+## 0.32.0 Themes
+- [ ] Side menu > Theme opens a Theme tab with 10 rows and previews.
+- [ ] Tap Night Sky: the whole app turns dark navy and gold, then switch to Pop and Sage and check the text is readable.
+- [ ] Close and reopen the app: the theme stays.
+- [ ] Default Theme: Settings Light/Dark and Color still change it.
+- [ ] Open a .txt file in the viewer: it uses the same theme.

@@ -2,6 +2,7 @@ package com.mochi.manager.data
 
 import android.content.Context
 import com.mochi.manager.ui.theme.Accent
+import com.mochi.manager.ui.theme.AppTheme
 import com.mochi.manager.ui.theme.ThemeMode
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,16 @@ class AppSettings(context: Context) {
         Accent.entries.firstOrNull { it.name == prefs.getString(KEY_ACCENT, null) } ?: Accent.LAVENDER,
     )
         private set
+
+    var theme by mutableStateOf(
+        AppTheme.entries.firstOrNull { it.name == prefs.getString(KEY_APP_THEME, null) } ?: AppTheme.MOCHI,
+    )
+        private set
+
+    fun updateTheme(value: AppTheme) {
+        theme = value
+        prefs.edit().putString(KEY_APP_THEME, value.name).apply()
+    }
 
     fun updateThemeMode(mode: ThemeMode) {
         themeMode = mode
@@ -135,6 +146,7 @@ class AppSettings(context: Context) {
         const val KEY_HIDDEN = "showHidden"
         const val KEY_THEME = "themeMode"
         const val KEY_ACCENT = "accent"
+        const val KEY_APP_THEME = "appTheme"
         const val KEY_THUMBS = "thumbnails"
         const val KEY_FOLDER_ICONS = "folderIcons"
         const val KEY_FAVORITES = "favorites"

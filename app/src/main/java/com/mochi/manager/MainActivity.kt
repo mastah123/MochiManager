@@ -18,7 +18,7 @@ import com.mochi.manager.data.AppSettings
 import com.mochi.manager.data.FileAccess
 import com.mochi.manager.ui.components.LocalFolderIcons
 import com.mochi.manager.ui.components.LocalThumbnails
-import com.mochi.manager.ui.theme.ThemeMode
+import com.mochi.manager.ui.theme.isDark
 import com.mochi.manager.tabs.TabStore
 import com.mochi.manager.tabs.TabsState
 import com.mochi.manager.ui.MochiApp
@@ -41,12 +41,8 @@ class MainActivity : ComponentActivity() {
         val settings = AppSettings(this)
         com.mochi.manager.data.ActionLog.init(filesDir)
         setContent {
-            val dark = when (settings.themeMode) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
-            MochiManagerTheme(darkTheme = dark, accent = settings.accent) {
+            val dark = settings.theme.isDark(settings.themeMode, isSystemInDarkTheme())
+            MochiManagerTheme(darkTheme = dark, accent = settings.accent, theme = settings.theme) {
               CompositionLocalProvider(
                 LocalThumbnails provides settings.thumbnails,
                 LocalFolderIcons provides settings.folderIcons,

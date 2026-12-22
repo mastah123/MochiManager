@@ -9,6 +9,7 @@ object SpecialRoots {
     const val CLEANER = "special:cleaner"
     const val PC = "special:pc"
     const val LOGGER = "special:logger"
+    const val THEME = "special:theme"
 
     /** True for category tabs and other tabs that have no folder behind them. */
     fun isVirtual(rootPath: String): Boolean =

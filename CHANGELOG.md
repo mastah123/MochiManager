@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.32.0]
+### Added
+- Theme page (side menu > Theme) with a small preview for each theme and a check on the one in use.
+- Nine new themes from your palettes: Mist, Night Sky, Dusk, Earth, Plum, Olive, Sage, Pop and Mono. All are free.
+- Default Theme keeps the Light/Dark and Color options in Settings.
+- The text viewer follows the chosen theme.
+
 ## [0.31.0] - 2026-12-22
 
 ### Added

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
 import com.mochi.manager.ui.notes.NoteEditorScreen
 import com.mochi.manager.ui.notes.NoteState
@@ -46,6 +47,7 @@ import com.mochi.manager.data.LogKind
 import com.mochi.manager.ui.logger.LoggerScreen
 import com.mochi.manager.ui.pc.PcScreen
 import com.mochi.manager.ui.settings.SettingsScreen
+import com.mochi.manager.ui.settings.ThemeScreen
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
 import com.mochi.manager.ui.ops.DownloadDialog
@@ -310,6 +312,16 @@ fun MochiApp(
         }
     }
 
+    fun openTheme() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.THEME }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(SpecialRoots.THEME, "Theme")
+            openRequest++
+        }
+    }
+
     fun openSettings() {
         val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.SETTINGS }
         if (existing >= 0) {
@@ -513,6 +525,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.ANALYZE -> Icons.Filled.PieChart
                         tab.rootPath == SpecialRoots.NOTES -> Icons.Filled.EditNote
                         tab.rootPath == SpecialRoots.SETTINGS -> Icons.Filled.Settings
+                        tab.rootPath == SpecialRoots.THEME -> Icons.Filled.Palette
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -730,6 +743,8 @@ fun MochiApp(
                     )
                 } else if (tab != null && tab.rootPath == SpecialRoots.SETTINGS) {
                     SettingsScreen(settings)
+                } else if (tab != null && tab.rootPath == SpecialRoots.THEME) {
+                    ThemeScreen(settings)
                 } else if (tab != null && tab.rootPath == SpecialRoots.NOTES) {
                     NoteEditorScreen(
                         state = notes,
@@ -890,6 +905,10 @@ fun MochiApp(
         onOpenSettings = {
             menuOpen = false
             openSettings()
+        },
+        onOpenTheme = {
+            menuOpen = false
+            openTheme()
         },
         onOpenAnalyzer = {
             menuOpen = false

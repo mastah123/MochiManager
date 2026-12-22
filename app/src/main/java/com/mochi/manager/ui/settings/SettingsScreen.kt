@@ -46,6 +46,12 @@ fun SettingsScreen(settings: AppSettings, modifier: Modifier = Modifier) {
             .padding(bottom = 16.dp),
     ) {
         Header("Theme")
+        Text(
+            "Light/Dark and Color apply to the Default Theme. Other themes are chosen on the Theme page.",
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+        )
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ThemeMode.entries.forEach { mode ->
                 Choice(mode.label, settings.themeMode == mode, Modifier.weight(1f)) { settings.updateThemeMode(mode) }

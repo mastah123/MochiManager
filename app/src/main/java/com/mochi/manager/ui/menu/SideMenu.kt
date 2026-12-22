@@ -77,6 +77,7 @@ fun SideMenu(
     settings: AppSettings,
     onOpenRecycleBin: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenTheme: () -> Unit,
     onOpenAnalyzer: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit,
@@ -160,6 +161,7 @@ fun SideMenu(
                     settings = settings,
                     onOpenRecycleBin = onOpenRecycleBin,
                     onOpenSettings = onOpenSettings,
+                    onOpenTheme = onOpenTheme,
                     onOpenAnalyzer = onOpenAnalyzer,
                     onOpenNotes = onOpenNotes,
                     onOpenCleaner = onOpenCleaner,
@@ -177,6 +179,7 @@ private fun MenuContent(
     settings: AppSettings,
     onOpenRecycleBin: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenTheme: () -> Unit,
     onOpenAnalyzer: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit,
@@ -190,7 +193,7 @@ private fun MenuContent(
     var toolsOpen by remember { mutableStateOf(false) }
 
     MenuRow(Icons.Filled.Settings, "Settings", tiles[1], onClick = onOpenSettings)
-    MenuRow(Icons.Filled.Palette, "Theme", tiles[0], onClick = onOpenSettings)
+    MenuRow(Icons.Filled.Palette, "Theme", tiles[0], onClick = onOpenTheme)
     MenuRow(Icons.Filled.Star, "Favorite", tiles[4], expandable = true, expanded = favoriteOpen, onClick = { favoriteOpen = !favoriteOpen })
     if (favoriteOpen) {
         if (settings.favorites.isEmpty()) {
