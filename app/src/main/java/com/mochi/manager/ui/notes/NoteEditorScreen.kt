@@ -148,6 +148,38 @@ class NoteState {
         }
     }
 
+    /** Keeps unsaved text on disk so it survives closing the app. Call from a background thread. */
+    fun writeDraft(dir: File, text: String, name: String, path: String?, dirty: Boolean) {
+        val body = File(dir, "note_draft.txt")
+        val meta = File(dir, "note_draft.meta")
+        try {
+            if (dirty) {
+                body.writeText(text, Charsets.UTF_8)
+                meta.writeText(name + "\n" + (path ?: ""), Charsets.UTF_8)
+            } else {
+                body.delete()
+                meta.delete()
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Brings back text that was not saved when the app closed. */
+    fun restoreDraft(dir: File) {
+        val body = File(dir, "note_draft.txt")
+        val meta = File(dir, "note_draft.meta")
+        if (!body.isFile) return
+        try {
+            val lines = if (meta.isFile) meta.readText(Charsets.UTF_8).split("\n") else emptyList()
+            value = TextFieldValue(body.readText(Charsets.UTF_8))
+            name = lines.getOrNull(0)?.ifEmpty { null } ?: "Untitled 1"
+            path = lines.getOrNull(1)?.ifEmpty { null }
+            dirty = true
+            editing = false
+        } catch (_: Exception) {
+        }
+    }
+
     /** Writes the note into [dir] as [rawName]. Returns an error message, or null when saved. */
     fun save(dir: File, rawName: String): String? {
         val trimmed = rawName.trim()

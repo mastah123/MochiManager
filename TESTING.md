@@ -343,3 +343,10 @@ Note Editor (0.18.0)
 - [ ] Unplug headphones: music pauses
 - [ ] The X on the strip stops the music and removes the notification
 - [ ] Android 13+: first song asks to allow notifications; saying no still plays the music
+
+## 0.27.0 drafts and Compressed
+- [ ] Type a note without saving, close the app completely, reopen: the Note Editor tab still holds the text
+- [ ] Save it with a name: close and reopen shows the saved file, not a stale draft
+- [ ] Clear the text, close and reopen: the editor is empty
+- [ ] Home > arrow > Compressed shows a count and opens a list of archives
+- [ ] Select an archive in that list: Copy, Delete and More > Extract work

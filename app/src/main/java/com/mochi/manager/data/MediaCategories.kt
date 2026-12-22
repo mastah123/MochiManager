@@ -11,7 +11,8 @@ enum class MediaKind(val label: String, val fileCategory: FileCategory) {
     MOVIES("Movies", FileCategory.VIDEO),
     APPS("APP", FileCategory.APP),
     IMAGES("Images", FileCategory.IMAGE),
-    DOCS("Documents", FileCategory.TEXT);
+    DOCS("Documents", FileCategory.TEXT),
+    ARCHIVES("Compressed", FileCategory.ARCHIVE);
 
     /** Tabs store this in place of a folder path. */
     val rootPath: String get() = ROOT_PREFIX + name
@@ -40,6 +41,20 @@ object MediaCategories {
             MediaKind.MOVIES -> "$type=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString())
             MediaKind.IMAGES -> "$type=?" to arrayOf(MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString())
             MediaKind.APPS -> "${MediaStore.Files.FileColumns.MIME_TYPE}=?" to arrayOf(APK_MIME)
+            MediaKind.ARCHIVES -> {
+                val mime = MediaStore.Files.FileColumns.MIME_TYPE
+                val data = MediaStore.Files.FileColumns.DATA
+                "($mime IN (?,?,?,?,?) OR $data LIKE ? OR $data LIKE ? OR $data LIKE ?)" to arrayOf(
+                    "application/zip",
+                    "application/x-rar-compressed",
+                    "application/vnd.rar",
+                    "application/x-7z-compressed",
+                    "application/gzip",
+                    "%.zip",
+                    "%.rar",
+                    "%.7z",
+                )
+            }
             MediaKind.DOCS -> {
                 val mime = MediaStore.Files.FileColumns.MIME_TYPE
                 "($mime LIKE ? OR $mime LIKE ? OR $mime LIKE ? OR $mime IN (?,?,?,?,?))" to arrayOf(

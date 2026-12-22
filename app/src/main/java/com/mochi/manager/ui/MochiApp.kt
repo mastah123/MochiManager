@@ -102,6 +102,7 @@ import com.mochi.manager.ui.ops.DragState
 import com.mochi.manager.ui.ops.DropTarget
 import com.mochi.manager.ui.ops.MoveDialog
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import com.mochi.manager.ui.ops.OpDialog
 import com.mochi.manager.ui.ops.PasteBar
 import com.mochi.manager.ui.ops.PropertiesDialog
@@ -179,7 +180,7 @@ fun MochiApp(
     val drag = remember { DragState() }
     var menuOpen by remember { mutableStateOf(false) }
     val analyze = remember { AnalyzeState() }
-    val notes = remember { NoteState() }
+    val notes = remember { NoteState().also { it.restoreDraft(context.filesDir) } }
     val cleaner = remember { CleanerState() }
     var searching by remember { mutableStateOf(false) }
     var windowsOpen by remember { mutableStateOf(false) }
@@ -310,6 +311,16 @@ fun MochiApp(
         } else {
             tabs.open(SpecialRoots.SETTINGS, "Settings")
             openRequest++
+        }
+    }
+
+    // Keep unsaved note text on disk, half a second after the last change.
+    LaunchedEffect(notes) {
+        snapshotFlow { listOf(notes.value.text, notes.name, notes.path, notes.dirty) }.collectLatest { s ->
+            delay(500)
+            withContext(Dispatchers.IO) {
+                notes.writeDraft(context.filesDir, s[0] as String, s[1] as String, s[2] as String?, s[3] as Boolean)
+            }
         }
     }
 

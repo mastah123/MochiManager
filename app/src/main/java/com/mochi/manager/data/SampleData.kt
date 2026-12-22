@@ -53,7 +53,7 @@ object SampleData {
         Category("Downloader", Icons.Filled.Download),
         Category("View on PC", Icons.Filled.Computer),
         Category("Encrypted", Icons.Filled.Lock),
-        Category("Compressed", Icons.Filled.FolderZip),
+        Category("Compressed", Icons.Filled.FolderZip, kind = MediaKind.ARCHIVES),
         Category("Sender", Icons.Filled.Bolt),
     )
 }

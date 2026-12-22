@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.27.0] - 2026-12-22
+
+### Added
+- Note Editor drafts survive closing the app. Unsaved text is kept on disk half a second after you stop typing and comes back (read-only until Edit) the next time the app opens. Saving the note clears the draft.
+- Compressed tile on Home now works: lists every .zip, .rar, .7z and similar archive on the phone, newest first, with a real count. Long-press and drag work like the other category tabs.
+
 ## [0.26.0] - 2026-12-22
 
 ### Added
