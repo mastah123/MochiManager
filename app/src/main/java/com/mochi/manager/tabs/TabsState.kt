@@ -10,12 +10,11 @@ import java.io.File
 object PageIds {
     const val HOME = -1L
     const val LOCAL = -3L
-    const val CLOUD = -4L
 }
 
 /**
  * Open folder tabs. The pager is laid out as Home, the opened tabs (newest
- * first, right next to Home), then the fixed Local and Cloud Drive pages.
+ * first, right next to Home), then the fixed Local page.
  */
 class TabsState(
     private val store: TabStore,

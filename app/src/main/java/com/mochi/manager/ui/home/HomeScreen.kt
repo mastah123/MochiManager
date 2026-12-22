@@ -77,7 +77,6 @@ fun HomeScreen(
     onOpenStorage: (StorageInfo) -> Unit,
     onOpenCategory: (MediaKind) -> Unit,
     onOpenRecycleBin: () -> Unit,
-    onOpenCloud: () -> Unit,
     onAnalyze: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit = {},
@@ -107,7 +106,6 @@ fun HomeScreen(
                 counts = counts,
                 onOpenCategory = onOpenCategory,
                 onOpenRecycleBin = onOpenRecycleBin,
-                onOpenCloud = onOpenCloud,
                 onOpenNotes = onOpenNotes,
                 onOpenCleaner = onOpenCleaner,
                 onOpenDownloader = onOpenDownloader,
@@ -245,7 +243,6 @@ private fun CategoryGrid(
     counts: Map<MediaKind, Int>,
     onOpenCategory: (MediaKind) -> Unit,
     onOpenRecycleBin: () -> Unit,
-    onOpenCloud: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit = {},
     onOpenDownloader: () -> Unit = {},
@@ -285,8 +282,6 @@ private fun CategoryGrid(
                                 onOpenCategory(kind)
                             } else if (category.action == HomeAction.RECYCLE_BIN) {
                                 onOpenRecycleBin()
-                            } else if (category.action == HomeAction.CLOUD) {
-                                onOpenCloud()
                             } else if (category.action == HomeAction.NOTES) {
                                 onOpenNotes()
                             } else if (category.action == HomeAction.CLEANER) {

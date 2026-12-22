@@ -15,20 +15,13 @@ class AppSettings(context: Context) {
     var recycleBin by mutableStateOf(prefs.getBoolean(KEY_RECYCLE, true))
         private set
 
-    /** The fixed Local and Cloud Drive pages can be closed and brought back. */
+    /** The fixed Local page can be closed and brought back. */
     var showLocal by mutableStateOf(prefs.getBoolean(KEY_LOCAL, true))
-        private set
-    var showCloud by mutableStateOf(prefs.getBoolean(KEY_CLOUD, true))
         private set
 
     fun updateShowLocal(show: Boolean) {
         showLocal = show
         prefs.edit().putBoolean(KEY_LOCAL, show).apply()
-    }
-
-    fun updateShowCloud(show: Boolean) {
-        showCloud = show
-        prefs.edit().putBoolean(KEY_CLOUD, show).apply()
     }
 
     /** Show files and folders whose names start with a dot. */
@@ -149,6 +142,5 @@ class AppSettings(context: Context) {
         const val KEY_ASC = "sortAsc"
         const val KEY_RECYCLE = "recycleBin"
         const val KEY_LOCAL = "showLocal"
-        const val KEY_CLOUD = "showCloud"
     }
 }

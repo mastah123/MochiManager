@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.30.0] - 2026-12-22
+
+### Removed
+- Cloud Drive: the page, its tab pill, the Home tile and the stored "show Cloud" setting. Every cloud service needs an API key to log in, so it stays out.
+- Swiping now loops through Home, your tabs and Local only.
+
 ## [0.29.0] - 2026-12-22
 
 ### Added

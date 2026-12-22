@@ -85,13 +85,11 @@ import com.mochi.manager.ui.ops.ConflictDialog
 import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.unit.dp
 import com.mochi.manager.tabs.PageIds
-import com.mochi.manager.ui.cloud.CloudScreen
 import com.mochi.manager.ui.menu.SideMenu
 import kotlin.math.abs
 import androidx.compose.ui.geometry.Offset
@@ -154,12 +152,11 @@ fun MochiApp(
     }
     val tabList = tabs.tabs
     val density = LocalContext.current.resources.displayMetrics.density
-    // Real pages, in order: Home, opened tabs, then Local and Cloud Drive (each can be closed).
+    // Real pages, in order: Home, opened tabs, then Local (it can be closed).
     val pageIds = buildList {
         add(PageIds.HOME)
         tabList.forEach { add(it.id) }
         if (settings.showLocal) add(PageIds.LOCAL)
-        if (settings.showCloud) add(PageIds.CLOUD)
     }
     val realCount = pageIds.size
     // With more than one page the pager gets a copy of the last page in front and a copy
@@ -203,7 +200,6 @@ fun MochiApp(
 
     val tabCount = tabList.size
     val localPage = pageIds.indexOf(PageIds.LOCAL)
-    val cloudPage = pageIds.indexOf(PageIds.CLOUD)
     val localTab = FolderTab(PageIds.LOCAL, tabs.localRoot, tabs.localPath, "Local")
     val currentPage = toReal(pagerState.currentPage)
     // Slide to a page by its id once it exists (used when a closed page is reopened).
@@ -357,16 +353,16 @@ fun MochiApp(
         }
     }
 
-    // Closing Local or Cloud Drive only hides the page; the side menu and Home bring it back.
+    // Closing Local only hides the page; Windows > Default brings it back.
     fun hidePage(id: Long) {
         scope.launch {
             if (pageIds.getOrNull(currentPage) == id) pagerState.scrollToPage(off)
-            if (id == PageIds.LOCAL) settings.updateShowLocal(false) else settings.updateShowCloud(false)
+            if (id == PageIds.LOCAL) settings.updateShowLocal(false)
         }
     }
 
     fun showPage(id: Long) {
-        if (id == PageIds.LOCAL) settings.updateShowLocal(true) else settings.updateShowCloud(true)
+        if (id == PageIds.LOCAL) settings.updateShowLocal(true)
         gotoId = id
     }
 
@@ -382,7 +378,6 @@ fun MochiApp(
         when {
             page in 1..tabCount -> closeTab(tabList[page - 1].id)
             page == localPage -> hidePage(PageIds.LOCAL)
-            page == cloudPage -> hidePage(PageIds.CLOUD)
         }
     }
 
@@ -466,7 +461,7 @@ fun MochiApp(
     }
 
     // Back goes up one folder. At a tab's top level it closes the tab; the
-    // fixed Local and Cloud Drive pages go back to Home instead.
+    // the fixed Local page goes back to Home instead.
     BackHandler(enabled = currentPage != 0) {
         val tab = currentTab
         if (tab == null) {
@@ -512,7 +507,6 @@ fun MochiApp(
             )
         }
         if (settings.showLocal) add(TabPill(PageIds.LOCAL, "Local", Icons.Filled.SdCard, closable = true))
-        if (settings.showCloud) add(TabPill(PageIds.CLOUD, "Cloud Drive", Icons.Filled.Cloud, closable = true))
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -599,7 +593,6 @@ fun MochiApp(
                         pagerState.scrollToPage(off)
                         tabs.closeAll()
                         settings.updateShowLocal(true)
-                        settings.updateShowCloud(true)
                     }
                 },
                 onClearAll = {
@@ -607,7 +600,6 @@ fun MochiApp(
                         pagerState.scrollToPage(off)
                         tabs.closeAll()
                         settings.updateShowLocal(false)
-                        settings.updateShowCloud(false)
                     }
                 },
                 modifier = Modifier.weight(1f),
@@ -671,7 +663,6 @@ fun MochiApp(
                         dialog = OpDialog.Download(if (clip.startsWith("http://") || clip.startsWith("https://")) clip else "")
                     },
                     onOpenRecycleBin = { openRecycleBin() },
-                    onOpenCloud = { showPage(PageIds.CLOUD) },
                 )
             } else if (page == localPage) {
                 BrowserScreen(
@@ -685,8 +676,6 @@ fun MochiApp(
                     view = settings.viewMode,
                     sort = settings.sort,
                 )
-            } else if (page == cloudPage) {
-                CloudScreen()
             } else {
                 val tab = tabList.getOrNull(page - 1)
                 val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }

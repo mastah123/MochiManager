@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
@@ -19,7 +18,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.ui.graphics.vector.ImageVector
 
-// Still sample data: the Cleaner, Cloud Drive and Logger badges and the New Files timeline.
+// Still sample data: the Logger badge and the New Files timeline.
 // They will be replaced by real data in later releases.
 
 data class Category(
@@ -33,7 +32,7 @@ data class Category(
     val action: HomeAction? = null,
 )
 
-enum class HomeAction { RECYCLE_BIN, CLOUD, NOTES, CLEANER, DOWNLOADER, VIEW_PC }
+enum class HomeAction { RECYCLE_BIN, NOTES, CLEANER, DOWNLOADER, VIEW_PC }
 
 object SampleData {
     val categories = listOf(
@@ -48,7 +47,6 @@ object SampleData {
         Category("Recycle Bin", Icons.Filled.Delete, action = HomeAction.RECYCLE_BIN),
         // Behind the arrow.
         Category("Note Editor", Icons.Filled.EditNote, action = HomeAction.NOTES),
-        Category("Cloud Drive", Icons.Filled.Cloud, "NEW", badgeRed = true, action = HomeAction.CLOUD),
         Category("Downloader", Icons.Filled.Download, action = HomeAction.DOWNLOADER),
         Category("View on PC", Icons.Filled.Computer, action = HomeAction.VIEW_PC),
         Category("Compressed", Icons.Filled.FolderZip, kind = MediaKind.ARCHIVES),

@@ -366,3 +366,9 @@ Note Editor (0.18.0)
 - [ ] Rename and delete from the PC work (delete asks first)
 - [ ] Close the app: the page still works and the notification shows the address; Stop in the notification ends it
 - [ ] Five wrong PINs lock out for a minute
+
+## 0.30.0 Cloud removed
+- [ ] Home has no Cloud Drive tile; the top bar has no Cloud Drive pill
+- [ ] Swiping loops Home, tabs, Local and back to Home
+- [ ] Windows > Default restores Local; Clear All hides it
+- [ ] The app opens normally after updating from 0.29.0
