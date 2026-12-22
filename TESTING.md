@@ -325,3 +325,11 @@ Note Editor (0.18.0)
 - [ ] Add to Favorite is greyed out when only files are selected
 - [ ] Tools lists File Analyzer, Note Editor and Recycle Bin and each opens its tab
 - [ ] Network says "Coming soon"
+
+## 0.25.0 Cleaner
+- [ ] Home Cleaner tile, Analyzer Junk Files "Clean Now" and Tools > Cleaner each open one Cleaner tab
+- [ ] It scans and lists groups with size and count; no junk shows "No junk found"
+- [ ] Tap a group to see file paths; untick one and the Clean size drops
+- [ ] Clean asks first; after Delete the files are gone and it says "Cleaned N items, freed X"
+- [ ] APK installers start unticked
+- [ ] Make a .tmp file and an empty folder, scan again: both are found

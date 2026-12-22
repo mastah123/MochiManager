@@ -31,11 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Settings
 import com.mochi.manager.ui.notes.NoteEditorScreen
 import com.mochi.manager.ui.notes.NoteState
 import com.mochi.manager.ui.components.MoreMenu
+import com.mochi.manager.ui.cleaner.CleanerScreen
+import com.mochi.manager.ui.cleaner.CleanerState
 import com.mochi.manager.ui.settings.SettingsScreen
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
@@ -177,6 +180,7 @@ fun MochiApp(
     var menuOpen by remember { mutableStateOf(false) }
     val analyze = remember { AnalyzeState() }
     val notes = remember { NoteState() }
+    val cleaner = remember { CleanerState() }
     var searching by remember { mutableStateOf(false) }
     var windowsOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
@@ -305,6 +309,16 @@ fun MochiApp(
             scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
         } else {
             tabs.open(SpecialRoots.SETTINGS, "Settings")
+            openRequest++
+        }
+    }
+
+    fun openCleaner() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.CLEANER }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(SpecialRoots.CLEANER, "Cleaner")
             openRequest++
         }
     }
@@ -463,6 +477,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.ANALYZE -> Icons.Filled.PieChart
                         tab.rootPath == SpecialRoots.NOTES -> Icons.Filled.EditNote
                         tab.rootPath == SpecialRoots.SETTINGS -> Icons.Filled.Settings
+                        tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         MediaKind.fromRoot(tab.rootPath) != null -> Icons.Filled.Folder
                         tab.currentPath == tab.rootPath -> Icons.Filled.SdCard
                         else -> Icons.Filled.Folder
@@ -623,6 +638,7 @@ fun MochiApp(
                     },
                     onAnalyze = { openAnalyze() },
                     onOpenNotes = { openNotes() },
+                    onOpenCleaner = { openCleaner() },
                     onOpenRecycleBin = { openRecycleBin() },
                     onOpenCloud = { showPage(PageIds.CLOUD) },
                 )
@@ -643,7 +659,17 @@ fun MochiApp(
             } else {
                 val tab = tabList.getOrNull(page - 1)
                 val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }
-                if (tab != null && tab.rootPath == SpecialRoots.SETTINGS) {
+                if (tab != null && tab.rootPath == SpecialRoots.CLEANER) {
+                    CleanerScreen(
+                        state = cleaner,
+                        roots = volumeRoots,
+                        hasAccess = hasAccess,
+                        onChanged = {
+                            refreshTick++
+                            homeTick++
+                        },
+                    )
+                } else if (tab != null && tab.rootPath == SpecialRoots.SETTINGS) {
                     SettingsScreen(settings)
                 } else if (tab != null && tab.rootPath == SpecialRoots.NOTES) {
                     NoteEditorScreen(
@@ -664,6 +690,7 @@ fun MochiApp(
                             openRequest++
                         },
                         onOpenBin = { openRecycleBin() },
+                        onOpenCleaner = { openCleaner() },
                         active = currentTab?.rootPath == SpecialRoots.ANALYZE,
                         tabId = tab.id,
                         selection = selection,
@@ -812,6 +839,10 @@ fun MochiApp(
         onOpenNotes = {
             menuOpen = false
             openNotes()
+        },
+        onOpenCleaner = {
+            menuOpen = false
+            openCleaner()
         },
         onOpenFolder = { folder ->
             menuOpen = false

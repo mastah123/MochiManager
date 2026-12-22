@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.25.0] - 2026-12-21
+
+### Added
+- Cleaner. Opens as its own tab from the Home Cleaner tile, the Analyzer's Junk Files card ("Clean Now") or Tools in the side menu.
+  - Scans the storages for: temporary files (.tmp, .temp, .log, .cache, .dmp), thumbnail cache (.thumbnails, .thumbdata), empty files, empty folders and APK installers.
+  - Each group shows size and count, can be ticked, and expands to list files. APK installers start unticked.
+  - "Clean" shows the size to free and asks before deleting for good (not through the Recycle Bin), then scans again.
+  - Skips Android/ and other hidden folders.
+
 ## [0.24.0] - 2026-12-21
 
 ### Added

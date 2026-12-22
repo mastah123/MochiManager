@@ -157,6 +157,7 @@ fun AnalyzeScreen(
     onOpenFile: (String) -> Unit,
     onOpenFolder: (SizedFile) -> Unit,
     onOpenBin: () -> Unit,
+    onOpenCleaner: () -> Unit = {},
     active: Boolean,
     tabId: Long,
     selection: SelectionState,
@@ -201,7 +202,7 @@ fun AnalyzeScreen(
                 ResultHeader(state, storages)
                 val detail = state.detail
                 if (detail == null) {
-                    Results(state, result, chosen, onOpenFile, onOpenFolder, onOpenBin)
+                    Results(state, result, chosen, onOpenFile, onOpenFolder, onOpenBin, onOpenCleaner)
                 } else {
                     DetailList(detail, result, tabId, selection, onOpenFile, onOpenFolder, onOpenBin)
                 }
@@ -323,6 +324,7 @@ private fun Results(
     onOpenFile: (String) -> Unit,
     onOpenFolder: (SizedFile) -> Unit,
     onOpenBin: () -> Unit,
+    onOpenCleaner: () -> Unit,
 ) {
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -342,7 +344,7 @@ private fun Results(
             Card("All Files", r.allTotal, "All files are listed according to the amount of space they occupy. You can view details and delete files as needed.",
                 r.storageSizes.take(2), { state.detail = AnalyzeDetail.ALL }, onOpenFile, onOpenFolder)
         }
-        item { JunkCard() }
+        item { JunkCard(onOpenCleaner) }
         if (r.large.isNotEmpty()) item {
             Card("Large Files", r.largeTotal, null, r.large.take(2), { state.detail = AnalyzeDetail.LARGE }, onOpenFile, onOpenFolder)
         }
@@ -484,7 +486,7 @@ private fun DetailsButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun JunkCard() {
+private fun JunkCard(onOpen: () -> Unit) {
     CardShell {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -496,8 +498,7 @@ private fun JunkCard() {
                 Text("Scan for Ad junk and more junk files", fontSize = 14.sp, color = MaterialTheme.colorScheme.outline)
             }
         }
-        // The Cleaner is not built yet, so this only looks like the button for now.
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(top = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             val blue = LocalMochi.current.ring
             Text("Clean Now", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = blue)
             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = blue, modifier = Modifier.padding(start = 6.dp).size(20.dp))

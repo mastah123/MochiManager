@@ -6,6 +6,7 @@ object SpecialRoots {
     const val ANALYZE = "special:analyze"
     const val NOTES = "special:notes"
     const val SETTINGS = "special:settings"
+    const val CLEANER = "special:cleaner"
 
     /** True for category tabs and other tabs that have no folder behind them. */
     fun isVirtual(rootPath: String): Boolean =
