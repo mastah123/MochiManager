@@ -82,6 +82,7 @@ fun HomeScreen(
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit = {},
     onOpenDownloader: () -> Unit = {},
+    onOpenPc: () -> Unit = {},
     binCount: Int = 0,
     newFiles: List<NewFilesGroup> = emptyList(),
     onOpenFolder: (String) -> Unit = {},
@@ -110,6 +111,7 @@ fun HomeScreen(
                 onOpenNotes = onOpenNotes,
                 onOpenCleaner = onOpenCleaner,
                 onOpenDownloader = onOpenDownloader,
+                onOpenPc = onOpenPc,
                 binCount = binCount,
             )
         }
@@ -247,6 +249,7 @@ private fun CategoryGrid(
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit = {},
     onOpenDownloader: () -> Unit = {},
+    onOpenPc: () -> Unit = {},
     binCount: Int = 0,
 ) {
     val rows = SampleData.categories.chunked(4)
@@ -290,6 +293,8 @@ private fun CategoryGrid(
                                 onOpenCleaner()
                             } else if (category.action == HomeAction.DOWNLOADER) {
                                 onOpenDownloader()
+                            } else if (category.action == HomeAction.VIEW_PC) {
+                                onOpenPc()
                             }
                         },
                         modifier = Modifier.weight(1f),

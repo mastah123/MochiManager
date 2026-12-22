@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Settings
 import com.mochi.manager.ui.notes.NoteEditorScreen
@@ -39,6 +40,7 @@ import com.mochi.manager.ui.notes.NoteState
 import com.mochi.manager.ui.components.MoreMenu
 import com.mochi.manager.ui.cleaner.CleanerScreen
 import com.mochi.manager.ui.cleaner.CleanerState
+import com.mochi.manager.ui.pc.PcScreen
 import com.mochi.manager.ui.settings.SettingsScreen
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
@@ -325,6 +327,16 @@ fun MochiApp(
         }
     }
 
+    fun openPc() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.PC }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(SpecialRoots.PC, "View on PC")
+            openRequest++
+        }
+    }
+
     fun openCleaner() {
         val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.CLEANER }
         if (existing >= 0) {
@@ -490,6 +502,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.NOTES -> Icons.Filled.EditNote
                         tab.rootPath == SpecialRoots.SETTINGS -> Icons.Filled.Settings
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
+                        tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         MediaKind.fromRoot(tab.rootPath) != null -> Icons.Filled.Folder
                         tab.currentPath == tab.rootPath -> Icons.Filled.SdCard
                         else -> Icons.Filled.Folder
@@ -651,6 +664,7 @@ fun MochiApp(
                     onAnalyze = { openAnalyze() },
                     onOpenNotes = { openNotes() },
                     onOpenCleaner = { openCleaner() },
+                    onOpenPc = { openPc() },
                     onOpenDownloader = {
                         val clip = (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
                             .primaryClip?.getItemAt(0)?.text?.toString().orEmpty().trim()
@@ -676,7 +690,9 @@ fun MochiApp(
             } else {
                 val tab = tabList.getOrNull(page - 1)
                 val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }
-                if (tab != null && tab.rootPath == SpecialRoots.CLEANER) {
+                if (tab != null && tab.rootPath == SpecialRoots.PC) {
+                    PcScreen(roots = volumeRoots)
+                } else if (tab != null && tab.rootPath == SpecialRoots.CLEANER) {
                     CleanerScreen(
                         state = cleaner,
                         roots = volumeRoots,
@@ -860,6 +876,10 @@ fun MochiApp(
         onOpenCleaner = {
             menuOpen = false
             openCleaner()
+        },
+        onOpenPc = {
+            menuOpen = false
+            openPc()
         },
         onOpenFolder = { folder ->
             menuOpen = false

@@ -57,7 +57,16 @@ class TextViewerActivity : ComponentActivity() {
                     withContext(Dispatchers.IO) {
                         try {
                             val limit = 2 * 1024 * 1024
-                            val bytes = file.inputStream().use { it.readNBytes(limit + 1) }
+                            val bytes = file.inputStream().use { s ->
+                                val buf = ByteArray(limit + 1)
+                                var total = 0
+                                while (total < buf.size) {
+                                    val n = s.read(buf, total, buf.size - total)
+                                    if (n < 0) break
+                                    total += n
+                                }
+                                buf.copyOf(total)
+                            }
                             cut = bytes.size > limit
                             text = String(bytes, 0, minOf(bytes.size, limit), Charsets.UTF_8)
                         } catch (_: Exception) {

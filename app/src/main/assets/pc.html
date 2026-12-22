@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MochiManager</title>
+<style>
+:root{--bg:#f6f4fb;--card:#fff;--ink:#2b2740;--mute:#7b7790;--acc:#8e7be6;--line:#e6e1f4}
+@media(prefers-color-scheme:dark){:root{--bg:#17151f;--card:#211e2c;--ink:#ece9f7;--mute:#9a96ad;--acc:#b7a6f5;--line:#332f43}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc);color:#fff;padding:14px 20px;font-size:18px;font-weight:600}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+#login{max-width:320px;margin:60px auto;padding:24px;text-align:center}
+input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font:inherit;padding:8px 14px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc);padding:4px 8px}
+#crumbs{padding:10px 4px;color:var(--mute)}#crumbs a{color:var(--acc);cursor:pointer}
+table{width:100%;border-collapse:collapse}td{padding:10px 14px;border-top:1px solid var(--line)}tr:first-child td{border-top:0}
+td.n{cursor:pointer;word-break:break-all}td.s,td.m{color:var(--mute);white-space:nowrap;font-size:13px}
+#drop{margin:12px 0;padding:18px;text-align:center;border:2px dashed var(--line);border-radius:14px;color:var(--mute)}
+#drop.on{border-color:var(--acc);color:var(--acc)}
+#modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:5}
+#modal img,#modal video{max-width:94vw;max-height:80vh}#modal .x{position:absolute;top:14px;right:18px;font-size:28px;color:#fff;cursor:pointer}
+#msg{color:#d4476f;min-height:20px;margin-top:8px}
+</style></head><body>
+<header>MochiManager</header>
+<main>
+<div id="login" class="card" style="display:none">
+<p>Type the PIN shown on your phone.</p>
+<input id="pin" inputmode="numeric" maxlength="4" placeholder="PIN" size="6" style="text-align:center;font-size:22px">
+<div><button id="go" style="margin-top:12px">Open</button></div><div id="msg"></div></div>
+<div id="app" style="display:none">
+<div id="roots" style="margin-bottom:6px"></div><div id="crumbs"></div>
+<div id="drop">Drop files here to upload to this folder, or <button class="ghost" id="pick">choose files</button><input type="file" id="file" multiple style="display:none"><div id="up"></div></div>
+<div class="card"><table id="list"></table></div></div>
+</main>
+<div id="modal"><span class="x" onclick="closeModal()">&times;</span><div id="mbody"></div></div>
+<script>
+const H={'X-Mochi':'1'};let cur='',roots=[];
+const $=id=>document.getElementById(id);
+const fmt=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':b<1073741824?(b/1048576).toFixed(1)+' MB':(b/1073741824).toFixed(2)+' GB';
+const q=p=>encodeURIComponent(p);
+async function api(url,opt){const r=await fetch(url,Object.assign({headers:H},opt||{}));if(r.status==401){showLogin();throw 0}return r}
+function showLogin(){$('app').style.display='none';$('login').style.display='block';$('pin').focus()}
+$('go').onclick=async()=>{const r=await fetch('/login',{method:'POST',headers:H,body:$('pin').value});if(r.ok){$('login').style.display='none';start()}else{$('msg').textContent=(await r.json()).error}};
+$('pin').onkeydown=e=>{if(e.key=='Enter')$('go').click()};
+async function start(){try{roots=await (await api('/api/roots')).json()}catch(e){return}
+$('app').style.display='block';$('roots').innerHTML=roots.map((r,i)=>`<button class="ghost" onclick="open_(${i})">${r.name}</button>`).join('');open_(0)}
+function open_(i){go(roots[i].path)}
+async function go(p){const r=await (await api('/api/list?path='+q(p))).json();cur=r.path;
+const root=roots.find(x=>cur==x.path||cur.startsWith(x.path+'/'))||roots[0];
+let acc=root.path,html=`<a onclick="go('${root.path.replace(/'/g,"\\'")}')">${root.name}</a>`;
+cur.slice(root.path.length).split('/').filter(Boolean).forEach(s=>{acc+='/'+s;html+=' / <a data-p="'+acc.replace(/"/g,'&quot;')+'">'+s.replace(/</g,'&lt;')+'</a>'});
+$('crumbs').innerHTML=html;$('crumbs').querySelectorAll('a[data-p]').forEach(a=>a.onclick=()=>go(a.dataset.p));
+const up=cur!=root.path?`<tr><td class="n" colspan="4" onclick="go('${cur.slice(0,cur.lastIndexOf('/')).replace(/'/g,"\\'")}')">&#8593; ..</td></tr>`:'';
+$('list').innerHTML=up+r.items.map((it,i)=>`<tr data-i="${i}"><td class="n">${it.dir?'&#128193;':'&#128196;'} ${it.name.replace(/</g,'&lt;')}</td><td class="s">${it.dir?'':fmt(it.size)}</td><td class="m">${new Date(it.modified).toLocaleString()}</td><td style="white-space:nowrap">${it.dir?'':'<button class="ghost" data-a="dl">Download</button>'}<button class="ghost" data-a="rn">Rename</button><button class="ghost" data-a="del">Delete</button></td></tr>`).join('');
+$('list').querySelectorAll('tr[data-i]').forEach(tr=>{const it=r.items[tr.dataset.i],full=cur+'/'+it.name;
+tr.querySelector('td.n').onclick=()=>it.dir?go(full):view(full,it.name);
+tr.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+if(a=='dl')location='/file?dl=1&path='+q(full);
+if(a=='rn'){const n=prompt('New name',it.name);if(n&&n!=it.name){const x=await api('/api/rename?path='+q(full)+'&name='+q(n),{method:'POST'});if(!x.ok)alert((await x.json()).error);go(cur)}}
+if(a=='del'&&confirm('Delete "'+it.name+'" from the phone for good?')){const x=await api('/api/delete?path='+q(full),{method:'POST'});if(!x.ok)alert((await x.json()).error);go(cur)}})})}
+function view(full,name){const u='/file?path='+q(full),e=name.split('.').pop().toLowerCase();let h='';
+if(['jpg','jpeg','png','gif','webp','bmp'].includes(e))h=`<img src="${u}">`;
+else if(['mp4','webm','mkv','mov','m4v','3gp'].includes(e))h=`<video src="${u}" controls autoplay></video>`;
+else if(['mp3','m4a','wav','ogg','flac','aac','opus'].includes(e))h=`<audio src="${u}" controls autoplay></audio>`;
+else{location='/file?dl=1&path='+q(full);return}
+$('mbody').innerHTML=h;$('modal').style.display='flex'}
+function closeModal(){$('modal').style.display='none';$('mbody').innerHTML=''}
+function upload(files){[...files].forEach(f=>{const row=document.createElement('div');row.textContent=f.name+' …';$('up').appendChild(row);
+const x=new XMLHttpRequest();x.open('POST','/api/upload?path='+q(cur)+'&name='+q(f.name));x.setRequestHeader('X-Mochi','1');
+x.upload.onprogress=e=>{row.textContent=f.name+' '+Math.round(e.loaded/e.total*100)+'%'};
+x.onload=()=>{row.textContent=f.name+(x.status==200?' done':' failed');go(cur)};x.onerror=()=>{row.textContent=f.name+' failed'};x.send(f)})}
+$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{upload(e.target.files);e.target.value=''};
+const d=$('drop');['dragenter','dragover'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add('on')}));
+['dragleave','drop'].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.remove('on')}));
+d.addEventListener('drop',e=>upload(e.dataTransfer.files));
+start();
+</script></body></html>

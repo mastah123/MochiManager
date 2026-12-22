@@ -80,6 +80,7 @@ fun SideMenu(
     onOpenAnalyzer: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit,
+    onOpenPc: () -> Unit,
     onOpenFolder: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -161,6 +162,7 @@ fun SideMenu(
                     onOpenAnalyzer = onOpenAnalyzer,
                     onOpenNotes = onOpenNotes,
                     onOpenCleaner = onOpenCleaner,
+                    onOpenPc = onOpenPc,
                     onOpenFolder = onOpenFolder,
                 )
             }
@@ -176,12 +178,12 @@ private fun MenuContent(
     onOpenAnalyzer: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit,
+    onOpenPc: () -> Unit,
     onOpenFolder: (String) -> Unit,
 ) {
     val tiles = LocalMochi.current.tiles
     var rootExplorer by remember { mutableStateOf(false) }
     var favoriteOpen by remember { mutableStateOf(false) }
-    var networkOpen by remember { mutableStateOf(false) }
     var toolsOpen by remember { mutableStateOf(false) }
 
     MenuRow(Icons.Filled.Settings, "Settings", tiles[1], onClick = onOpenSettings)
@@ -199,12 +201,11 @@ private fun MenuContent(
             )
         }
     }
-    MenuRow(Icons.Filled.Router, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })
-    if (networkOpen) SubNote("Coming soon")
     MenuRow(Icons.Filled.Build, "Tools", tiles[1], expandable = true, expanded = toolsOpen, onClick = { toolsOpen = !toolsOpen })
     if (toolsOpen) {
         SubRow("File Analyzer", onClick = onOpenAnalyzer)
         SubRow("Cleaner", onClick = onOpenCleaner)
+        SubRow("View on PC", onClick = onOpenPc)
         SubRow("Note Editor", onClick = onOpenNotes)
         SubRow("Recycle Bin", onClick = onOpenRecycleBin)
     }

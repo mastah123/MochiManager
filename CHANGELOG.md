@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.29.0] - 2026-12-22
+
+### Added
+- View on PC. Home tile (behind the arrow) and Tools > View on PC open a tab with a Start button.
+  - Start shows an address like http://192.168.1.5:8080 and a 4-digit PIN. Type the address in a computer's browser on the same Wi-Fi, then the PIN.
+  - The page browses all storage, downloads files, uploads (drag and drop, multiple files, with progress), renames and deletes (delete is permanent and asks first), and plays music and videos and shows pictures in the browser.
+  - Keeps running with the app closed, with a notification that has a Stop button.
+  - Five wrong PINs lock that computer out for a minute. The PIN changes every time you start.
+
+### Removed
+- Encrypted and Network tiles on Home, and the Network row in the side menu.
+
+### Fixed
+- Text viewer no longer uses a Java 11 method that older Android versions don't have.
+
 ## [0.28.0] - 2026-12-22
 
 ### Added

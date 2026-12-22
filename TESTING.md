@@ -356,3 +356,13 @@ Note Editor (0.18.0)
 - [ ] A bad address shows an error and stays open
 - [ ] A good link starts a download with a notification; the file appears in the Download folder (Refresh if needed)
 - [ ] "Save as" renames the file
+
+## 0.29.0 View on PC
+- [ ] Home > arrow > View on PC (and Tools > View on PC) open the tab; tiles Encrypted and Network are gone
+- [ ] Start shows an address and a 4-digit PIN; no Wi-Fi shows "Connect to Wi-Fi first"
+- [ ] From a computer on the same Wi-Fi the address opens a PIN page; a wrong PIN is refused, the right one opens the file list
+- [ ] Browse folders, open a picture, play a song and a video in the browser (seeking works)
+- [ ] Download a file; upload one and two files at once; they land in the open folder and show up
+- [ ] Rename and delete from the PC work (delete asks first)
+- [ ] Close the app: the page still works and the notification shows the address; Stop in the notification ends it
+- [ ] Five wrong PINs lock out for a minute
