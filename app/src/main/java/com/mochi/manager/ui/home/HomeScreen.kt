@@ -82,6 +82,8 @@ fun HomeScreen(
     onOpenCleaner: () -> Unit = {},
     onOpenDownloader: () -> Unit = {},
     onOpenPc: () -> Unit = {},
+    onOpenLogger: () -> Unit = {},
+    logCount: Int = 0,
     binCount: Int = 0,
     newFiles: List<NewFilesGroup> = emptyList(),
     onOpenFolder: (String) -> Unit = {},
@@ -110,6 +112,8 @@ fun HomeScreen(
                 onOpenCleaner = onOpenCleaner,
                 onOpenDownloader = onOpenDownloader,
                 onOpenPc = onOpenPc,
+                onOpenLogger = onOpenLogger,
+                logCount = logCount,
                 binCount = binCount,
             )
         }
@@ -247,6 +251,8 @@ private fun CategoryGrid(
     onOpenCleaner: () -> Unit = {},
     onOpenDownloader: () -> Unit = {},
     onOpenPc: () -> Unit = {},
+    onOpenLogger: () -> Unit = {},
+    logCount: Int = 0,
     binCount: Int = 0,
 ) {
     val rows = SampleData.categories.chunked(4)
@@ -270,6 +276,8 @@ private fun CategoryGrid(
                         counts[kind]?.takeIf { it > 0 }?.toString()
                     } else if (category.action == HomeAction.RECYCLE_BIN) {
                         binCount.takeIf { it > 0 }?.toString()
+                    } else if (category.action == HomeAction.LOGGER) {
+                        logCount.takeIf { it > 0 }?.toString()
                     } else {
                         category.badge
                     }
@@ -290,6 +298,8 @@ private fun CategoryGrid(
                                 onOpenDownloader()
                             } else if (category.action == HomeAction.VIEW_PC) {
                                 onOpenPc()
+                            } else if (category.action == HomeAction.LOGGER) {
+                                onOpenLogger()
                             }
                         },
                         modifier = Modifier.weight(1f),

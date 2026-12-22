@@ -17,7 +17,19 @@ object FileOps {
             .map { it.name }
     }
 
+    private fun label(paths: List<String>) =
+        if (paths.size == 1) File(paths[0]).name else "${paths.size} items"
+
     fun paste(sources: List<String>, destDir: String, cut: Boolean, policy: Conflict): Result {
+        val result = pasteNow(sources, destDir, cut, policy)
+        if (result.done > 0) {
+            val what = if (result.done == 1 && sources.size == 1) File(sources[0]).name else "${result.done} items"
+            ActionLog.add(LogKind.ACTION, "${if (cut) "Moved" else "Copied"} $what to ${File(destDir).name.ifEmpty { destDir }}", destDir)
+        }
+        return result
+    }
+
+    private fun pasteNow(sources: List<String>, destDir: String, cut: Boolean, policy: Conflict): Result {
         val dest = File(destDir)
         var done = 0
         var skipped = 0
@@ -60,6 +72,14 @@ object FileOps {
     }
 
     fun delete(paths: List<String>): Result {
+        val result = deleteNow(paths)
+        if (result.done > 0) {
+            ActionLog.add(LogKind.ACTION, "Deleted ${if (result.done == 1 && paths.size == 1) File(paths[0]).name else "${result.done} items"}", File(paths[0]).parent)
+        }
+        return result
+    }
+
+    private fun deleteNow(paths: List<String>): Result {
         var done = 0
         var failed = 0
         for (path in paths) {
@@ -80,7 +100,12 @@ object FileOps {
         val src = File(path)
         val target = File(src.parentFile, newName)
         if (target.exists()) return "That name is already used here"
-        return if (src.renameTo(target)) null else "Couldn't rename"
+        return if (src.renameTo(target)) {
+            ActionLog.add(LogKind.ACTION, "Renamed ${src.name} to $newName", target.path)
+            null
+        } else {
+            "Couldn't rename"
+        }
     }
 
     /** Creates a folder or an empty text file in [parent]. Returns an error message, or null on success. */
@@ -96,6 +121,7 @@ object FileOps {
         } catch (e: java.io.IOException) {
             false
         }
+        if (ok) ActionLog.add(LogKind.ACTION, "Created ${if (folder) "folder" else "file"} $fileName", target.path)
         return if (ok) null else "Couldn't create it here"
     }
 

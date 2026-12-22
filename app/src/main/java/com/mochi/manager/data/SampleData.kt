@@ -18,7 +18,7 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.ui.graphics.vector.ImageVector
 
-// Still sample data: the Logger badge and the New Files timeline.
+// Still sample data: the remaining placeholder tiles.
 // They will be replaced by real data in later releases.
 
 data class Category(
@@ -32,7 +32,7 @@ data class Category(
     val action: HomeAction? = null,
 )
 
-enum class HomeAction { RECYCLE_BIN, NOTES, CLEANER, DOWNLOADER, VIEW_PC }
+enum class HomeAction { RECYCLE_BIN, NOTES, CLEANER, DOWNLOADER, VIEW_PC, LOGGER }
 
 object SampleData {
     val categories = listOf(
@@ -43,7 +43,7 @@ object SampleData {
         // Second row, always visible.
         Category("Documents", Icons.Filled.Description, kind = MediaKind.DOCS),
         Category("Cleaner", Icons.Filled.CleaningServices, action = HomeAction.CLEANER),
-        Category("Logger", Icons.Filled.History, "47", badgeRed = true),
+        Category("Logger", Icons.Filled.History, badgeRed = true, action = HomeAction.LOGGER),
         Category("Recycle Bin", Icons.Filled.Delete, action = HomeAction.RECYCLE_BIN),
         // Behind the arrow.
         Category("Note Editor", Icons.Filled.EditNote, action = HomeAction.NOTES),

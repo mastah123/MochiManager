@@ -31,6 +31,18 @@ object Trash {
     private const val DAY_MS = 24L * 60 * 60 * 1000
 
     fun moveToTrash(paths: List<String>, roots: List<String>): FileOps.Result {
+        val result = moveToTrashNow(paths, roots)
+        if (result.done > 0) {
+            ActionLog.add(
+                LogKind.ACTION,
+                "Moved ${if (result.done == 1 && paths.size == 1) File(paths[0]).name else "${result.done} items"} to the Recycle Bin",
+                File(paths[0]).parent,
+            )
+        }
+        return result
+    }
+
+    private fun moveToTrashNow(paths: List<String>, roots: List<String>): FileOps.Result {
         var done = 0
         var failed = 0
         for (path in paths) {
@@ -81,6 +93,18 @@ object Trash {
 
     /** Puts items back where they were. A name that is taken gets "(1)" added. */
     fun restore(entries: List<TrashEntry>): FileOps.Result {
+        val result = restoreNow(entries)
+        if (result.done > 0) {
+            ActionLog.add(
+                LogKind.ACTION,
+                "Restored ${if (result.done == 1 && entries.size == 1) entries[0].name else "${result.done} items"} from the Recycle Bin",
+                File(entries[0].originalPath).parent,
+            )
+        }
+        return result
+    }
+
+    private fun restoreNow(entries: List<TrashEntry>): FileOps.Result {
         var done = 0
         var failed = 0
         for (entry in entries) {
@@ -113,6 +137,12 @@ object Trash {
     }
 
     fun deleteForever(entries: List<TrashEntry>): FileOps.Result {
+        val result = deleteForeverNow(entries)
+        if (result.done > 0) ActionLog.add(LogKind.ACTION, "Deleted ${result.done} item${if (result.done == 1) "" else "s"} from the Recycle Bin for good")
+        return result
+    }
+
+    private fun deleteForeverNow(entries: List<TrashEntry>): FileOps.Result {
         var done = 0
         var failed = 0
         for (entry in entries) {
@@ -123,7 +153,8 @@ object Trash {
 
     fun clearAll(roots: List<String>): FileOps.Result {
         val entries = list(roots)
-        val result = deleteForever(entries)
+        val result = deleteForeverNow(entries)
+        if (result.done > 0) ActionLog.add(LogKind.ACTION, "Emptied the Recycle Bin (${result.done} item${if (result.done == 1) "" else "s"})")
         roots.distinct().forEach { File(it, DIR_NAME).deleteRecursively() }
         return result
     }
@@ -131,7 +162,7 @@ object Trash {
     /** Removes items that have been in the bin longer than [RETENTION_DAYS]. */
     fun purgeExpired(roots: List<String>, now: Long = System.currentTimeMillis()) {
         val expired = list(roots).filter { now - it.deletedAt > RETENTION_DAYS * DAY_MS }
-        deleteForever(expired)
+        deleteForeverNow(expired)
     }
 
     private fun rootFor(path: String, roots: List<String>): String =

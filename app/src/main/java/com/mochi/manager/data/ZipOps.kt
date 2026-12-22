@@ -29,6 +29,7 @@ object ZipOps {
                     }
                 }
             }
+            ActionLog.add(LogKind.ACTION, "Compressed ${if (paths.size == 1) File(paths[0]).name else "${paths.size} items"} into ${target.name}", target.path)
             null
         } catch (e: Exception) {
             target.delete()
@@ -56,6 +57,7 @@ object ZipOps {
                     }
                 }
             }
+            ActionLog.add(LogKind.ACTION, "Extracted ${zip.name}", destDir.path)
             null
         } catch (e: Exception) {
             "Couldn't open this zip"

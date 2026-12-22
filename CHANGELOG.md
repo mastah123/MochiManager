@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.31.0] - 2026-12-22
+
+### Added
+- Logger. Home tile (with a real count for today) and Tools > Logger open a tab with the last 30 days, grouped by day (Today, Yesterday, dates), newest first.
+  - Actions: copy, move, delete, rename, create, zip, extract, Recycle Bin restore and empty, Cleaner, and deletes or renames done from the PC.
+  - Received: Downloader downloads and View on PC uploads.
+  - New: files that appeared on the phone from any app, read from the media database when the Logger opens.
+  - Filter chips All, Actions, Received, New. Tap an entry to open its file or folder. Clear All empties the list (files are not touched).
+  - Entries older than 30 days are removed automatically.
+
 ## [0.30.0] - 2026-12-22
 
 ### Removed

@@ -27,6 +27,7 @@ class PcService : Service() {
         if (PcServer.pageHtml.isEmpty()) {
             PcServer.pageHtml = try { assets.open("pc.html").bufferedReader().readText() } catch (_: Exception) { "" }
         }
+        com.mochi.manager.data.ActionLog.init(filesDir)
         val started = PcServer.start()
         val open = PendingIntent.getActivity(
             this, 0,

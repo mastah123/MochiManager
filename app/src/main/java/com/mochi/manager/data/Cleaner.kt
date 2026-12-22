@@ -98,6 +98,7 @@ object Cleaner {
                 freed += item.size
             }
         }
+        if (count > 0) ActionLog.add(LogKind.ACTION, "Cleaned $count junk item${if (count == 1) "" else "s"} (${FileOps.formatSize(freed)})")
         return count to freed
     }
 

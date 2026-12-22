@@ -33,6 +33,7 @@ import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Computer
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Settings
 import com.mochi.manager.ui.notes.NoteEditorScreen
@@ -40,6 +41,9 @@ import com.mochi.manager.ui.notes.NoteState
 import com.mochi.manager.ui.components.MoreMenu
 import com.mochi.manager.ui.cleaner.CleanerScreen
 import com.mochi.manager.ui.cleaner.CleanerState
+import com.mochi.manager.data.ActionLog
+import com.mochi.manager.data.LogKind
+import com.mochi.manager.ui.logger.LoggerScreen
 import com.mochi.manager.ui.pc.PcScreen
 import com.mochi.manager.ui.settings.SettingsScreen
 import com.mochi.manager.ui.ops.CreateDialog
@@ -194,6 +198,9 @@ fun MochiApp(
     val newFiles by produceState(emptyList<NewFilesGroup>(), hasAccess, homeTick, refreshTick) {
         value = if (hasAccess) withContext(Dispatchers.IO) { NewFiles.load(context) } else emptyList()
     }
+    val logCount by produceState(0, hasAccess, homeTick, refreshTick) {
+        value = withContext(Dispatchers.IO) { if (hasAccess) ActionLog.todayCount(context) else ActionLog.stored().size }
+    }
     val binCount by produceState(0, hasAccess, homeTick, refreshTick) {
         value = if (hasAccess) withContext(Dispatchers.IO) { Trash.list(volumeRoots).size } else 0
     }
@@ -320,6 +327,16 @@ fun MochiApp(
             withContext(Dispatchers.IO) {
                 notes.writeDraft(context.filesDir, s[0] as String, s[1] as String, s[2] as String?, s[3] as Boolean)
             }
+        }
+    }
+
+    fun openLogger() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.LOGGER }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(SpecialRoots.LOGGER, "Logger")
+            openRequest++
         }
     }
 
@@ -498,6 +515,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.SETTINGS -> Icons.Filled.Settings
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
+                        tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
                         MediaKind.fromRoot(tab.rootPath) != null -> Icons.Filled.Folder
                         tab.currentPath == tab.rootPath -> Icons.Filled.SdCard
                         else -> Icons.Filled.Folder
@@ -657,6 +675,8 @@ fun MochiApp(
                     onOpenNotes = { openNotes() },
                     onOpenCleaner = { openCleaner() },
                     onOpenPc = { openPc() },
+                    onOpenLogger = { openLogger() },
+                    logCount = logCount,
                     onOpenDownloader = {
                         val clip = (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
                             .primaryClip?.getItemAt(0)?.text?.toString().orEmpty().trim()
@@ -679,7 +699,24 @@ fun MochiApp(
             } else {
                 val tab = tabList.getOrNull(page - 1)
                 val kind = tab?.let { MediaKind.fromRoot(it.rootPath) }
-                if (tab != null && tab.rootPath == SpecialRoots.PC) {
+                if (tab != null && tab.rootPath == SpecialRoots.LOGGER) {
+                    LoggerScreen(
+                        refreshTick = refreshTick,
+                        hasAccess = hasAccess,
+                        onOpen = { path ->
+                            val f = File(path)
+                            if (f.isDirectory) {
+                                tabs.open(path, f.name.ifEmpty { path })
+                                openRequest++
+                            } else if (f.isFile) {
+                                FileOpener.open(context, path, chooser = false)
+                            } else {
+                                toast("That file is gone")
+                            }
+                        },
+                        onCleared = { homeTick++ },
+                    )
+                } else if (tab != null && tab.rootPath == SpecialRoots.PC) {
                     PcScreen(roots = volumeRoots)
                 } else if (tab != null && tab.rootPath == SpecialRoots.CLEANER) {
                     CleanerScreen(
@@ -870,6 +907,10 @@ fun MochiApp(
             menuOpen = false
             openPc()
         },
+        onOpenLogger = {
+            menuOpen = false
+            openLogger()
+        },
         onOpenFolder = { folder ->
             menuOpen = false
             if (File(folder).isDirectory) {
@@ -983,6 +1024,7 @@ fun MochiApp(
                         .setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, fileName)
                     (context.getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager).enqueue(request)
                     dialog = null
+                    ActionLog.add(LogKind.RECEIVED, "Downloading $fileName", File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), fileName).path)
                     toast("Downloading $fileName. Progress is in the notifications.")
                     null
                 } catch (e: Exception) {

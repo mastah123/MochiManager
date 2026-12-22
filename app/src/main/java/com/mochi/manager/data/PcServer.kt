@@ -263,6 +263,7 @@ object PcServer {
                     }
                     if (left > 0) { part.delete(); return json(out, 400, "{\"error\":\"Upload cut off\"}") }
                     part.renameTo(target)
+                    ActionLog.add(LogKind.RECEIVED, "Uploaded from PC: ${target.name}", target.path)
                     json(out, 200, "{\"ok\":true,\"name\":\"${esc(target.name)}\"}")
                 } catch (e: Exception) {
                     part.delete()
@@ -273,6 +274,7 @@ object PcServer {
                 val f = safe(r.query["path"])
                 if (r.method != "POST" || f == null || roots.any { File(it).canonicalPath == f.path }) return json(out, 400, "{\"error\":\"Can't delete this\"}")
                 val ok = if (f.isDirectory) f.deleteRecursively() else f.delete()
+                if (ok) ActionLog.add(LogKind.ACTION, "Deleted from PC: ${f.name}", f.parent)
                 json(out, if (ok) 200 else 400, if (ok) "{\"ok\":true}" else "{\"error\":\"Couldn't delete\"}")
             }
             "/api/rename" -> {
@@ -284,6 +286,7 @@ object PcServer {
                 val target = File(f.parentFile, name)
                 if (target.exists()) return json(out, 400, "{\"error\":\"That name is already used\"}")
                 val ok = f.renameTo(target)
+                if (ok) ActionLog.add(LogKind.ACTION, "Renamed from PC: ${f.name} to $name", target.path)
                 json(out, if (ok) 200 else 400, if (ok) "{\"ok\":true}" else "{\"error\":\"Couldn't rename\"}")
             }
             else -> json(out, 404, "{\"error\":\"Not found\"}")

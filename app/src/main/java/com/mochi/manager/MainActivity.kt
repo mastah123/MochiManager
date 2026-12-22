@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
         val localRoot = Environment.getExternalStorageDirectory().path
         val tabs = TabsState(TabStore(this), localRoot)
         val settings = AppSettings(this)
+        com.mochi.manager.data.ActionLog.init(filesDir)
         setContent {
             val dark = when (settings.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()

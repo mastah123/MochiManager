@@ -372,3 +372,12 @@ Note Editor (0.18.0)
 - [ ] Swiping loops Home, tabs, Local and back to Home
 - [ ] Windows > Default restores Local; Clear All hides it
 - [ ] The app opens normally after updating from 0.29.0
+
+## 0.31.0 Logger
+- [ ] Home Logger tile shows a real count for today (no 47); Tools > Logger opens the same tab
+- [ ] Copy, move, rename, delete a file: each shows under Today with the right words
+- [ ] Compress and Extract a zip, run the Cleaner, empty the Recycle Bin: each logged
+- [ ] Start a download and upload a file from the PC: shown under Received
+- [ ] Take a screenshot: it shows under New after reopening or refreshing
+- [ ] Filter chips work; tapping a folder entry opens the folder, a file entry opens the file; a deleted file says "That file is gone"
+- [ ] Clear All asks, then the list is empty and the Home count drops

@@ -81,6 +81,7 @@ fun SideMenu(
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit,
     onOpenPc: () -> Unit,
+    onOpenLogger: () -> Unit,
     onOpenFolder: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -163,6 +164,7 @@ fun SideMenu(
                     onOpenNotes = onOpenNotes,
                     onOpenCleaner = onOpenCleaner,
                     onOpenPc = onOpenPc,
+                    onOpenLogger = onOpenLogger,
                     onOpenFolder = onOpenFolder,
                 )
             }
@@ -179,6 +181,7 @@ private fun MenuContent(
     onOpenNotes: () -> Unit,
     onOpenCleaner: () -> Unit,
     onOpenPc: () -> Unit,
+    onOpenLogger: () -> Unit,
     onOpenFolder: (String) -> Unit,
 ) {
     val tiles = LocalMochi.current.tiles
@@ -205,6 +208,7 @@ private fun MenuContent(
     if (toolsOpen) {
         SubRow("File Analyzer", onClick = onOpenAnalyzer)
         SubRow("Cleaner", onClick = onOpenCleaner)
+        SubRow("Logger", onClick = onOpenLogger)
         SubRow("View on PC", onClick = onOpenPc)
         SubRow("Note Editor", onClick = onOpenNotes)
         SubRow("Recycle Bin", onClick = onOpenRecycleBin)
