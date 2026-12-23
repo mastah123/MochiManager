@@ -212,6 +212,7 @@ fun MochiApp(
     // Each Copy or Cut adds one block. Copied blocks stay after a paste, so they can go to several folders.
     var clips by remember { mutableStateOf<List<Clipboard>>(emptyList()) }
     var clipOpen by remember { mutableStateOf(false) }
+    var pasteBarHidden by remember { mutableStateOf(false) }
     var pendingNext by remember { mutableStateOf<Pair<Clipboard, String>?>(null) }
     var lastBack by remember { mutableStateOf(0L) }
     var dialog by remember { mutableStateOf<OpDialog?>(null) }
@@ -988,11 +989,13 @@ fun MochiApp(
             SelectionBottomBar(
                 canRename = selection.selected.size == 1,
                 onCopy = {
+                    pasteBarHidden = false
                     clips = clips + Clipboard(selection.ordered(), cut = false)
                     toast("${selection.selected.size} copied")
                     selection.clear()
                 },
                 onCut = {
+                    pasteBarHidden = false
                     clips = clips + Clipboard(selection.ordered(), cut = true)
                     toast("${selection.selected.size} cut")
                     selection.clear()
@@ -1035,13 +1038,14 @@ fun MochiApp(
                     toast("Added to Favorite")
                 },
             )
-        } else if (clips.isNotEmpty()) {
+        } else if (clips.isNotEmpty() && !pasteBarHidden) {
             PasteBar(
                 clips = clips,
                 canPaste = currentIsFolder && currentTab != null,
                 onPaste = { pasteInto(clips) },
                 onNew = { currentTab?.let { dialog = OpDialog.Create(folder = true, parent = it.currentPath) } },
-                onCancel = { clips = emptyList() },
+                // Cancel only hides the bar; the items stay on the clipboard (swipe left to see them).
+                onCancel = { pasteBarHidden = true },
                 onShowAll = { clipOpen = true },
             )
         }
@@ -1321,10 +1325,8 @@ fun MochiApp(
         is OpDialog.Conflict -> ConflictDialog(
             names = open.names,
             onDismiss = {
-                // Cancelling the paste also drops what was being pasted from the clipboard.
                 dialog = null
                 pendingNext = null
-                clips = clips.filterNot { g -> g.cut == open.cut && g.paths.all { it in open.paths } }
             },
             onChoose = { policy ->
                 dialog = null

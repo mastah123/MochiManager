@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.39.1]
+### Changed
+- Cancel on the Paste bar now only hides the bar. Copied and cut items stay on the clipboard (swipe left to see them and paste) until you Clear them or close the app.
+- Cancelling the Replace/Skip dialog no longer touches the clipboard (reverts the 0.39.0 change).
+
 ## [0.39.0]
 ### Added
 - Sender (side menu > Network): Send files to a nearby phone, Receive, and Share link for any browser.

@@ -453,3 +453,8 @@ Note Editor (0.18.0)
 - [ ] Type B's IP manually and send works.
 - [ ] Select files > More > Send to nearby phone opens Sender with the files listed.
 - [ ] Share link: Start sharing, open the link in a PC/phone browser, the files download; wrong link gives 404; Stop sharing closes it.
+
+## 0.39.1 Clipboard Cancel
+- [ ] Copy a file, tap Cancel on the Paste bar: the bar goes away but swiping left from the right edge still shows the item.
+- [ ] Paste from that panel works; Clear All empties it; a new Copy or Cut brings the Paste bar back.
+- [ ] Cancelling the Replace/Skip dialog leaves the item on the clipboard.
