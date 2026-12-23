@@ -32,7 +32,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochi.manager.ui.theme.MochiManagerTheme
-import com.mochi.manager.ui.theme.isDark
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -45,8 +44,8 @@ class TextViewerActivity : ComponentActivity() {
         val path = intent.getStringExtra("path") ?: run { finish(); return }
         setContent {
             val prefs = com.mochi.manager.data.AppSettings(this)
-            val dark = prefs.theme.isDark(prefs.themeMode, androidx.compose.foundation.isSystemInDarkTheme())
-            MochiManagerTheme(darkTheme = dark, accent = prefs.accent, theme = prefs.theme) {
+            val dark = prefs.darkFor(androidx.compose.foundation.isSystemInDarkTheme())
+            MochiManagerTheme(darkTheme = dark, accent = prefs.accent, theme = prefs.currentTheme, custom = prefs.currentDef) {
                 val file = File(path)
                 var text by remember { mutableStateOf<String?>(null) }
                 var cut by remember { mutableStateOf(false) }

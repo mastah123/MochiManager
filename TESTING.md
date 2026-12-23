@@ -388,3 +388,11 @@ Note Editor (0.18.0)
 - [ ] Close and reopen the app: the theme stays.
 - [ ] Default Theme: Settings Light/Dark and Color still change it.
 - [ ] Open a .txt file in the viewer: it uses the same theme.
+
+## 0.33.0 Custom themes
+- [ ] Settings no longer has Theme or Color sections.
+- [ ] Theme page > pencil on Default Theme: Light/Dark/System and the 4 colors work, no Delete button.
+- [ ] Pencil on Plum: change Header and Accent (swatch and hex), Save; the row preview and the app update.
+- [ ] Pencil on Plum > Delete theme (tap twice): it disappears. "Restore built-in themes" brings it back with original colors.
+- [ ] New theme: copies the current look, rename it, Save; it is selected and survives an app restart.
+- [ ] Edit a custom theme > Delete theme: it is removed and the app returns to Default Theme if it was in use.

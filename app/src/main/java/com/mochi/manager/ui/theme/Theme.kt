@@ -10,6 +10,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 
 /** Extra Mochi colors that Material's color scheme has no slot for. */
 @Immutable
@@ -285,6 +288,49 @@ fun resolveSpec(theme: AppTheme, dark: Boolean, accent: Accent): ThemeSpec {
     return ThemeSpec(palette, scheme)
 }
 
+/** A theme made from five colors (ARGB ints). Used for custom themes and edited built-in ones. */
+@Immutable
+data class ThemeDef(
+    val id: String,
+    val name: String,
+    val header: Int,
+    val bg: Int,
+    val card: Int,
+    val accent: Int,
+    val text: Int,
+)
+
+fun ThemeDef.isDark(): Boolean = Color(bg).luminance() < 0.5f
+
+private fun onColor(c: Color): Color = if (c.luminance() > 0.5f) Color(0xFF111111) else Color.White
+
+/** Builds every color the app needs from the five main ones. */
+fun ThemeDef.toSpec(): ThemeSpec {
+    val dark = isDark()
+    val hs = Color(header)
+    val b = Color(bg)
+    val cd = Color(card)
+    val ac = Color(accent)
+    val tx = Color(text)
+    val he = lerp(hs, Color.Black, 0.18f)
+    val palette = pal(
+        dark, hs, he, onColor(lerp(hs, he, 0.5f)), cd,
+        ac, lerp(b, ac, 0.25f), ac,
+        ac, lerp(ac, Color.Black, 0.2f), onColor(ac),
+        listOf(
+            ac, hs, lerp(ac, hs, 0.5f), lerp(ac, tx, 0.25f),
+            lerp(hs, tx, 0.25f), lerp(ac, b, 0.35f), lerp(hs, b, 0.35f),
+        ),
+    )
+    return spec(dark, palette, b, cd, tx, lerp(tx, b, 0.5f), lerp(b, tx, 0.12f), onColor(ac))
+}
+
+fun ThemeSpec.toDef(id: String, name: String) = ThemeDef(
+    id, name,
+    palette.headerStart.toArgb(), scheme.background.toArgb(), palette.card.toArgb(),
+    palette.accent.toArgb(), scheme.onBackground.toArgb(),
+)
+
 val LocalMochi = staticCompositionLocalOf { LightPalette }
 
 @Composable
@@ -292,9 +338,10 @@ fun MochiManagerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     accent: Accent = Accent.LAVENDER,
     theme: AppTheme = AppTheme.MOCHI,
+    custom: ThemeDef? = null,
     content: @Composable () -> Unit,
 ) {
-    val spec = resolveSpec(theme, darkTheme, accent)
+    val spec = custom?.toSpec() ?: resolveSpec(theme, darkTheme, accent)
     CompositionLocalProvider(LocalMochi provides spec.palette) {
         MaterialTheme(
             colorScheme = spec.scheme,

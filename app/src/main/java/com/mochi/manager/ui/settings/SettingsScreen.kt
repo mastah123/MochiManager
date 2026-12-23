@@ -45,44 +45,6 @@ fun SettingsScreen(settings: AppSettings, modifier: Modifier = Modifier) {
             .navigationBarsPadding()
             .padding(bottom = 16.dp),
     ) {
-        Header("Theme")
-        Text(
-            "Light/Dark and Color apply to the Default Theme. Other themes are chosen on the Theme page.",
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-        )
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ThemeMode.entries.forEach { mode ->
-                Choice(mode.label, settings.themeMode == mode, Modifier.weight(1f)) { settings.updateThemeMode(mode) }
-            }
-        }
-        Header("Color")
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Accent.entries.forEach { accent ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { settings.updateAccent(accent) }) {
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(accent.swatch)
-                            .then(
-                                if (settings.accent == accent) {
-                                    Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (settings.accent == accent) {
-                            Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                        }
-                    }
-                    Text(accent.label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp))
-                }
-            }
-        }
         Header("General")
         SwitchRow("Recycle Bin", "Delete moves items to the bin for 30 days", settings.recycleBin, settings::updateRecycleBin)
         SwitchRow("Show hidden files", "Files and folders whose names start with a dot", settings.showHidden, settings::updateShowHidden)

@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.33.0]
+### Added
+- Custom themes: "New theme" on the Theme page, with an edit popup for name, Header, Background, Cards, Accent and Text colors (swatch grid or hex code) and a live preview.
+- Edit button on every theme. Delete is inside the popup; built-in themes are hidden and "Restore built-in themes" brings them back.
+### Changed
+- Light/Dark and Color options moved from Settings into the Default Theme's edit popup.
+
 ## [0.32.1]
 ### Fixed
 - Build error in the Logger: media column names are now written in full.

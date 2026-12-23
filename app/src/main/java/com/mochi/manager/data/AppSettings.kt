@@ -3,6 +3,8 @@ package com.mochi.manager.data
 import android.content.Context
 import com.mochi.manager.ui.theme.Accent
 import com.mochi.manager.ui.theme.AppTheme
+import com.mochi.manager.ui.theme.ThemeDef
+import com.mochi.manager.ui.theme.isDark
 import com.mochi.manager.ui.theme.ThemeMode
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,14 +50,78 @@ class AppSettings(context: Context) {
     )
         private set
 
-    var theme by mutableStateOf(
-        AppTheme.entries.firstOrNull { it.name == prefs.getString(KEY_APP_THEME, null) } ?: AppTheme.MOCHI,
+    /** Themes the user made or edited: custom ones, and built-in ones whose id is the enum name. */
+    var defs by mutableStateOf(loadDefs())
+        private set
+    var hiddenThemes by mutableStateOf(
+        (prefs.getStringSet(KEY_HIDDEN_THEMES, null) ?: emptySet<String>()).toSet(),
     )
         private set
+    var themeId by mutableStateOf(initialThemeId())
+        private set
 
-    fun updateTheme(value: AppTheme) {
-        theme = value
-        prefs.edit().putString(KEY_APP_THEME, value.name).apply()
+    val currentDef: ThemeDef? get() = defs.firstOrNull { it.id == themeId }
+    val currentTheme: AppTheme get() = AppTheme.entries.firstOrNull { it.name == themeId } ?: AppTheme.MOCHI
+
+    fun darkFor(system: Boolean): Boolean = currentDef?.isDark() ?: currentTheme.isDark(themeMode, system)
+
+    private fun loadDefs(): List<ThemeDef> = try {
+        val arr = org.json.JSONArray(prefs.getString(KEY_THEME_DEFS, "[]"))
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            ThemeDef(
+                o.getString("id"), o.getString("name"), o.getInt("header"),
+                o.getInt("bg"), o.getInt("card"), o.getInt("accent"), o.getInt("text"),
+            )
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    private fun initialThemeId(): String {
+        val id = prefs.getString(KEY_APP_THEME, null) ?: return "MOCHI"
+        val builtin = AppTheme.entries.any { it.name == id } && id !in hiddenThemes
+        return if (builtin || defs.any { it.id == id }) id else "MOCHI"
+    }
+
+    private fun saveDefs(list: List<ThemeDef>) {
+        defs = list
+        val arr = org.json.JSONArray()
+        list.forEach {
+            arr.put(
+                org.json.JSONObject()
+                    .put("id", it.id).put("name", it.name).put("header", it.header)
+                    .put("bg", it.bg).put("card", it.card).put("accent", it.accent).put("text", it.text),
+            )
+        }
+        prefs.edit().putString(KEY_THEME_DEFS, arr.toString()).apply()
+    }
+
+    fun selectTheme(id: String) {
+        themeId = id
+        prefs.edit().putString(KEY_APP_THEME, id).apply()
+    }
+
+    fun saveDef(def: ThemeDef) {
+        saveDefs(if (defs.any { it.id == def.id }) defs.map { if (it.id == def.id) def else it } else defs + def)
+    }
+
+    /** Custom themes are removed; built-in ones are hidden until restored. */
+    fun deleteTheme(id: String) {
+        if (id == "MOCHI") return
+        saveDefs(defs.filter { it.id != id })
+        if (AppTheme.entries.any { it.name == id }) {
+            hiddenThemes = hiddenThemes + id
+            prefs.edit().putStringSet(KEY_HIDDEN_THEMES, hiddenThemes.toMutableSet()).apply()
+        }
+        if (themeId == id) selectTheme("MOCHI")
+    }
+
+    /** Brings back deleted built-in themes and undoes edits to them. Custom themes stay. */
+    fun restoreThemes() {
+        saveDefs(defs.filter { d -> AppTheme.entries.none { it.name == d.id } })
+        hiddenThemes = emptySet()
+        prefs.edit().remove(KEY_HIDDEN_THEMES).apply()
     }
 
     fun updateThemeMode(mode: ThemeMode) {
@@ -147,6 +213,8 @@ class AppSettings(context: Context) {
         const val KEY_THEME = "themeMode"
         const val KEY_ACCENT = "accent"
         const val KEY_APP_THEME = "appTheme"
+        const val KEY_THEME_DEFS = "themeDefs"
+        const val KEY_HIDDEN_THEMES = "hiddenThemes"
         const val KEY_THUMBS = "thumbnails"
         const val KEY_FOLDER_ICONS = "folderIcons"
         const val KEY_FAVORITES = "favorites"
