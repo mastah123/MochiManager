@@ -15,6 +15,7 @@ object SpecialRoots {
     const val HTTP = "special:http"
     const val WEBDAV = "special:webdav"
     const val FTPCLIENT = "special:ftpclient"
+    const val NETTOOLS = "special:nettools"
 
     /** A zip being looked at: the path of the zip follows this prefix. */
     const val ZIP_PREFIX = "special:zip:"

@@ -428,3 +428,13 @@ Note Editor (0.18.0)
 - [ ] 3-dot menu has no Show hidden files. Settings shows only Note Editor > Wrap lines.
 - [ ] Note Editor: Wrap on = no line numbers and no sideways scroll; off = line numbers. With Edit off, tapping the note does not scroll it sideways.
 - [ ] On Home press Back once: "Press back again to exit"; twice within 2 seconds leaves.
+
+## 0.37.0 Network Tools
+- [ ] Side menu > Network > Network Tools opens a tab with 7 tools; tapping one opens it, Back returns to the list.
+- [ ] Traceroute google.com shows hops and ends with "Reached"; Stop works.
+- [ ] Port scanner on your PC IP (common ports) lists open ports; Range 1-1024 works and Stop works.
+- [ ] DNS lookup: google.com shows addresses; an IP shows its name or "No name found".
+- [ ] Website checker: example.com shows 200, time, headers, certificate days; http://example.com follows redirects.
+- [ ] Subnet calculator: 192.168.1.10/24 gives 192.168.1.0, broadcast .255, 254 hosts; bad input shows an error.
+- [ ] TCP client connects to a port (e.g. your FTP Server 2121) and shows the banner; Send and Disconnect work.
+- [ ] Wake-on-LAN: invalid MAC shows a message; Save, Wake and Delete work on saved devices.

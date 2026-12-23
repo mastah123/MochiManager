@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.37.0]
+### Added
+- Network Tools (side menu > Network): a list of small tools that open in the same tab.
+- Traceroute, Port scanner (common ports or a range), DNS lookup (name or IP), Website checker (status, time, headers, certificate).
+- Subnet calculator, TCP / Telnet client, Wake-on-LAN with saved devices.
+### Changed
+- Cleartext http:// is allowed so the Website checker can open plain http sites.
+
 ## [0.36.1]
 ### Fixed
 - Build error: the Share function had been cut out of MochiApp by mistake and is back.
