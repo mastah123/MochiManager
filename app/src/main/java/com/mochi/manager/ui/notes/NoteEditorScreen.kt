@@ -215,6 +215,7 @@ fun NoteEditorScreen(
     state: NoteState,
     active: Boolean,
     onSave: () -> Unit,
+    wrap: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val focus = remember { FocusRequester() }
@@ -235,7 +236,7 @@ fun NoteEditorScreen(
     Column(modifier.fillMaxSize().imePadding()) {
         Toolbar(state, onSave)
         Box(Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
-            Editor(state, focus)
+            Editor(state, focus, wrap)
         }
         if (state.editing) SymbolPanel(state)
         else Box(Modifier.navigationBarsPadding())
@@ -293,41 +294,53 @@ private fun ToolButton(icon: ImageVector, label: String, enabled: Boolean, on: B
 }
 
 @Composable
-private fun Editor(state: NoteState, focus: FocusRequester) {
+private fun Editor(state: NoteState, focus: FocusRequester, wrap: Boolean) {
     val gutterColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     val digits = (state.value.text.count { it == '\n' } + 1).toString().length
-    val gutterWidth = (digits * 8 + 14).dp
+    val gutterWidth = if (wrap) 0.dp else (digits * 8 + 14).dp
     val vScroll = rememberScrollState()
     val hScroll = rememberScrollState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val minHeight = maxHeight
         val minTextWidth = maxWidth - gutterWidth
         val lines = state.value.text.count { it == '\n' } + 1
+        // Only Edit mode takes taps, so tapping a note you are just reading can't scroll it sideways.
+        val field: @Composable (Modifier) -> Unit = { extra ->
+            BasicTextField(
+                value = state.value,
+                onValueChange = state::change,
+                enabled = state.editing,
+                readOnly = !state.editing,
+                textStyle = editorStyle.copy(color = MaterialTheme.colorScheme.onSurface),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                modifier = extra
+                    .padding(start = 8.dp, top = 4.dp, end = 16.dp)
+                    .focusRequester(focus),
+            )
+        }
         Row(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(vScroll)
                 .heightIn(min = minHeight)
-                .drawBehind { drawRect(gutterColor, size = Size(gutterWidth.toPx(), size.height)) },
+                .drawBehind { if (!wrap) drawRect(gutterColor, size = Size(gutterWidth.toPx(), size.height)) },
         ) {
-            Text(
-                (1..lines).joinToString("\n"),
-                style = editorStyle,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                modifier = Modifier.width(gutterWidth).padding(start = 8.dp, top = 4.dp),
-            )
-            Box(Modifier.horizontalScroll(hScroll)) {
-                BasicTextField(
-                    value = state.value,
-                    onValueChange = state::change,
-                    readOnly = !state.editing,
-                    textStyle = editorStyle.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
-                    modifier = Modifier
-                        .defaultMinSize(minWidth = minTextWidth, minHeight = minHeight)
-                        .padding(start = 8.dp, top = 4.dp, end = 16.dp)
-                        .focusRequester(focus),
+            if (wrap) {
+                field(
+                    Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = minHeight),
                 )
+            } else {
+                Text(
+                    (1..lines).joinToString("\n"),
+                    style = editorStyle,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                    modifier = Modifier.width(gutterWidth).padding(start = 8.dp, top = 4.dp),
+                )
+                Box(Modifier.horizontalScroll(hScroll)) {
+                    field(Modifier.defaultMinSize(minWidth = minTextWidth, minHeight = minHeight))
+                }
             }
         }
     }

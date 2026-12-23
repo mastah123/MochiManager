@@ -109,6 +109,32 @@ class AnalyzeState {
     var detail by mutableStateOf<AnalyzeDetail?>(null)
     var comparing by mutableStateOf(false)
 
+    fun chosen(storages: List<StorageInfo>): List<StorageInfo> =
+        if (scopeIndex == 0) storages else listOfNotNull(storages.getOrNull(scopeIndex - 1))
+
+    /** Scans in the caller's scope (the app's), so it keeps going while another tab is showing. */
+    suspend fun scan(storages: List<StorageInfo>, hasAccess: Boolean) {
+        if (!hasAccess) return
+        result = null
+        reveal = false
+        ticks = 0
+        scanned = 0
+        comparing = false
+        detail = null
+        val roots = chosen(storages).map { it.path to it.title }
+        val found = withContext(Dispatchers.IO) {
+            Analyzer.analyze(
+                roots,
+                isActive = { isActive },
+                onProgress = { scanned = it },
+                onComparing = { comparing = true },
+            )
+        }
+        result = found
+        ticks = checklist.size
+        reveal = true
+    }
+
     /** Drops deleted items (and anything inside deleted folders) from every list. */
     fun prune(paths: Set<String>) {
         val r = result ?: return
@@ -163,35 +189,10 @@ fun AnalyzeScreen(
     selection: SelectionState,
     modifier: Modifier = Modifier,
 ) {
-    val chosen = if (state.scopeIndex == 0) storages else listOfNotNull(storages.getOrNull(state.scopeIndex - 1))
-    LaunchedEffect(state.scopeIndex, refreshTick, hasAccess, storages.size) {
-        if (!hasAccess) return@LaunchedEffect
-        state.result = null
-        state.reveal = false
-        state.ticks = 0
-        state.scanned = 0
-        state.comparing = false
-        state.detail = null
-        val roots = chosen.map { it.path to it.title }
-        val found = withContext(Dispatchers.IO) {
-            Analyzer.analyze(
-                roots,
-                isActive = { isActive },
-                onProgress = { state.scanned = it },
-                onComparing = { state.comparing = true },
-            )
-        }
-        state.result = found
-        repeat(checklist.size) {
-            delay(250)
-            state.ticks++
-        }
-        delay(250)
-        state.reveal = true
-    }
+    val chosen = state.chosen(storages)
     BackHandler(enabled = active && state.detail != null) { state.detail = null }
     // Marks belong to one list, so changing page clears them.
-    LaunchedEffect(state.detail) { selection.clear() }
+    LaunchedEffect(state.detail) { if (active) selection.clear() }
 
     Column(modifier.fillMaxSize()) {
         val result = state.result
@@ -214,12 +215,6 @@ fun AnalyzeScreen(
 @Composable
 private fun ScanView(state: AnalyzeState) {
     val mochi = LocalMochi.current
-    val sweep by rememberInfiniteTransition(label = "scan").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Reverse),
-        label = "sweep",
-    )
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -234,8 +229,6 @@ private fun ScanView(state: AnalyzeState) {
                 Canvas(Modifier.fillMaxSize()) {
                     drawCircle(mochi.onHeader.copy(alpha = 0.18f))
                     drawCircle(mochi.onHeader.copy(alpha = 0.8f), style = Stroke(2.dp.toPx()))
-                    val x = size.width * (0.15f + 0.7f * sweep)
-                    drawLine(mochi.onHeader.copy(alpha = 0.7f), Offset(x, size.height * 0.08f), Offset(x, size.height * 0.92f), 3.dp.toPx(), StrokeCap.Round)
                 }
                 Icon(Icons.Filled.SdCard, contentDescription = null, tint = mochi.onHeader, modifier = Modifier.size(96.dp))
             }
@@ -591,7 +584,7 @@ private fun DetailList(
     val selectable = detail != AnalyzeDetail.TRASH
     LaunchedEffect(rows) { selection.visible = if (selectable) rows.map { it.path } else emptyList() }
     val inTrash = detail == AnalyzeDetail.TRASH
-    val mine = selection.tabId == tabId
+    val mine = !selection.binMode
 
     val openFile: (String) -> Unit = if (inTrash) ({ _: String -> onOpenBin() }) else onOpenFile
     val openFolder: (SizedFile) -> Unit = if (inTrash) ({ _: SizedFile -> onOpenBin() }) else onOpenFolder

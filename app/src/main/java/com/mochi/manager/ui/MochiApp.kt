@@ -95,6 +95,9 @@ import com.mochi.manager.ui.components.TabPill
 import com.mochi.manager.ui.components.TabTopBar
 import com.mochi.manager.ui.home.HomeScreen
 import com.mochi.manager.ui.ops.Clipboard
+import com.mochi.manager.ui.ops.ClipboardPanel
+import com.mochi.manager.ui.zip.ZipViewerScreen
+import androidx.compose.material.icons.filled.FolderZip
 import com.mochi.manager.ui.ops.ConflictDialog
 import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -200,7 +203,11 @@ fun MochiApp(
     var windowsOpen by remember { mutableStateOf(false) }
     var historyOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    var clipboard by remember { mutableStateOf<Clipboard?>(null) }
+    // Each Copy or Cut adds one block. Copied blocks stay after a paste, so they can go to several folders.
+    var clips by remember { mutableStateOf<List<Clipboard>>(emptyList()) }
+    var clipOpen by remember { mutableStateOf(false) }
+    var pendingNext by remember { mutableStateOf<Pair<Clipboard, String>?>(null) }
+    var lastBack by remember { mutableStateOf(0L) }
     var dialog by remember { mutableStateOf<OpDialog?>(null) }
     // Bumped after every file operation so open folders reload.
     var refreshTick by remember { mutableIntStateOf(0) }
@@ -259,9 +266,25 @@ fun MochiApp(
     }
     // Marks belong to one folder in one tab, so leaving it clears them
     // (except while dragging, when hovering a pill may switch tabs).
+    // Marks stay when you swipe to another tab (so items can be gathered from several),
+    // but go when you open another folder in the same tab, or when they are Recycle Bin marks.
+    var lastPage by remember { mutableStateOf(-1) }
+    var lastPath by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(currentPage, currentTab?.currentPath) {
-        if (!drag.dragging) selection.clear()
+        if (drag.dragging) return@LaunchedEffect
+        val pathNow = currentTab?.currentPath
+        val navigated = lastPage == currentPage && lastPath != pathNow
+        lastPage = currentPage
+        lastPath = pathNow
+        if (selection.binMode || inBin || navigated) selection.clear()
     }
+    // The scan keeps going while another tab is showing, because it runs here and not in the page.
+    val analyzeOpen = tabList.any { it.rootPath == SpecialRoots.ANALYZE }
+    LaunchedEffect(analyzeOpen, analyze.scopeIndex, homeTick, hasAccess, storages.size) {
+        if (analyzeOpen) analyze.scan(storages, hasAccess)
+    }
+    // Close the panel when nothing is left in it.
+    LaunchedEffect(clips.isEmpty()) { if (clips.isEmpty()) clipOpen = false }
     // What each drop target stands for, and what to do when items land on one.
     SideEffect {
         drag.resolve = { target ->
@@ -481,19 +504,34 @@ fun MochiApp(
                 loadNote(path)
             }
         }
-        onDispose { FileOpener.textHandler = null }
+        FileOpener.zipHandler = { path ->
+            openSpecial(SpecialRoots.ZIP_PREFIX + path, File(path).name)
+            true
+        }
+        onDispose {
+            FileOpener.textHandler = null
+            FileOpener.zipHandler = null
+        }
     }
+
+    // doPaste and startPaste call each other, and local functions can't, so one goes through this.
+    var startPasteRef: (Clipboard, String, Boolean) -> Unit = { _, _, _ -> }
 
     fun doPaste(cb: Clipboard, dest: String, policy: FileOps.Conflict) {
         scope.launch {
             val result = withContext(Dispatchers.IO) { FileOps.paste(cb.paths, dest, cb.cut, policy) }
-            clipboard = null
+            // Moved items are gone from where they were; copied ones stay for the next paste.
+            if (cb.cut) clips = clips.filterNot { g -> g.cut && g.paths.all { it in cb.paths } }
             refreshTick++
             report(if (cb.cut) "Moved" else "Copied", result)
+            val next = pendingNext
+            pendingNext = null
+            if (next != null) startPasteRef(next.first, next.second, true)
         }
     }
 
-    fun startPaste(cb: Clipboard, dest: String) {
+    fun startPaste(cb: Clipboard, dest: String, chain: Boolean = false) {
+        if (!chain) pendingNext = null
         scope.launch {
             val names = withContext(Dispatchers.IO) { FileOps.conflictNames(cb.paths, dest, cb.cut) }
             if (names.isEmpty()) {
@@ -504,26 +542,26 @@ fun MochiApp(
         }
     }
 
-    fun share(paths: List<String>) {
-        val files = paths.map(::File).filter { it.isFile }
-        if (files.isEmpty()) {
-            toast("Folders can't be shared")
+    startPasteRef = { c, d, ch -> startPaste(c, d, ch) }
+
+    /** Pastes the given clipboard blocks into the open folder: copies first, then cuts. */
+    fun pasteInto(groups: List<Clipboard>) {
+        val tab = currentTab
+        if (!currentIsFolder || tab == null) {
+            toast("Open a folder to paste into")
             return
         }
-        try {
-            val uris = ArrayList(
-                files.map { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) },
-            )
-            val send = if (uris.size == 1) {
-                Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
-            } else {
-                Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-            }
-            send.type = "*/*"
-            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (e: Exception) {
-            toast("Couldn't share these files")
+        val copies = groups.filter { !it.cut }.flatMap { it.paths }.distinct()
+        val cuts = groups.filter { it.cut }.flatMap { it.paths }.distinct()
+        val first = if (copies.isNotEmpty()) Clipboard(copies, cut = false) else null
+        val second = if (cuts.isNotEmpty()) Clipboard(cuts, cut = true) else null
+        clipOpen = false
+        if (first != null && second != null) {
+            pendingNext = second to tab.currentPath
+            startPaste(first, tab.currentPath, chain = true)
+        } else {
+            val only = first ?: second
+            if (only != null) startPaste(only, tab.currentPath)
         }
     }
 
@@ -548,6 +586,17 @@ fun MochiApp(
     // Declared last so these win: Back closes the menu, then leaves select mode.
     BackHandler(enabled = selection.active) { selection.clear() }
     BackHandler(enabled = menuOpen) { menuOpen = false }
+    BackHandler(enabled = clipOpen && !menuOpen) { clipOpen = false }
+    // On Home with nothing else open, Back needs a second press within two seconds to leave.
+    BackHandler(enabled = currentPage == 0 && !menuOpen && !clipOpen && !searching && !windowsOpen && !selection.active) {
+        val now = System.currentTimeMillis()
+        if (now - lastBack < 2000) {
+            (context as? android.app.Activity)?.finish()
+        } else {
+            lastBack = now
+            toast("Press back again to exit")
+        }
+    }
     BackHandler(enabled = searching && !menuOpen) { searching = false }
     BackHandler(enabled = windowsOpen && !menuOpen) { windowsOpen = false }
 
@@ -567,6 +616,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.FTP -> Icons.Filled.Dns
                         tab.rootPath == SpecialRoots.NETINFO -> Icons.Filled.NetworkCheck
                         tab.rootPath == SpecialRoots.HTTP -> Icons.Filled.Language
+                        tab.rootPath.startsWith(SpecialRoots.ZIP_PREFIX) -> Icons.Filled.FolderZip
                         tab.rootPath == SpecialRoots.WEBDAV -> Icons.Filled.FolderShared
                         tab.rootPath == SpecialRoots.FTPCLIENT -> Icons.Filled.CloudDownload
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
@@ -625,8 +675,6 @@ fun MochiApp(
                     },
                     onNew = { dialog = OpDialog.New },
                     onView = { dialog = OpDialog.View },
-                    showHidden = settings.showHidden,
-                    onToggleHidden = { settings.updateShowHidden(!settings.showHidden) },
                     onAnalyzer = { openAnalyze() },
                     onRefresh = {
                         homeTick++
@@ -798,11 +846,21 @@ fun MochiApp(
                     ServerScreen(kind = "webdav", title = "WebDAV", hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath == SpecialRoots.FTPCLIENT) {
                     FtpClientScreen(hasAccess = hasAccess)
+                } else if (tab != null && tab.rootPath.startsWith(SpecialRoots.ZIP_PREFIX)) {
+                    ZipViewerScreen(
+                        zipPath = tab.rootPath.removePrefix(SpecialRoots.ZIP_PREFIX),
+                        active = currentTab?.id == tab.id,
+                        onExtracted = {
+                            refreshTick++
+                            homeTick++
+                        },
+                    )
                 } else if (tab != null && tab.rootPath == SpecialRoots.NOTES) {
                     NoteEditorScreen(
                         state = notes,
                         active = currentTab?.rootPath == SpecialRoots.NOTES,
                         onSave = { dialog = OpDialog.SaveNote },
+                        wrap = settings.noteWrap,
                     )
                 } else if (tab != null && tab.rootPath == SpecialRoots.ANALYZE) {
                     AnalyzeScreen(
@@ -858,7 +916,6 @@ fun MochiApp(
                 }
             }
         }
-        val cb = clipboard
         if (!drag.dragging) MiniPlayer()
         if (drag.dragging) {
             // No bottom bar while dragging, so the whole screen is a drop area.
@@ -896,12 +953,12 @@ fun MochiApp(
             SelectionBottomBar(
                 canRename = selection.selected.size == 1,
                 onCopy = {
-                    clipboard = Clipboard(selection.ordered(), cut = false)
+                    clips = clips + Clipboard(selection.ordered(), cut = false)
                     toast("${selection.selected.size} copied")
                     selection.clear()
                 },
                 onCut = {
-                    clipboard = Clipboard(selection.ordered(), cut = true)
+                    clips = clips + Clipboard(selection.ordered(), cut = true)
                     toast("${selection.selected.size} cut")
                     selection.clear()
                 },
@@ -937,15 +994,28 @@ fun MochiApp(
                     toast("Added to Favorite")
                 },
             )
-        } else if (cb != null && currentIsFolder && currentTab != null) {
+        } else if (clips.isNotEmpty()) {
             PasteBar(
-                clipboard = cb,
-                onPaste = { startPaste(cb, currentTab.currentPath) },
-                onCancel = { clipboard = null },
+                clips = clips,
+                canPaste = currentIsFolder && currentTab != null,
+                onPaste = { pasteInto(clips) },
+                onNew = { currentTab?.let { dialog = OpDialog.Create(folder = true, parent = it.currentPath) } },
+                onCancel = { clips = emptyList() },
+                onShowAll = { clipOpen = true },
             )
         }
     }
     DragGhost(drag)
+    ClipboardPanel(
+        open = clipOpen,
+        onOpen = { clipOpen = true },
+        onClose = { clipOpen = false },
+        clips = clips,
+        onClearOne = { i -> clips = clips.filterIndexed { idx, _ -> idx != i } },
+        onPasteOne = { i -> clips.getOrNull(i)?.let { pasteInto(listOf(it)) } },
+        onClearAll = { clips = emptyList() },
+        onPasteAll = { pasteInto(clips) },
+    )
     SideMenu(
         open = menuOpen,
         onOpen = { menuOpen = true },

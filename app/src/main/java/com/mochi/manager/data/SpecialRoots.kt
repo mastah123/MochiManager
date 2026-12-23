@@ -16,6 +16,9 @@ object SpecialRoots {
     const val WEBDAV = "special:webdav"
     const val FTPCLIENT = "special:ftpclient"
 
+    /** A zip being looked at: the path of the zip follows this prefix. */
+    const val ZIP_PREFIX = "special:zip:"
+
     /** True for category tabs and other tabs that have no folder behind them. */
     fun isVirtual(rootPath: String): Boolean =
         rootPath.startsWith(MediaKind.ROOT_PREFIX) || rootPath.startsWith("special:")

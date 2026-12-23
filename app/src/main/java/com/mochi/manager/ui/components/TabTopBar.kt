@@ -84,8 +84,6 @@ fun TabTopBar(
     onWindows: () -> Unit,
     onAnalyzer: () -> Unit,
     onHistory: () -> Unit,
-    showHidden: Boolean = false,
-    onToggleHidden: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val tint = LocalMochi.current.onHeader
@@ -144,16 +142,6 @@ fun TabTopBar(
                     onClick = { moreOpen = false; onRefresh() },
                 )
                 if (menu == MoreMenu.FOLDER) {
-                    DropdownMenuItem(
-                        text = { Text(if (showHidden) "HIDE HIDDEN FILES" else "SHOW HIDDEN FILES") },
-                        leadingIcon = {
-                            Icon(
-                                if (showHidden) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                                contentDescription = null,
-                            )
-                        },
-                        onClick = { moreOpen = false; onToggleHidden() },
-                    )
                     DropdownMenuItem(
                         text = { Text("VIEW") },
                         leadingIcon = { Icon(Icons.Filled.GridView, contentDescription = null) },

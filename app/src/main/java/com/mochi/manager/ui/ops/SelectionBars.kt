@@ -186,38 +186,54 @@ internal fun BottomAction(icon: ImageVector, label: String, enabled: Boolean, on
     }
 }
 
-/** Shown after Copy or Cut, in the tab where the items will land. */
+/** Shown after Copy or Cut, on every page. Tap the count to see the whole clipboard. */
 @Composable
 fun PasteBar(
-    clipboard: Clipboard,
+    clips: List<Clipboard>,
+    canPaste: Boolean,
     onPaste: () -> Unit,
+    onNew: () -> Unit,
     onCancel: () -> Unit,
+    onShowAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val mochi = LocalMochi.current
-    val count = clipboard.paths.size
+    val count = clips.sumOf { it.paths.size }
     val noun = if (count == 1) "item" else "items"
+    val what = when {
+        clips.all { it.cut } -> "cut"
+        clips.none { it.cut } -> "copied"
+        else -> "on the clipboard"
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(mochi.headerEnd)
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            "$count $noun ${if (clipboard.cut) "cut" else "copied"}",
-            color = mochi.onHeader,
-            fontSize = 16.sp,
-            modifier = Modifier.weight(1f),
-        )
+        Column(
+            Modifier
+                .weight(1f)
+                .clickable(onClick = onShowAll),
+        ) {
+            Text("$count $noun $what", color = mochi.onHeader, fontSize = 15.sp)
+            if (!canPaste) Text("Open a folder to paste", color = mochi.onHeader.copy(alpha = 0.7f), fontSize = 11.sp)
+        }
         TextButton(onClick = onCancel) { Text("Cancel", color = mochi.onHeader) }
+        TextButton(onClick = onNew, enabled = canPaste) {
+            Text("New", color = mochi.onHeader.copy(alpha = if (canPaste) 1f else 0.4f))
+        }
         Button(
             onClick = onPaste,
+            enabled = canPaste,
             colors = ButtonDefaults.buttonColors(
                 containerColor = mochi.onHeader,
                 contentColor = mochi.headerEnd,
+                disabledContainerColor = mochi.onHeader.copy(alpha = 0.3f),
+                disabledContentColor = mochi.headerEnd.copy(alpha = 0.6f),
             ),
-        ) { Text("Paste here") }
+        ) { Text("Paste") }
     }
 }

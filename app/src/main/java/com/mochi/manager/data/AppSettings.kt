@@ -31,6 +31,14 @@ class AppSettings(context: Context) {
     var showHidden by mutableStateOf(prefs.getBoolean(KEY_HIDDEN, false))
         private set
 
+    var noteWrap by mutableStateOf(prefs.getBoolean(KEY_NOTE_WRAP, true))
+        private set
+
+    fun updateNoteWrap(on: Boolean) {
+        noteWrap = on
+        prefs.edit().putBoolean(KEY_NOTE_WRAP, on).apply()
+    }
+
     fun updateShowHidden(show: Boolean) {
         showHidden = show
         prefs.edit().putBoolean(KEY_HIDDEN, show).apply()
@@ -210,6 +218,7 @@ class AppSettings(context: Context) {
         const val KEY_HISTORY = "history"
         const val KEY_VIEW = "viewMode"
         const val KEY_HIDDEN = "showHidden"
+        const val KEY_NOTE_WRAP = "noteWrap"
         const val KEY_THEME = "themeMode"
         const val KEY_ACCENT = "accent"
         const val KEY_APP_THEME = "appTheme"

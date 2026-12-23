@@ -16,6 +16,9 @@ import java.io.File
 object FileOpener {
     /** Set by the app: opens a text file in the Note Editor. Returns false when it can't (file too big). */
     var textHandler: ((String) -> Boolean)? = null
+
+    /** Set by the app: opens a .zip to show what is inside. */
+    var zipHandler: ((String) -> Boolean)? = null
     const val NOTE_LIMIT = 1024 * 1024L
 
     fun mimeOf(file: File): String =
@@ -36,6 +39,9 @@ object FileOpener {
                 context.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7)
             }
             PlayerHub.play(context, path)
+            return
+        }
+        if (!chooser && path.endsWith(".zip", true) && zipHandler?.invoke(path) == true) {
             return
         }
         if (!chooser && ViewerKinds.isText(path) && file.length() <= NOTE_LIMIT && textHandler?.invoke(path) == true) {

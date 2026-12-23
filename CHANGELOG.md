@@ -4,6 +4,24 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.36.0]
+### Added
+- Clipboard panel: swipe left from the right edge (or tap the count in the Paste bar). Each Copy or Cut is its own block with Clear and Paste, and Clear All / Paste All at the bottom.
+- Paste bar now shows on every page (Paste and New are greyed on Home and category tabs). New makes a new folder in the open folder; Cancel clears the clipboard.
+- Zip files open in a viewer: browse folders, tap a file to open it, Extract all.
+- Note Editor setting: Wrap lines (on by default; off shows line numbers and scrolls sideways).
+- Press Back again within two seconds to exit from Home.
+### Changed
+- Copied items stay on the clipboard after a paste so they can go to several folders. Cut items are removed once moved.
+- Selected items stay when you swipe to another tab (they clear when you open another folder in the same tab).
+- Analyzer keeps scanning while another tab is showing.
+- Analyzer scan screen has no animation and results show straight away.
+- Settings: removed the four switches that are also in the side menu.
+### Removed
+- "Show hidden files" from the 3-dot menu (it is in the side menu).
+### Fixed
+- Note Editor no longer scrolls sideways when you tap a note with Edit off.
+
 ## [0.35.0]
 ### Added
 - WebDAV server: mount the phone as a network drive (PROPFIND, GET, PUT, DELETE, MKCOL, MOVE, COPY, LOCK).

@@ -70,7 +70,7 @@ fun RecycleBinScreen(
     }
     val list = entries
     LaunchedEffect(list) { selection.visible = list.orEmpty().map { it.id } }
-    val mine = selection.tabId == tabId
+    val mine = selection.binMode && selection.tabId == tabId
     val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM)
 
     Column(modifier.fillMaxSize()) {
@@ -112,8 +112,8 @@ fun RecycleBinScreen(
                             .fillMaxWidth()
                             .background(if (marked) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
                             .combinedClickable(
-                                onClick = { if (selection.active) selection.toggle(tabId, entry.id) },
-                                onLongClick = { selection.toggle(tabId, entry.id) },
+                                onClick = { if (selection.active) selection.toggleBin(tabId, entry.id) },
+                                onLongClick = { selection.toggleBin(tabId, entry.id) },
                             )
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,

@@ -45,11 +45,19 @@ fun SettingsScreen(settings: AppSettings, modifier: Modifier = Modifier) {
             .navigationBarsPadding()
             .padding(bottom = 16.dp),
     ) {
-        Header("General")
-        SwitchRow("Recycle Bin", "Delete moves items to the bin for 30 days", settings.recycleBin, settings::updateRecycleBin)
-        SwitchRow("Show hidden files", "Files and folders whose names start with a dot", settings.showHidden, settings::updateShowHidden)
-        SwitchRow("Thumbnails", "Previews for pictures, videos and apps", settings.thumbnails, settings::updateThumbnails)
-        SwitchRow("Show icon on folder", "Small picture on the front of folders", settings.folderIcons, settings::updateFolderIcons)
+        Header("Note Editor")
+        SwitchRow(
+            "Wrap lines",
+            "Long lines continue on the next line. Off shows line numbers and scrolls sideways",
+            settings.noteWrap,
+            settings::updateNoteWrap,
+        )
+        Text(
+            "Recycle Bin, Show hidden files, Thumbnails and Show icon on folder are in the side menu.",
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+        )
     }
 }
 

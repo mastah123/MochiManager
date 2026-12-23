@@ -415,3 +415,16 @@ Note Editor (0.18.0)
 - [ ] FTP Client: run the FTP Server on another phone (or a PC server), connect, browse, tap a file to download it into Download, upload a file, new folder, rename, delete.
 - [ ] Wrong FTP client password shows "Login failed".
 - [ ] Uploads and downloads show in Logger under Received.
+
+## 0.36.0 Clipboard and fixes
+- [ ] Select two files, Copy; select a folder, Cut. Swipe left from the right edge: two blocks with Clear and Paste each. Clear All / Paste All work.
+- [ ] Go to Home and a category tab: the Paste bar shows with Paste and New greyed out.
+- [ ] In a folder, tap New in the Paste bar: a folder is created. Paste copies the items; the copied block stays and can be pasted into another folder.
+- [ ] Cut block disappears after it is pasted.
+- [ ] Select an item, swipe to another tab: the selection stays and Copy/Cut works there.
+- [ ] Start the Analyzer, swipe to another tab for a minute, come back: the scan has kept going (no restart).
+- [ ] Analyzer scan screen has no moving line.
+- [ ] Tap a .zip: contents list, open a folder, tap a text file to open it, Extract all makes a folder next to the zip.
+- [ ] 3-dot menu has no Show hidden files. Settings shows only Note Editor > Wrap lines.
+- [ ] Note Editor: Wrap on = no line numbers and no sideways scroll; off = line numbers. With Edit off, tapping the note does not scroll it sideways.
+- [ ] On Home press Back once: "Press back again to exit"; twice within 2 seconds leaves.
