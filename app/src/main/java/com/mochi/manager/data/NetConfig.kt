@@ -19,6 +19,9 @@ data class ServerConfig(
     val canCreateFolder: Boolean,
     val canRename: Boolean,
     val canEdit: Boolean,
+    val canCopy: Boolean,
+    val canCompress: Boolean,
+    val canExtract: Boolean,
     val keepAwake: Boolean,
 )
 
@@ -31,10 +34,12 @@ interface NetServer {
 }
 
 object NetServers {
-    val all: Map<String, NetServer> = mapOf("ftp" to FtpServer)
+    val all: Map<String, NetServer> = mapOf("ftp" to FtpServer, "http" to HttpServer, "webdav" to WebDavServer)
 
     fun defaultPort(kind: String): Int = when (kind) {
         "ftp" -> 2121
+        "http" -> 8080
+        "webdav" -> 8081
         else -> 8000
     }
 }
@@ -62,6 +67,9 @@ class ServerPrefs(context: Context, kind: String, defaultPort: Int) {
             canCreateFolder = p.getBoolean("mkdir", true),
             canRename = p.getBoolean("ren", true),
             canEdit = p.getBoolean("edit", true),
+            canCopy = p.getBoolean("copy", true),
+            canCompress = p.getBoolean("zip", true),
+            canExtract = p.getBoolean("unzip", true),
             keepAwake = p.getBoolean("awake", true),
         )
     }
@@ -73,7 +81,8 @@ class ServerPrefs(context: Context, kind: String, defaultPort: Int) {
             .putInt("port", c.port).putString("root", c.root).putBoolean("pwOn", c.passwordOn)
             .putString("user", c.user).putString("password", c.password)
             .putBoolean("del", c.canDelete).putBoolean("up", c.canUpload).putBoolean("mkdir", c.canCreateFolder)
-            .putBoolean("ren", c.canRename).putBoolean("edit", c.canEdit).putBoolean("awake", c.keepAwake)
+            .putBoolean("ren", c.canRename).putBoolean("edit", c.canEdit)
+            .putBoolean("copy", c.canCopy).putBoolean("zip", c.canCompress).putBoolean("unzip", c.canExtract).putBoolean("awake", c.keepAwake)
             .apply()
     }
 }

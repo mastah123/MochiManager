@@ -12,6 +12,9 @@ object SpecialRoots {
     const val THEME = "special:theme"
     const val FTP = "special:ftp"
     const val NETINFO = "special:netinfo"
+    const val HTTP = "special:http"
+    const val WEBDAV = "special:webdav"
+    const val FTPCLIENT = "special:ftpclient"
 
     /** True for category tabs and other tabs that have no folder behind them. */
     fun isVirtual(rootPath: String): Boolean =

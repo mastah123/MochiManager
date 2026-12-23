@@ -50,6 +50,8 @@ fun ServerScreen(kind: String, title: String, hasAccess: Boolean, modifier: Modi
     val cfg = prefs.cfg
     val running = server.running
     val accent = LocalMochi.current.accent
+    val showCopy = kind != "ftp"
+    val showZip = kind == "http"
     var portText by remember(kind) { mutableStateOf(cfg.port.toString()) }
     var problem by remember { mutableStateOf<String?>(null) }
 
@@ -90,6 +92,16 @@ fun ServerScreen(kind: String, title: String, hasAccess: Boolean, modifier: Modi
                 } else {
                     Text("Anyone on this Wi-Fi can connect", fontSize = 13.sp, color = MaterialTheme.colorScheme.outline)
                 }
+                Text(
+                    when (kind) {
+                        "http" -> "Open this address in a browser on the same Wi-Fi."
+                        "webdav" -> "Add it as a network drive (Mac: Finder > Connect to Server) or in any WebDAV app."
+                        else -> "Connect with FileZilla, Windows Explorer or any FTP app."
+                    },
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
             } else {
                 Text("$title is off", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
             }
@@ -166,7 +178,8 @@ fun ServerScreen(kind: String, title: String, hasAccess: Boolean, modifier: Modi
                 .background(MaterialTheme.colorScheme.surface)
                 .padding(12.dp),
         ) {
-            val all = cfg.canDelete && cfg.canUpload && cfg.canCreateFolder && cfg.canRename && cfg.canEdit
+            val all = cfg.canDelete && cfg.canUpload && cfg.canCreateFolder && cfg.canRename && cfg.canEdit &&
+                (!showCopy || cfg.canCopy) && (!showZip || (cfg.canCompress && cfg.canExtract))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Access permissions", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                 Text("Select All", fontSize = 13.sp, color = MaterialTheme.colorScheme.outline)
@@ -175,7 +188,10 @@ fun ServerScreen(kind: String, title: String, hasAccess: Boolean, modifier: Modi
                     enabled = !running,
                     onCheckedChange = { on ->
                         prefs.update {
-                            it.copy(canDelete = on, canUpload = on, canCreateFolder = on, canRename = on, canEdit = on)
+                            it.copy(
+                                canDelete = on, canUpload = on, canCreateFolder = on, canRename = on, canEdit = on,
+                                canCopy = on, canCompress = on, canExtract = on,
+                            )
                         }
                     },
                 )
@@ -185,6 +201,11 @@ fun ServerScreen(kind: String, title: String, hasAccess: Boolean, modifier: Modi
             CheckRow("Create folder", cfg.canCreateFolder, !running) { on -> prefs.update { it.copy(canCreateFolder = on) } }
             CheckRow("Rename", cfg.canRename, !running) { on -> prefs.update { it.copy(canRename = on) } }
             CheckRow("Edit file (replace existing files)", cfg.canEdit, !running) { on -> prefs.update { it.copy(canEdit = on) } }
+            if (showCopy) CheckRow("Copy", cfg.canCopy, !running) { on -> prefs.update { it.copy(canCopy = on) } }
+            if (showZip) {
+                CheckRow("Compress", cfg.canCompress, !running) { on -> prefs.update { it.copy(canCompress = on) } }
+                CheckRow("Extract", cfg.canExtract, !running) { on -> prefs.update { it.copy(canExtract = on) } }
+            }
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.35.0]
+### Added
+- WebDAV server: mount the phone as a network drive (PROPFIND, GET, PUT, DELETE, MKCOL, MOVE, COPY, LOCK).
+- HTTP Server: a web page for any browser with upload, new folder, rename, copy, zip, unzip and delete buttons.
+- FTP Client: connect to another FTP server, browse, download to Download, upload, new folder, rename, delete.
+- Copy, Compress and Extract permissions for the HTTP and WebDAV servers.
+- Network menu now lists FTP Server, WebDAV, HTTP Server, FTP Client and Network Info.
+
 ## [0.34.0]
 ### Added
 - Network section in the side menu (expands like Tools and Favorite) with FTP Server and Network Info.

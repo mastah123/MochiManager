@@ -86,6 +86,7 @@ fun SideMenu(
     onOpenLogger: () -> Unit,
     onOpenFtp: () -> Unit,
     onOpenNetInfo: () -> Unit,
+    onOpenNet: (String, String) -> Unit,
     onOpenFolder: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -172,6 +173,7 @@ fun SideMenu(
                     onOpenLogger = onOpenLogger,
                     onOpenFtp = onOpenFtp,
                     onOpenNetInfo = onOpenNetInfo,
+                    onOpenNet = onOpenNet,
                     onOpenFolder = onOpenFolder,
                 )
             }
@@ -192,6 +194,7 @@ private fun MenuContent(
     onOpenLogger: () -> Unit,
     onOpenFtp: () -> Unit,
     onOpenNetInfo: () -> Unit,
+    onOpenNet: (String, String) -> Unit,
     onOpenFolder: (String) -> Unit,
 ) {
     val tiles = LocalMochi.current.tiles
@@ -227,6 +230,9 @@ private fun MenuContent(
     MenuRow(Icons.Filled.Wifi, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })
     if (networkOpen) {
         SubRow("FTP Server", onClick = onOpenFtp)
+        SubRow("WebDAV", onClick = { onOpenNet("special:webdav", "WebDAV") })
+        SubRow("HTTP Server", onClick = { onOpenNet("special:http", "HTTP Server") })
+        SubRow("FTP Client", onClick = { onOpenNet("special:ftpclient", "FTP Client") })
         SubRow("Network Info", onClick = onOpenNetInfo)
     }
     MenuRow(Icons.Filled.Delete, "Recycle Bin", tiles[0], toggle = settings.recycleBin, onClick = onOpenRecycleBin, onToggle = settings::updateRecycleBin)

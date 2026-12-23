@@ -35,7 +35,10 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.FolderShared
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
@@ -50,6 +53,7 @@ import com.mochi.manager.ui.logger.LoggerScreen
 import com.mochi.manager.ui.pc.PcScreen
 import com.mochi.manager.ui.settings.SettingsScreen
 import com.mochi.manager.ui.settings.ThemeScreen
+import com.mochi.manager.ui.net.FtpClientScreen
 import com.mochi.manager.ui.net.NetInfoScreen
 import com.mochi.manager.ui.net.ServerScreen
 import com.mochi.manager.ui.ops.CreateDialog
@@ -326,6 +330,16 @@ fun MochiApp(
         }
     }
 
+    fun openSpecial(root: String, label: String) {
+        val existing = tabList.indexOfFirst { it.rootPath == root }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(root, label)
+            openRequest++
+        }
+    }
+
     fun openNetInfo() {
         val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.NETINFO }
         if (existing >= 0) {
@@ -552,6 +566,9 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.THEME -> Icons.Filled.Palette
                         tab.rootPath == SpecialRoots.FTP -> Icons.Filled.Dns
                         tab.rootPath == SpecialRoots.NETINFO -> Icons.Filled.NetworkCheck
+                        tab.rootPath == SpecialRoots.HTTP -> Icons.Filled.Language
+                        tab.rootPath == SpecialRoots.WEBDAV -> Icons.Filled.FolderShared
+                        tab.rootPath == SpecialRoots.FTPCLIENT -> Icons.Filled.CloudDownload
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -775,6 +792,12 @@ fun MochiApp(
                     ServerScreen(kind = "ftp", title = "FTP Server", hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath == SpecialRoots.NETINFO) {
                     NetInfoScreen()
+                } else if (tab != null && tab.rootPath == SpecialRoots.HTTP) {
+                    ServerScreen(kind = "http", title = "HTTP Server", hasAccess = hasAccess)
+                } else if (tab != null && tab.rootPath == SpecialRoots.WEBDAV) {
+                    ServerScreen(kind = "webdav", title = "WebDAV", hasAccess = hasAccess)
+                } else if (tab != null && tab.rootPath == SpecialRoots.FTPCLIENT) {
+                    FtpClientScreen(hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath == SpecialRoots.NOTES) {
                     NoteEditorScreen(
                         state = notes,
@@ -959,6 +982,10 @@ fun MochiApp(
         onOpenFtp = {
             menuOpen = false
             openFtp()
+        },
+        onOpenNet = { root, label ->
+            menuOpen = false
+            openSpecial(root, label)
         },
         onOpenNetInfo = {
             menuOpen = false

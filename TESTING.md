@@ -406,3 +406,12 @@ Note Editor (0.18.0)
 - [ ] Close the app: the notification stays and the PC still connects. Stop in the notification ends it.
 - [ ] Uploads and deletes show in Logger.
 - [ ] Network Info shows Wi-Fi details; Ping 8.8.8.8 prints 4 replies; Stop works.
+
+## 0.35.0 Network (batch 2)
+- [ ] HTTP Server: Start, open the address in a PC or phone browser, log in. Upload a file, make a folder, rename, copy, zip, unzip, delete.
+- [ ] Turn Compress off, restart: the Zip button is gone from the page.
+- [ ] Open a video from the page: it plays and seeking works.
+- [ ] WebDAV: connect with a WebDAV app (or Mac Finder > Connect to Server). Browse, copy a file both ways, rename, delete.
+- [ ] FTP Client: run the FTP Server on another phone (or a PC server), connect, browse, tap a file to download it into Download, upload a file, new folder, rename, delete.
+- [ ] Wrong FTP client password shows "Login failed".
+- [ ] Uploads and downloads show in Logger under Received.
