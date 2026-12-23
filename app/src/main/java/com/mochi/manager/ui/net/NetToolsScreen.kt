@@ -22,7 +22,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.DeviceHub
+import androidx.compose.material.icons.filled.NetworkWifi
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Language
@@ -86,6 +90,10 @@ private val tools = listOf(
     ToolDef("port", "Port scanner", "Find open ports on a device you own", Icons.Filled.Search),
     ToolDef("dns", "DNS lookup", "Name to address, and address to name", Icons.Filled.Dns),
     ToolDef("web", "Website checker", "Status, speed, headers and certificate", Icons.Filled.Language),
+    ToolDef("lan", "LAN scanner", "List the devices on your Wi-Fi", Icons.Filled.Wifi),
+    ToolDef("bonjour", "Bonjour / UPnP", "Find printers, TVs and speakers", Icons.Filled.Cast),
+    ToolDef("wifi", "Wi-Fi scanner", "Nearby networks, signal and channel", Icons.Filled.NetworkWifi),
+    ToolDef("watch", "Watcher", "Get a notification when a host goes down", Icons.Filled.Visibility),
     ToolDef("subnet", "Subnet calculator", "Netmask, range and host count", Icons.Filled.DeviceHub),
     ToolDef("tcp", "TCP / Telnet client", "Open a raw connection and type to it", Icons.Filled.Keyboard),
     ToolDef("wol", "Wake-on-LAN", "Turn on a PC from this phone", Icons.Filled.PowerSettingsNew),
@@ -123,6 +131,10 @@ fun NetToolsScreen(active: Boolean, modifier: Modifier = Modifier) {
             "dns" -> HostTool("Name or IP", "google.com", "Look up") { h, run -> run.start { e, _ -> NetTools.dns(h, e) } }
             "web" -> HostTool("Web address", "example.com", "Check") { h, run -> run.start { e, _ -> NetTools.website(h, e) } }
             "port" -> PortTool()
+            "lan" -> LanTool()
+            "bonjour" -> BonjourTool()
+            "wifi" -> WifiTool()
+            "watch" -> WatchTool()
             "subnet" -> SubnetTool()
             "tcp" -> TcpTool()
             "wol" -> WolTool()

@@ -438,3 +438,10 @@ Note Editor (0.18.0)
 - [ ] Subnet calculator: 192.168.1.10/24 gives 192.168.1.0, broadcast .255, 254 hosts; bad input shows an error.
 - [ ] TCP client connects to a port (e.g. your FTP Server 2121) and shows the banner; Send and Disconnect work.
 - [ ] Wake-on-LAN: invalid MAC shows a message; Save, Wake and Delete work on saved devices.
+
+## 0.38.0 Network Tools (batch 2)
+- [ ] Network Tools now lists 11 tools.
+- [ ] LAN scanner lists your router, this phone and other devices after about 10 s; Stop works.
+- [ ] Bonjour / UPnP shows lines starting [UPnP] and/or [Bonjour] (needs a TV, printer or speaker on the Wi-Fi).
+- [ ] Wi-Fi scanner asks for Location once, then lists networks with dBm, channel and security.
+- [ ] Watcher: add your router IP (no port), Start watching, it shows Up with ms; add a dead IP and a notification says it is down; Remove works; hosts are still there after restarting the app.

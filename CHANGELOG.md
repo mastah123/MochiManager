@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.38.0]
+### Added
+- Network Tools: LAN scanner (devices on your Wi-Fi), Bonjour / UPnP finder, Wi-Fi scanner (signal, channel, security), Watcher (notifies when a host goes down or comes back).
+- Permissions: Location (only so Android shows nearby Wi-Fi networks) and Wi-Fi multicast.
+
 ## [0.37.0]
 ### Added
 - Network Tools (side menu > Network): a list of small tools that open in the same tab.
