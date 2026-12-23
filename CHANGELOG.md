@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.36.1]
+### Fixed
+- Build error: the Share function had been cut out of MochiApp by mistake and is back.
+
 ## [0.36.0]
 ### Added
 - Clipboard panel: swipe left from the right edge (or tap the count in the Paste bar). Each Copy or Cut is its own block with Clear and Paste, and Clear All / Paste All at the bottom.

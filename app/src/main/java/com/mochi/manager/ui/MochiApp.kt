@@ -565,6 +565,29 @@ fun MochiApp(
         }
     }
 
+    fun share(paths: List<String>) {
+        val files = paths.map(::File).filter { it.isFile }
+        if (files.isEmpty()) {
+            toast("Folders can't be shared")
+            return
+        }
+        try {
+            val uris = ArrayList(
+                files.map { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) },
+            )
+            val send = if (uris.size == 1) {
+                Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
+            } else {
+                Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            }
+            send.type = "*/*"
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            toast("Couldn't share these files")
+        }
+    }
+
     // Back goes up one folder. At a tab's top level it closes the tab; the
     // the fixed Local page goes back to Home instead.
     BackHandler(enabled = currentPage != 0) {
