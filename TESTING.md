@@ -445,3 +445,11 @@ Note Editor (0.18.0)
 - [ ] Bonjour / UPnP shows lines starting [UPnP] and/or [Bonjour] (needs a TV, printer or speaker on the Wi-Fi).
 - [ ] Wi-Fi scanner asks for Location once, then lists networks with dBm, channel and security.
 - [ ] Watcher: add your router IP (no port), Start watching, it shows Up with ms; add a dead IP and a notification says it is down; Remove works; hosts are still there after restarting the app.
+
+## 0.39.0 Sender and clipboard
+- [ ] Copy a file, paste into a folder with the same name, cancel the Replace/Skip dialog: the clipboard bar is gone.
+- [ ] Phone B: Sender > Receive > Start receiving. Phone A: Sender > Send shows B under Nearby; add a file and Send.
+- [ ] B shows Accept/Decline even from another tab; Accept saves the file in Download/MochiReceived; Decline makes A say "declined".
+- [ ] Type B's IP manually and send works.
+- [ ] Select files > More > Send to nearby phone opens Sender with the files listed.
+- [ ] Share link: Start sharing, open the link in a PC/phone browser, the files download; wrong link gives 404; Stop sharing closes it.

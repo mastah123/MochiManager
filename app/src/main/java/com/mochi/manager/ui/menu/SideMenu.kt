@@ -235,6 +235,7 @@ private fun MenuContent(
         SubRow("FTP Client", onClick = { onOpenNet("special:ftpclient", "FTP Client") })
         SubRow("Network Info", onClick = onOpenNetInfo)
         SubRow("Network Tools", onClick = { onOpenNet("special:nettools", "Network Tools") })
+        SubRow("Sender", onClick = { onOpenNet("special:sender", "Sender") })
     }
     MenuRow(Icons.Filled.Delete, "Recycle Bin", tiles[0], toggle = settings.recycleBin, onClick = onOpenRecycleBin, onToggle = settings::updateRecycleBin)
     MenuRow(Icons.Filled.FolderSpecial, "Show icon on folder", tiles[3], toggle = settings.folderIcons, onToggle = settings::updateFolderIcons)

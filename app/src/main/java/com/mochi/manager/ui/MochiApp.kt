@@ -33,6 +33,7 @@ import androidx.core.content.FileProvider
 import com.mochi.manager.data.AppSettings
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.EditNote
@@ -57,6 +58,9 @@ import com.mochi.manager.ui.settings.ThemeScreen
 import com.mochi.manager.ui.net.FtpClientScreen
 import com.mochi.manager.ui.net.NetInfoScreen
 import com.mochi.manager.ui.net.NetToolsScreen
+import com.mochi.manager.data.Sender
+import com.mochi.manager.ui.net.SenderIncomingDialog
+import com.mochi.manager.ui.net.SenderScreen
 import com.mochi.manager.ui.net.ServerScreen
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
@@ -645,6 +649,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.WEBDAV -> Icons.Filled.FolderShared
                         tab.rootPath == SpecialRoots.FTPCLIENT -> Icons.Filled.CloudDownload
                         tab.rootPath == SpecialRoots.NETTOOLS -> Icons.Filled.Build
+                        tab.rootPath == SpecialRoots.SENDER -> Icons.Filled.Share
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -870,6 +875,8 @@ fun MochiApp(
                     ServerScreen(kind = "http", title = "HTTP Server", hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath == SpecialRoots.WEBDAV) {
                     ServerScreen(kind = "webdav", title = "WebDAV", hasAccess = hasAccess)
+                } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {
+                    SenderScreen()
                 } else if (tab != null && tab.rootPath == SpecialRoots.NETTOOLS) {
                     NetToolsScreen(active = currentTab?.rootPath == SpecialRoots.NETTOOLS)
                 } else if (tab != null && tab.rootPath == SpecialRoots.FTPCLIENT) {
@@ -994,6 +1001,12 @@ fun MochiApp(
                 onRename = { selection.ordered().singleOrNull()?.let { dialog = OpDialog.Rename(it) } },
                 onProperties = { dialog = OpDialog.Properties(selection.ordered()) },
                 onShare = { share(selection.ordered()) },
+                onSend = {
+                    Sender.addPaths(selection.ordered())
+                    Sender.mode = 0
+                    selection.clear()
+                    openSpecial(SpecialRoots.SENDER, "Sender")
+                },
                 canOpenWith = selection.ordered().singleOrNull()?.let { File(it).isFile } == true,
                 onOpenWith = {
                     selection.ordered().singleOrNull()?.let { FileOpener.open(context, it, chooser = true) }
@@ -1034,6 +1047,7 @@ fun MochiApp(
         }
     }
     DragGhost(drag)
+    SenderIncomingDialog()
     ClipboardPanel(
         open = clipOpen,
         onOpen = { clipOpen = true },
@@ -1306,7 +1320,12 @@ fun MochiApp(
         )
         is OpDialog.Conflict -> ConflictDialog(
             names = open.names,
-            onDismiss = { dialog = null },
+            onDismiss = {
+                // Cancelling the paste also drops what was being pasted from the clipboard.
+                dialog = null
+                pendingNext = null
+                clips = clips.filterNot { g -> g.cut == open.cut && g.paths.all { it in open.paths } }
+            },
             onChoose = { policy ->
                 dialog = null
                 doPaste(Clipboard(open.paths, open.cut), open.dest, policy)

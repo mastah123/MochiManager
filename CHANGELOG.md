@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.39.0]
+### Added
+- Sender (side menu > Network): Send files to a nearby phone, Receive, and Share link for any browser.
+- Selection bar > More > Send to nearby phone.
+- The receiver always gets an Accept / Decline prompt (shown even if another tab is open); files go to Download/MochiReceived.
+### Fixed
+- Cancelling the Replace/Skip dialog while pasting now also clears what was being pasted from the clipboard.
+
 ## [0.38.0]
 ### Added
 - Network Tools: LAN scanner (devices on your Wi-Fi), Bonjour / UPnP finder, Wi-Fi scanner (signal, channel, security), Watcher (notifies when a host goes down or comes back).

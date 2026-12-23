@@ -94,6 +94,7 @@ fun SelectionBottomBar(
     onRename: () -> Unit,
     onProperties: () -> Unit,
     onShare: () -> Unit,
+    onSend: () -> Unit = {},
     canOpenWith: Boolean = false,
     onOpenWith: () -> Unit = {},
     canExtract: Boolean = false,
@@ -127,6 +128,13 @@ fun SelectionBottomBar(
                     onClick = {
                         menuOpen = false
                         onFavorite()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Send to nearby phone") },
+                    onClick = {
+                        menuOpen = false
+                        onSend()
                     },
                 )
                 DropdownMenuItem(
