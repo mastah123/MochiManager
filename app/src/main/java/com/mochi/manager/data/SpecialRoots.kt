@@ -10,6 +10,8 @@ object SpecialRoots {
     const val PC = "special:pc"
     const val LOGGER = "special:logger"
     const val THEME = "special:theme"
+    const val FTP = "special:ftp"
+    const val NETINFO = "special:netinfo"
 
     /** True for category tabs and other tabs that have no folder behind them. */
     fun isVirtual(rootPath: String): Boolean =

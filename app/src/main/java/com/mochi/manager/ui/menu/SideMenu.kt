@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
@@ -83,6 +84,8 @@ fun SideMenu(
     onOpenCleaner: () -> Unit,
     onOpenPc: () -> Unit,
     onOpenLogger: () -> Unit,
+    onOpenFtp: () -> Unit,
+    onOpenNetInfo: () -> Unit,
     onOpenFolder: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -167,6 +170,8 @@ fun SideMenu(
                     onOpenCleaner = onOpenCleaner,
                     onOpenPc = onOpenPc,
                     onOpenLogger = onOpenLogger,
+                    onOpenFtp = onOpenFtp,
+                    onOpenNetInfo = onOpenNetInfo,
                     onOpenFolder = onOpenFolder,
                 )
             }
@@ -185,12 +190,15 @@ private fun MenuContent(
     onOpenCleaner: () -> Unit,
     onOpenPc: () -> Unit,
     onOpenLogger: () -> Unit,
+    onOpenFtp: () -> Unit,
+    onOpenNetInfo: () -> Unit,
     onOpenFolder: (String) -> Unit,
 ) {
     val tiles = LocalMochi.current.tiles
     var rootExplorer by remember { mutableStateOf(false) }
     var favoriteOpen by remember { mutableStateOf(false) }
     var toolsOpen by remember { mutableStateOf(false) }
+    var networkOpen by remember { mutableStateOf(false) }
 
     MenuRow(Icons.Filled.Settings, "Settings", tiles[1], onClick = onOpenSettings)
     MenuRow(Icons.Filled.Palette, "Theme", tiles[0], onClick = onOpenTheme)
@@ -215,6 +223,11 @@ private fun MenuContent(
         SubRow("View on PC", onClick = onOpenPc)
         SubRow("Note Editor", onClick = onOpenNotes)
         SubRow("Recycle Bin", onClick = onOpenRecycleBin)
+    }
+    MenuRow(Icons.Filled.Wifi, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })
+    if (networkOpen) {
+        SubRow("FTP Server", onClick = onOpenFtp)
+        SubRow("Network Info", onClick = onOpenNetInfo)
     }
     MenuRow(Icons.Filled.Delete, "Recycle Bin", tiles[0], toggle = settings.recycleBin, onClick = onOpenRecycleBin, onToggle = settings::updateRecycleBin)
     MenuRow(Icons.Filled.FolderSpecial, "Show icon on folder", tiles[3], toggle = settings.folderIcons, onToggle = settings::updateFolderIcons)

@@ -396,3 +396,13 @@ Note Editor (0.18.0)
 - [ ] Pencil on Plum > Delete theme (tap twice): it disappears. "Restore built-in themes" brings it back with original colors.
 - [ ] New theme: copies the current look, rename it, Save; it is selected and survives an app restart.
 - [ ] Edit a custom theme > Delete theme: it is removed and the app returns to Default Theme if it was in use.
+
+## 0.34.0 Network (batch 1)
+- [ ] Side menu > Network expands to FTP Server and Network Info.
+- [ ] FTP Server: Start shows ftp://IP:2121 with user and password. Connect from a PC (FileZilla or Windows Explorer) with those.
+- [ ] Browse, download a file, upload a file, make a folder, rename, delete from the PC.
+- [ ] Turn Delete off, Stop, Start again: deleting from the PC is refused.
+- [ ] Wrong password is refused. Turn Password login off: connects without one.
+- [ ] Close the app: the notification stays and the PC still connects. Stop in the notification ends it.
+- [ ] Uploads and deletes show in Logger.
+- [ ] Network Info shows Wi-Fi details; Ping 8.8.8.8 prints 4 replies; Stop works.

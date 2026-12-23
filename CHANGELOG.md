@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.34.0]
+### Added
+- Network section in the side menu (expands like Tools and Favorite) with FTP Server and Network Info.
+- FTP Server: port, shared folder, password login, permissions (Delete, Upload, Create folder, Rename, Edit file), keep the screen lit, keeps running with the app closed (notification with Stop).
+- Network Info: connection type, Wi-Fi name, phone IP, gateway, DNS, link speed, signal, plus a Ping tool.
+- New permissions: ACCESS_NETWORK_STATE and ACCESS_WIFI_STATE.
+
 ## [0.33.0]
 ### Added
 - Custom themes: "New theme" on the Theme page, with an edit popup for name, Header, Background, Cards, Accent and Text colors (swatch grid or hex code) and a live preview.

@@ -35,6 +35,8 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
 import com.mochi.manager.ui.notes.NoteEditorScreen
@@ -48,6 +50,8 @@ import com.mochi.manager.ui.logger.LoggerScreen
 import com.mochi.manager.ui.pc.PcScreen
 import com.mochi.manager.ui.settings.SettingsScreen
 import com.mochi.manager.ui.settings.ThemeScreen
+import com.mochi.manager.ui.net.NetInfoScreen
+import com.mochi.manager.ui.net.ServerScreen
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
 import com.mochi.manager.ui.ops.DownloadDialog
@@ -312,6 +316,26 @@ fun MochiApp(
         }
     }
 
+    fun openFtp() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.FTP }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(SpecialRoots.FTP, "FTP Server")
+            openRequest++
+        }
+    }
+
+    fun openNetInfo() {
+        val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.NETINFO }
+        if (existing >= 0) {
+            scope.launch { pagerState.animateScrollToPage(existing + 1 + off) }
+        } else {
+            tabs.open(SpecialRoots.NETINFO, "Network Info")
+            openRequest++
+        }
+    }
+
     fun openTheme() {
         val existing = tabList.indexOfFirst { it.rootPath == SpecialRoots.THEME }
         if (existing >= 0) {
@@ -526,6 +550,8 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.NOTES -> Icons.Filled.EditNote
                         tab.rootPath == SpecialRoots.SETTINGS -> Icons.Filled.Settings
                         tab.rootPath == SpecialRoots.THEME -> Icons.Filled.Palette
+                        tab.rootPath == SpecialRoots.FTP -> Icons.Filled.Dns
+                        tab.rootPath == SpecialRoots.NETINFO -> Icons.Filled.NetworkCheck
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -745,6 +771,10 @@ fun MochiApp(
                     SettingsScreen(settings)
                 } else if (tab != null && tab.rootPath == SpecialRoots.THEME) {
                     ThemeScreen(settings)
+                } else if (tab != null && tab.rootPath == SpecialRoots.FTP) {
+                    ServerScreen(kind = "ftp", title = "FTP Server", hasAccess = hasAccess)
+                } else if (tab != null && tab.rootPath == SpecialRoots.NETINFO) {
+                    NetInfoScreen()
                 } else if (tab != null && tab.rootPath == SpecialRoots.NOTES) {
                     NoteEditorScreen(
                         state = notes,
@@ -925,6 +955,14 @@ fun MochiApp(
         onOpenPc = {
             menuOpen = false
             openPc()
+        },
+        onOpenFtp = {
+            menuOpen = false
+            openFtp()
+        },
+        onOpenNetInfo = {
+            menuOpen = false
+            openNetInfo()
         },
         onOpenLogger = {
             menuOpen = false
