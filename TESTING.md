@@ -503,3 +503,10 @@ Note Editor (0.18.0)
 - [ ] More > Remove location and camera info saves a copy in Pictures/MochiManager/Clean; Open with another app shows the chooser.
 - [ ] More > Add to Photo Stitch, then in Photo Stitch the picture is already numbered.
 - [ ] Tools menu no longer lists Image Converter, Image Editor, Photo Details; PDF Tools is still there.
+
+## 0.42.2
+- [ ] Image viewer > Edit opens the dark editor with the crop frame and grid.
+- [ ] Drag corners, edges and the middle; tap Crop to show the aspect bar; each ratio locks the frame.
+- [ ] Rotate turns left, Mirror flips, the dial ruler straightens (-45 to 45), tapping the angle resets it.
+- [ ] Reset restores everything; Cancel closes without saving.
+- [ ] Done saves a copy in Pictures/MochiManager/Edited and closes the editor.

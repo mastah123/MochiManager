@@ -303,6 +303,10 @@ private fun ViewerAction(icon: ImageVector, label: String, onClick: () -> Unit) 
 private fun ToolPanel(kind: String, path: String, onBack: () -> Unit) {
     val uri = remember(path) { Uri.fromFile(File(path)) }
     val title = when (kind) { "edit" -> "Edit"; "details" -> "Details"; "convert" -> "Convert / compress"; else -> "Convert to PDF" }
+    if (kind == "edit") {
+        Surface(Modifier.fillMaxSize(), color = Color.Black) { ImgEditScreen(initial = uri, onClose = onBack) }
+        return
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.statusBarsPadding()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -312,7 +316,6 @@ private fun ToolPanel(kind: String, path: String, onBack: () -> Unit) {
             Box(Modifier.weight(1f)) {
                 Tinted {
                     when (kind) {
-                        "edit" -> ImgEditScreen(initial = uri)
                         "details" -> ExifScreen(initial = listOf(uri))
                         "convert" -> ImgConvertScreen(initial = listOf(uri))
                         else -> PdfToolsScreen(initial = listOf(uri))

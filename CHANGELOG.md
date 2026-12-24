@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.42.2]
+### Changed
+- The image editor now looks like the gallery editor: full-screen dark page, crop frame with corner and edge handles and a grid, aspect bar (Custom, Original, 1:1, 4:3, 3:4, 16:9, 9:16), Rotate, Mirror, straighten dial with ruler, and Cancel / Reset / Done.
+- Done saves a copy in Pictures/MochiManager/Edited. Straightening zooms in so the frame is always filled.
+
 ## [0.42.1]
 ### Changed
 - The image tools moved into the image viewer, like a gallery: tap a picture for a top bar (Back, name) and a bottom bar with Share, Edit, Delete, Details and More.

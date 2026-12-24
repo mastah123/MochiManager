@@ -69,7 +69,6 @@ import com.mochi.manager.ui.tools.ShredderScreen
 import com.mochi.manager.ui.tools.FolderSyncScreen
 import com.mochi.manager.ui.tools.Tinted
 import com.mochi.manager.ui.tools.ImgConvertScreen
-import com.mochi.manager.ui.tools.ImgEditScreen
 import com.mochi.manager.ui.tools.PdfToolsScreen
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.Transform
@@ -908,8 +907,6 @@ fun MochiApp(
                     Tinted { ImgConvertScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.PDFTOOL) {
                     Tinted { PdfToolsScreen() }
-                } else if (tab != null && tab.rootPath == SpecialRoots.IMGEDIT) {
-                    Tinted { ImgEditScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.EXIFTOOL) {
                     Tinted { ExifScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.BATCHRENAME) {
