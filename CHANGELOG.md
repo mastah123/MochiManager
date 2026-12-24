@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.43.0]
+### Added
+- Tools: QR Maker and Reader (text, link or Wi-Fi codes saved as pictures; read a code from a picture).
+- Tools: Encrypted Vault (lock and unlock files with a password, AES-256, saved as .mochi).
+- Tools: Text Tools (case, trim, sort, duplicates, Base64, URL encode, find and replace).
+- Tools: Similar Photos (finds look-alike pictures in a folder and removes the extra copies, following the Recycle Bin switch).
+- Adds the zxing-core library (QR codes only, no network).
+
 ## [0.42.3]
 ### Changed
 - All the newer tool pages now look like the rest of the app: theme background, rounded cards with titles, tidy folder/file pickers, full-width action buttons and theme text colours.

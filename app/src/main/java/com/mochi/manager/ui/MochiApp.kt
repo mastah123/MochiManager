@@ -13,6 +13,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.SdCard
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +71,10 @@ import com.mochi.manager.ui.tools.BatchRenameScreen
 import com.mochi.manager.ui.tools.ChecksumScreen
 import com.mochi.manager.ui.tools.ShredderScreen
 import com.mochi.manager.ui.tools.FolderSyncScreen
+import com.mochi.manager.ui.tools.QrScreen
+import com.mochi.manager.ui.tools.VaultScreen
+import com.mochi.manager.ui.tools.TextToolsScreen
+import com.mochi.manager.ui.tools.SimilarScreen
 import com.mochi.manager.ui.tools.Tinted
 import com.mochi.manager.ui.tools.ImgConvertScreen
 import com.mochi.manager.ui.tools.PdfToolsScreen
@@ -678,6 +686,10 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.CHECKSUM -> Icons.Filled.Fingerprint
                         tab.rootPath == SpecialRoots.SHREDDER -> Icons.Filled.DeleteForever
                         tab.rootPath == SpecialRoots.FOLDERSYNC -> Icons.Filled.Sync
+                        tab.rootPath == SpecialRoots.QR -> Icons.Filled.QrCode2
+                        tab.rootPath == SpecialRoots.VAULT -> Icons.Filled.Lock
+                        tab.rootPath == SpecialRoots.TEXTTOOLS -> Icons.Filled.TextFields
+                        tab.rootPath == SpecialRoots.SIMILAR -> Icons.Filled.PhotoLibrary
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -917,6 +929,14 @@ fun MochiApp(
                     Tinted { ShredderScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.FOLDERSYNC) {
                     Tinted { FolderSyncScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.QR) {
+                    Tinted { QrScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.VAULT) {
+                    Tinted { VaultScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.TEXTTOOLS) {
+                    Tinted { TextToolsScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.SIMILAR) {
+                    Tinted { SimilarScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.STITCH) {
                     Tinted { StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {

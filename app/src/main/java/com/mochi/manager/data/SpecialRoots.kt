@@ -26,6 +26,10 @@ object SpecialRoots {
     const val CHECKSUM = "special:checksum"
     const val SHREDDER = "special:shredder"
     const val FOLDERSYNC = "special:foldersync"
+    const val QR = "special:qr"
+    const val VAULT = "special:vault"
+    const val TEXTTOOLS = "special:texttools"
+    const val SIMILAR = "special:similar"
 
     /** A zip being looked at: the path of the zip follows this prefix. */
     const val ZIP_PREFIX = "special:zip:"

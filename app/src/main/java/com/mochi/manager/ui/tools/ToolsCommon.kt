@@ -120,3 +120,9 @@ fun PickRow(label: String, value: String?, icon: ImageVector, enabled: Boolean =
         Icon(Icons.Filled.ChevronRight, null, tint = MaterialTheme.colorScheme.outline)
     }
 }
+
+fun copyPlain(ctx: android.content.Context, text: String) {
+    (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+        .setPrimaryClip(android.content.ClipData.newPlainText("text", text))
+    android.widget.Toast.makeText(ctx, "Copied", android.widget.Toast.LENGTH_SHORT).show()
+}

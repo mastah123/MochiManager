@@ -516,3 +516,10 @@ Note Editor (0.18.0)
 - [ ] Tapping a Folder / File row opens the chooser and shows the chosen path.
 - [ ] Nothing is black-on-dark; buttons fill the card width.
 - [ ] Image viewer > More > Convert / compress, Convert to PDF and Remove location info look the same.
+
+## 0.43.0
+- [ ] Tools > QR Maker and Reader: type a link, see the code, Save as picture (Pictures/MochiManager/QR). Wi-Fi tab makes a Wi-Fi code.
+- [ ] Read from picture: pick that saved QR; the text shows with Copy and Open link.
+- [ ] Encrypted Vault: Lock a file (password twice) creates name.ext.mochi; Unlock restores it. A wrong password says so and leaves nothing behind. "Delete the original" works.
+- [ ] Text Tools: each button changes the text; Undo brings it back; Base64 encode then decode returns the original; Replace all counts matches.
+- [ ] Similar Photos: pick a folder with a copy of a photo; the pair shows as a group with the smaller one ticked; Remove follows the Recycle Bin switch.

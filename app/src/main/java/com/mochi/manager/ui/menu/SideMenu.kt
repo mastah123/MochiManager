@@ -231,6 +231,10 @@ private fun MenuContent(
         SubRow("Checksum", onClick = { onOpenNet("special:checksum", "Checksum") })
         SubRow("Shredder", onClick = { onOpenNet("special:shredder", "Shredder") })
         SubRow("Folder Compare", onClick = { onOpenNet("special:foldersync", "Folder Compare") })
+        SubRow("QR Maker and Reader", onClick = { onOpenNet("special:qr", "QR Maker and Reader") })
+        SubRow("Encrypted Vault", onClick = { onOpenNet("special:vault", "Encrypted Vault") })
+        SubRow("Text Tools", onClick = { onOpenNet("special:texttools", "Text Tools") })
+        SubRow("Similar Photos", onClick = { onOpenNet("special:similar", "Similar Photos") })
         SubRow("Recycle Bin", onClick = onOpenRecycleBin)
     }
     MenuRow(Icons.Filled.Wifi, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })
