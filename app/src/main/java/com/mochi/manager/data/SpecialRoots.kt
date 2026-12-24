@@ -18,6 +18,10 @@ object SpecialRoots {
     const val NETTOOLS = "special:nettools"
     const val SENDER = "special:sender"
     const val STITCH = "special:stitch"
+    const val IMGCONVERT = "special:imgconvert"
+    const val PDFTOOL = "special:pdftool"
+    const val IMGEDIT = "special:imgedit"
+    const val EXIFTOOL = "special:exiftool"
 
     /** A zip being looked at: the path of the zip follows this prefix. */
     const val ZIP_PREFIX = "special:zip:"

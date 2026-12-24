@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.41.0]
+### Added
+- Tools: Image Converter (JPG, PNG, WebP, quality and size, many files at once, shows size before and after).
+- Tools: PDF Tools (pictures to a PDF in order, A4 or picture size; PDF to pictures, PNG or JPG).
+- Tools: Image Editor (crop with corner handles and shapes, turn, flip; saves a copy).
+- Tools: Photo Details (shows camera and location info; saves clean copies without it, lossless for JPG).
+- Results go to Pictures/MochiManager/... or Documents/MochiManager; originals are never changed.
+
 ## [0.40.0]
 ### Added
 - Stitch (side menu > Tools): its own page based on the Stitchpix app. Pick screenshots or photos (Screenshots / All photos tabs, sort, numbered selection), join them vertically or horizontally, crop each image with handles, and save as JPG (quality slider), PNG or PDF with size shown first.

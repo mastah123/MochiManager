@@ -62,7 +62,15 @@ import com.mochi.manager.data.Sender
 import com.mochi.manager.ui.net.SenderIncomingDialog
 import com.mochi.manager.ui.net.SenderScreen
 import com.mochi.manager.ui.stitch.StitchScreen
+import com.mochi.manager.ui.tools.ExifScreen
+import com.mochi.manager.ui.tools.ImgConvertScreen
+import com.mochi.manager.ui.tools.ImgEditScreen
+import com.mochi.manager.ui.tools.PdfToolsScreen
 import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material.icons.filled.Transform
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Crop
+import androidx.compose.material.icons.filled.Info
 import com.mochi.manager.ui.net.ServerScreen
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
@@ -654,6 +662,10 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.NETTOOLS -> Icons.Filled.Build
                         tab.rootPath == SpecialRoots.SENDER -> Icons.Filled.Share
                         tab.rootPath == SpecialRoots.STITCH -> Icons.Filled.ViewAgenda
+                        tab.rootPath == SpecialRoots.IMGCONVERT -> Icons.Filled.Transform
+                        tab.rootPath == SpecialRoots.PDFTOOL -> Icons.Filled.PictureAsPdf
+                        tab.rootPath == SpecialRoots.IMGEDIT -> Icons.Filled.Crop
+                        tab.rootPath == SpecialRoots.EXIFTOOL -> Icons.Filled.Info
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -879,6 +891,14 @@ fun MochiApp(
                     ServerScreen(kind = "http", title = "HTTP Server", hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath == SpecialRoots.WEBDAV) {
                     ServerScreen(kind = "webdav", title = "WebDAV", hasAccess = hasAccess)
+                } else if (tab != null && tab.rootPath == SpecialRoots.IMGCONVERT) {
+                    ImgConvertScreen()
+                } else if (tab != null && tab.rootPath == SpecialRoots.PDFTOOL) {
+                    PdfToolsScreen()
+                } else if (tab != null && tab.rootPath == SpecialRoots.IMGEDIT) {
+                    ImgEditScreen()
+                } else if (tab != null && tab.rootPath == SpecialRoots.EXIFTOOL) {
+                    ExifScreen()
                 } else if (tab != null && tab.rootPath == SpecialRoots.STITCH) {
                     StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {

@@ -472,3 +472,11 @@ Note Editor (0.18.0)
 - [ ] Horizontal stitch shows a row with left/right handles.
 - [ ] Save shows dimensions and estimated size; JPG, PNG and PDF all save; the toast names the folder; the result is in Pictures/Stitch (PDF in Documents/Stitch).
 - [ ] Back leaves the editor but keeps your selection; Clear (n) empties it; swiping to another tab and back keeps the selection.
+
+## 0.41.0 Image tools
+- [ ] Tools lists Image Converter, PDF Tools, Image Editor, Photo Details.
+- [ ] Image Converter: add 3 photos, WebP 60% at 50% size, Convert: shows "X MB became Y MB"; files in Pictures/MochiManager/Converted open fine.
+- [ ] PDF Tools > Images to PDF: add 3 images, reorder with Up/Down, Create PDF (both page sizes); opens in a PDF viewer.
+- [ ] PDF Tools > PDF to images: pick a PDF, pages and count shown, Convert pages; pictures in Pictures/MochiManager/PDF/<name>.
+- [ ] Image Editor: pick a photo, drag corners, try 1:1 and 16:9, Turn, Flip, Save a copy; result matches the preview.
+- [ ] Photo Details: pick a phone photo: location warning and camera details; Remove details: the copy in Pictures/MochiManager/Clean shows no location when inspected again.
