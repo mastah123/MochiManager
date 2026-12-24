@@ -464,3 +464,11 @@ Note Editor (0.18.0)
 - [ ] "Not loading? Try ..." appears only when the phone has more than one private address.
 - [ ] FTP Server, HTTP Server and WebDAV show the same Wi-Fi address and connect from the PC.
 - [ ] If it still fails: phone and PC must be on the same Wi-Fi (not guest/isolated), VPN and Private DNS don't matter, but router "AP/client isolation" blocks it.
+
+## 0.40.0 Stitch
+- [ ] Side menu > Tools > Stitch opens a Stitch tab with Screenshots / All photos and a masonry grid of thumbnails.
+- [ ] Tap images: numbers 1, 2, 3 appear; deselect one and the numbers renumber; with 2+ selected the Horizontal / Vertical bar appears.
+- [ ] Vertical stitch shows images stacked; the scissors icon beside an image shows top/bottom handles; the check finishes.
+- [ ] Horizontal stitch shows a row with left/right handles.
+- [ ] Save shows dimensions and estimated size; JPG, PNG and PDF all save; the toast names the folder; the result is in Pictures/Stitch (PDF in Documents/Stitch).
+- [ ] Back leaves the editor but keeps your selection; Clear (n) empties it; swiping to another tab and back keeps the selection.

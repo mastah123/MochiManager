@@ -225,6 +225,7 @@ private fun MenuContent(
         SubRow("Logger", onClick = onOpenLogger)
         SubRow("View on PC", onClick = onOpenPc)
         SubRow("Note Editor", onClick = onOpenNotes)
+        SubRow("Stitch", onClick = { onOpenNet("special:stitch", "Stitch") })
         SubRow("Recycle Bin", onClick = onOpenRecycleBin)
     }
     MenuRow(Icons.Filled.Wifi, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })

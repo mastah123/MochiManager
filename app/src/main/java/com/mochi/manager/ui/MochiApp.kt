@@ -61,6 +61,8 @@ import com.mochi.manager.ui.net.NetToolsScreen
 import com.mochi.manager.data.Sender
 import com.mochi.manager.ui.net.SenderIncomingDialog
 import com.mochi.manager.ui.net.SenderScreen
+import com.mochi.manager.ui.stitch.StitchScreen
+import androidx.compose.material.icons.filled.ViewAgenda
 import com.mochi.manager.ui.net.ServerScreen
 import com.mochi.manager.ui.ops.CreateDialog
 import com.mochi.manager.ui.ops.NewDialog
@@ -651,6 +653,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.FTPCLIENT -> Icons.Filled.CloudDownload
                         tab.rootPath == SpecialRoots.NETTOOLS -> Icons.Filled.Build
                         tab.rootPath == SpecialRoots.SENDER -> Icons.Filled.Share
+                        tab.rootPath == SpecialRoots.STITCH -> Icons.Filled.ViewAgenda
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -876,6 +879,8 @@ fun MochiApp(
                     ServerScreen(kind = "http", title = "HTTP Server", hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath == SpecialRoots.WEBDAV) {
                     ServerScreen(kind = "webdav", title = "WebDAV", hasAccess = hasAccess)
+                } else if (tab != null && tab.rootPath == SpecialRoots.STITCH) {
+                    StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {
                     SenderScreen()
                 } else if (tab != null && tab.rootPath == SpecialRoots.NETTOOLS) {
