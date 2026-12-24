@@ -11,6 +11,56 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
+import android.content.Intent
+import android.net.Uri
+import android.os.Environment
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import com.mochi.manager.data.AppSettings
+import com.mochi.manager.data.FileOpener
+import com.mochi.manager.data.FileOps
+import com.mochi.manager.data.ImgTools
+import com.mochi.manager.data.StorageRoots
+import com.mochi.manager.data.Trash
+import com.mochi.manager.stitch.StitchHub
+import com.mochi.manager.stitch.StitchMedia
+import com.mochi.manager.ui.theme.MochiManagerTheme
+import com.mochi.manager.ui.tools.ExifScreen
+import com.mochi.manager.ui.tools.ImgConvertScreen
+import com.mochi.manager.ui.tools.ImgEditScreen
+import com.mochi.manager.ui.tools.PathPicker
+import com.mochi.manager.ui.tools.PdfToolsScreen
+import com.mochi.manager.ui.tools.Tinted
+import com.mochi.manager.ui.tools.cleanCopy
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -64,7 +114,12 @@ class ImageViewerActivity : ComponentActivity() {
             ?.map { it.path }
             ?.sortedBy { File(it).name.lowercase() }
             ?.takeIf { path in it } ?: listOf(path)
-        setContent { ImageScreen(files, files.indexOf(path)) }
+        val settings = AppSettings(this)
+        setContent {
+            MochiManagerTheme(darkTheme = settings.darkFor(isSystemInDarkTheme()), accent = settings.accent, theme = settings.currentTheme, custom = settings.currentDef) {
+                ImageScreen(files, files.indexOf(path), settings) { finish() }
+            }
+        }
     }
 }
 
@@ -89,32 +144,181 @@ private fun loadBitmap(path: String): Bitmap? {
 }
 
 @Composable
-private fun ImageScreen(files: List<String>, start: Int) {
+private fun ImageScreen(initial: List<String>, start: Int, settings: AppSettings, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val files = remember { mutableStateListOf<String>().apply { addAll(initial) } }
     val pager = rememberPagerState(initialPage = start.coerceAtLeast(0)) { files.size }
     var bar by remember { mutableStateOf(true) }
     var zoomed by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var panel by remember { mutableStateOf<Pair<String, String>?>(null) } // (tool, path)
+    var dialog by remember { mutableStateOf<String?>(null) } // rename, delete, copy, move
+    var newName by remember { mutableStateOf("") }
+    val current = files.getOrNull(pager.currentPage)
+
+    fun toast(t: String) = Toast.makeText(ctx, t, Toast.LENGTH_SHORT).show()
+    BackHandler(enabled = panel != null) { panel = null }
+    LaunchedEffect(files.size) { if (files.isEmpty()) onClose() }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !zoomed) { page ->
-            ZoomableImage(
-                path = files[page],
-                active = pager.currentPage == page,
-                onZoomed = { zoomed = it },
-                onTap = { bar = !bar },
-            )
+            files.getOrNull(page)?.let { f ->
+                ZoomableImage(path = f, active = pager.currentPage == page, onZoomed = { zoomed = it }, onTap = { bar = !bar })
+            }
         }
-        if (bar) {
-            Text(
-                File(files[pager.currentPage]).name,
-                color = Color.White,
-                fontSize = 17.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.45f))
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            )
+        if (bar && current != null) {
+            Row(
+                Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.45f)).statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White) }
+                Text(File(current).name, color = Color.White, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Row(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.Black.copy(alpha = 0.55f))
+                    .navigationBarsPadding().padding(vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                ViewerAction(Icons.Filled.Share, "Share") {
+                    try {
+                        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", File(current))
+                        val send = Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uri).setType("image/*")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        ctx.startActivity(Intent.createChooser(send, null))
+                    } catch (_: Exception) { toast("Couldn't share this picture") }
+                }
+                ViewerAction(Icons.Filled.Edit, "Edit") { panel = "edit" to current }
+                ViewerAction(Icons.Filled.Delete, "Delete") { dialog = "delete" }
+                ViewerAction(Icons.Filled.Info, "Details") { panel = "details" to current }
+                Box {
+                    ViewerAction(Icons.Filled.MoreVert, "More") { menu = true }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        @Composable fun item(label: String, onClick: () -> Unit) =
+                            DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; onClick() })
+                        item("Rename") { newName = File(current).name; dialog = "rename" }
+                        item("Convert / compress") { panel = "convert" to current }
+                        item("Convert to PDF") { panel = "pdf" to current }
+                        item("Copy to folder") { dialog = "copy" }
+                        item("Move to folder") { dialog = "move" }
+                        item("Remove location and camera info") {
+                            scope.launch {
+                                val r = withContext(Dispatchers.IO) {
+                                    try { cleanCopy(ctx, Uri.fromFile(File(current)), ImgTools.outDir(sub = "MochiManager/Clean")) } catch (_: Throwable) { null }
+                                }
+                                toast(if (r != null) "Clean copy saved in Pictures/MochiManager/Clean" else "Couldn't make a clean copy")
+                            }
+                        }
+                        item("Open with another app") { FileOpener.open(ctx, current, chooser = true) }
+                        item("Add to Photo Stitch") {
+                            scope.launch {
+                                val si = withContext(Dispatchers.IO) { StitchMedia.forPath(ctx, current) }
+                                if (StitchHub.selected.none { s -> s.id == si.id }) StitchHub.selected.add(si)
+                                toast("Added to Photo Stitch (${StitchHub.selected.size} selected)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        panel?.let { (kind, path) -> ToolPanel(kind, path) { panel = null } }
+    }
+
+    val cur = current
+    if (cur != null) when (dialog) {
+        "delete" -> AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text("Delete this picture?") },
+            text = { Text(if (settings.recycleBin) "It goes to the Recycle Bin for 30 days." else "It is deleted for good.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    dialog = null
+                    val toBin = settings.recycleBin
+                    scope.launch {
+                        val r = withContext(Dispatchers.IO) {
+                            val roots = (listOf(Environment.getExternalStorageDirectory().path) + StorageRoots.detect(ctx).map { it.path }).distinct()
+                            if (toBin) Trash.moveToTrash(listOf(cur), roots) else FileOps.delete(listOf(cur))
+                        }
+                        if (r.done > 0) { files.remove(cur); toast(if (toBin) "Moved to Recycle Bin" else "Deleted") } else toast("Couldn't delete")
+                    }
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Cancel") } },
+        )
+        "rename" -> AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text("Rename") },
+            text = { OutlinedTextField(newName, { newName = it }, singleLine = true) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val src = File(cur)
+                    val n = newName.trim()
+                    val dest = File(src.parentFile, n)
+                    when {
+                        n.isEmpty() || n.contains('/') -> toast("That name isn't allowed")
+                        n == src.name -> dialog = null
+                        dest.exists() -> toast("That name is already used")
+                        src.renameTo(dest) -> {
+                            files[files.indexOf(cur)] = dest.path
+                            ImgTools.scan(ctx, dest, null)
+                            ImgTools.scan(ctx, src, null)
+                            dialog = null
+                        }
+                        else -> toast("Couldn't rename")
+                    }
+                }) { Text("Rename") }
+            },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Cancel") } },
+        )
+        "copy", "move" -> {
+            val move = dialog == "move"
+            PathPicker(if (move) "Move to which folder?" else "Copy to which folder?", pickFolders = true, pickFiles = false, multi = false,
+                onDismiss = { dialog = null }) { picked ->
+                dialog = null
+                scope.launch {
+                    val r = withContext(Dispatchers.IO) { FileOps.paste(listOf(cur), picked.first(), move, FileOps.Conflict.KEEP_BOTH) }
+                    if (r.done > 0) {
+                        if (move) files.remove(cur)
+                        toast(if (move) "Moved" else "Copied")
+                    } else toast("Couldn't ${if (move) "move" else "copy"} it")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ViewerAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Column(
+        Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, null, tint = Color.White)
+        Text(label, color = Color.White, fontSize = 12.sp)
+    }
+}
+
+/** An image tool shown over the viewer for the current picture. */
+@Composable
+private fun ToolPanel(kind: String, path: String, onBack: () -> Unit) {
+    val uri = remember(path) { Uri.fromFile(File(path)) }
+    val title = when (kind) { "edit" -> "Edit"; "details" -> "Details"; "convert" -> "Convert / compress"; else -> "Convert to PDF" }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(Modifier.statusBarsPadding()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = MaterialTheme.colorScheme.onBackground) }
+                Text(title, fontSize = 18.sp, color = MaterialTheme.colorScheme.onBackground)
+            }
+            Box(Modifier.weight(1f)) {
+                Tinted {
+                    when (kind) {
+                        "edit" -> ImgEditScreen(initial = uri)
+                        "details" -> ExifScreen(initial = listOf(uri))
+                        "convert" -> ImgConvertScreen(initial = listOf(uri))
+                        else -> PdfToolsScreen(initial = listOf(uri))
+                    }
+                }
+            }
         }
     }
 }

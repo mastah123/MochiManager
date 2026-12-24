@@ -45,6 +45,7 @@ object ImgTools {
     }
 
     fun nameOf(ctx: Context, uri: Uri): String {
+        if (uri.scheme == "file") uri.path?.let { return File(it).name }
         try {
             ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                 if (it.moveToFirst() && !it.isNull(0)) return it.getString(0)
@@ -55,6 +56,7 @@ object ImgTools {
     }
 
     fun sizeOf(ctx: Context, uri: Uri): Long {
+        if (uri.scheme == "file") uri.path?.let { return File(it).length() }
         try {
             ctx.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use {
                 if (it.moveToFirst() && !it.isNull(0)) return it.getLong(0)

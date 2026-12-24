@@ -46,18 +46,18 @@ import java.util.Locale
 
 /** Two tools in one page: pictures into a PDF, and a PDF into pictures. */
 @Composable
-fun PdfToolsScreen(modifier: Modifier = Modifier) {
+fun PdfToolsScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyList()) {
     var tab by remember { mutableStateOf(0) }
     Column(modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ChipRow(listOf(0, 1), tab, { if (it == 0) "Images to PDF" else "PDF to images" }) { tab = it }
-        if (tab == 0) ImagesToPdf() else PdfToImages()
+        if (initial.isEmpty()) ChipRow(listOf(0, 1), tab, { if (it == 0) "Images to PDF" else "PDF to images" }) { tab = it }
+        if (tab == 0) ImagesToPdf(initial) else PdfToImages()
     }
 }
 
 @Composable
-private fun ImagesToPdf() {
+private fun ImagesToPdf(initial: List<Uri>) {
     val ctx = LocalContext.current
-    val uris = remember { mutableStateListOf<Uri>() }
+    val uris = remember { mutableStateListOf<Uri>().apply { addAll(initial) } }
     var a4 by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }

@@ -41,9 +41,9 @@ private val resizeOptions = listOf(1f to "Original size", 0.75f to "75%", 0.5f t
 
 /** Image converter and compressor: change the format, shrink the size, many files at once. */
 @Composable
-fun ImgConvertScreen(modifier: Modifier = Modifier) {
+fun ImgConvertScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyList()) {
     val ctx = LocalContext.current
-    val uris = remember { mutableStateListOf<Uri>() }
+    val uris = remember { mutableStateListOf<Uri>().apply { addAll(initial) } }
     var format by remember { mutableStateOf(ImgFormat.JPG) }
     var quality by remember { mutableFloatStateOf(80f) }
     var resize by remember { mutableFloatStateOf(1f) }

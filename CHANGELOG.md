@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.42.1]
+### Changed
+- The image tools moved into the image viewer, like a gallery: tap a picture for a top bar (Back, name) and a bottom bar with Share, Edit, Delete, Details and More.
+- More: Rename, Convert / compress, Convert to PDF, Copy to folder, Move to folder, Remove location and camera info, Open with another app, Add to Photo Stitch.
+- Removed the Image Converter, Image Editor and Photo Details rows from Tools. PDF Tools stays (it works on several pictures at once).
+- Delete in the viewer follows the Recycle Bin switch.
+
 ## [0.42.0]
 ### Added
 - Tools: Batch Rename (find/replace, name pattern with {n} {name} {date}, case, live preview, conflict check, Undo last).

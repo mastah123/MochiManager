@@ -53,9 +53,9 @@ private const val MIN = 0.08f
 
 /** Crop, turn and mirror one picture, then save a copy. */
 @Composable
-fun ImgEditScreen(modifier: Modifier = Modifier) {
+fun ImgEditScreen(modifier: Modifier = Modifier, initial: Uri? = null) {
     val ctx = LocalContext.current
-    var uri by remember { mutableStateOf<Uri?>(null) }
+    var uri by remember { mutableStateOf<Uri?>(initial) }
     var turns by remember { mutableIntStateOf(0) }
     var flipH by remember { mutableStateOf(false) }
     var flipV by remember { mutableStateOf(false) }

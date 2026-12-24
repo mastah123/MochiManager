@@ -493,3 +493,13 @@ Note Editor (0.18.0)
 - [ ] Shredder: choose a test file and a test folder, 1 pass, confirm: both gone and not in the Recycle Bin.
 - [ ] Folder Compare: two test folders; counts match what you expect; Copy A to B then compare says "The folders match".
 - [ ] The chooser shows internal storage (and an SD card if present), Up works, ticked items stay ticked when you change folders.
+
+## 0.42.1 Image viewer tools
+- [ ] Open a picture: back arrow + name on top, Share / Edit / Delete / Details / More on the bottom; tapping the picture hides and shows both bars.
+- [ ] Edit opens the crop/turn/flip editor for that picture; Details shows camera/location info; Back returns to the picture.
+- [ ] Delete asks, then the picture leaves the swipe list (Recycle Bin if the switch is on); deleting the last one closes the viewer.
+- [ ] More > Rename updates the name on top; Convert / compress and Convert to PDF open with the picture already added.
+- [ ] More > Copy to folder / Move to folder with the folder chooser; Move removes it from the viewer.
+- [ ] More > Remove location and camera info saves a copy in Pictures/MochiManager/Clean; Open with another app shows the chooser.
+- [ ] More > Add to Photo Stitch, then in Photo Stitch the picture is already numbered.
+- [ ] Tools menu no longer lists Image Converter, Image Editor, Photo Details; PDF Tools is still there.

@@ -86,13 +86,39 @@ private fun readInfo(ctx: android.content.Context, uri: Uri): Info? = try {
     null
 }
 
+/** Saves a copy of the picture without camera, owner, date and location details. JPG is cleaned losslessly. */
+fun cleanCopy(ctx: android.content.Context, u: Uri, dir: File): File {
+    val name = ImgTools.nameOf(ctx, u)
+    val mime = ctx.contentResolver.getType(u) ?: ""
+    val isJpeg = mime == "image/jpeg" || name.lowercase().let { it.endsWith(".jpg") || it.endsWith(".jpeg") }
+    if (isJpeg) {
+        // Lossless: copy the file, then blank the identifying tags.
+        val f = ImgTools.uniqueFile(dir, ImgTools.baseName(name), "jpg")
+        ctx.contentResolver.openInputStream(u)!!.use { inp -> f.outputStream().use { inp.copyTo(it) } }
+        val e = ExifInterface(f.absolutePath)
+        wipe.forEach { e.setAttribute(it, null) }
+        e.saveAttributes()
+        ImgTools.scan(ctx, f, "image/jpeg")
+        return f
+    }
+    // Other formats: re-save the pixels, which leaves the details behind.
+    val bmp = ImgTools.decode(ctx, u)
+    try {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        val fmt = if (mime == "image/png" || ext == "png") ImgFormat.PNG else if (mime == "image/webp" || ext == "webp") ImgFormat.WEBP else ImgFormat.JPG
+        return ImgTools.save(ctx, bmp, fmt, 95, dir, ImgTools.baseName(name))
+    } finally {
+        bmp.recycle()
+    }
+}
+
 /** See what a picture says about its camera and location, and save a clean copy. */
 @Composable
-fun ExifScreen(modifier: Modifier = Modifier) {
+fun ExifScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyList()) {
     val ctx = LocalContext.current
-    val uris = remember { mutableStateListOf<Uri>() }
-    var current by remember { mutableStateOf<Uri?>(null) }
-    var info by remember { mutableStateOf<Info?>(null) }
+    val uris = remember { mutableStateListOf<Uri>().apply { addAll(initial) } }
+    var current by remember { mutableStateOf<Uri?>(initial.firstOrNull()) }
+    var info by remember { mutableStateOf<Info?>(initial.firstOrNull()?.let { readInfo(ctx, it) }) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { list ->
@@ -144,27 +170,7 @@ fun ExifScreen(modifier: Modifier = Modifier) {
                     val dir = ImgTools.outDir(sub = "MochiManager/Clean")
                     for (u in list) {
                         try {
-                            val name = ImgTools.nameOf(ctx, u)
-                            val mime = ctx.contentResolver.getType(u) ?: ""
-                            val isJpeg = mime == "image/jpeg" || name.lowercase().let { it.endsWith(".jpg") || it.endsWith(".jpeg") }
-                            if (isJpeg) {
-                                // Lossless: copy the file, then blank the identifying tags.
-                                val f = ImgTools.uniqueFile(dir, ImgTools.baseName(name), "jpg")
-                                ctx.contentResolver.openInputStream(u)!!.use { inp -> f.outputStream().use { inp.copyTo(it) } }
-                                val e = ExifInterface(f.absolutePath)
-                                wipe.forEach { e.setAttribute(it, null) }
-                                e.saveAttributes()
-                                ImgTools.scan(ctx, f, "image/jpeg")
-                            } else {
-                                // Other formats: re-save the pixels, which leaves the details behind.
-                                val bmp = ImgTools.decode(ctx, u)
-                                try {
-                                    val fmt = if (mime == "image/png") ImgFormat.PNG else if (mime == "image/webp") ImgFormat.WEBP else ImgFormat.JPG
-                                    ImgTools.save(ctx, bmp, fmt, 95, dir, ImgTools.baseName(name))
-                                } finally {
-                                    bmp.recycle()
-                                }
-                            }
+                            cleanCopy(ctx, u, dir)
                             ok++
                         } catch (_: Throwable) {
                             failed++
