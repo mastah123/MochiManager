@@ -22,6 +22,10 @@ object SpecialRoots {
     const val PDFTOOL = "special:pdftool"
     const val IMGEDIT = "special:imgedit"
     const val EXIFTOOL = "special:exiftool"
+    const val BATCHRENAME = "special:batchrename"
+    const val CHECKSUM = "special:checksum"
+    const val SHREDDER = "special:shredder"
+    const val FOLDERSYNC = "special:foldersync"
 
     /** A zip being looked at: the path of the zip follows this prefix. */
     const val ZIP_PREFIX = "special:zip:"

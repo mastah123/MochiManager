@@ -230,6 +230,10 @@ private fun MenuContent(
         SubRow("PDF Tools", onClick = { onOpenNet("special:pdftool", "PDF Tools") })
         SubRow("Image Editor", onClick = { onOpenNet("special:imgedit", "Image Editor") })
         SubRow("Photo Details", onClick = { onOpenNet("special:exiftool", "Photo Details") })
+        SubRow("Batch Rename", onClick = { onOpenNet("special:batchrename", "Batch Rename") })
+        SubRow("Checksum", onClick = { onOpenNet("special:checksum", "Checksum") })
+        SubRow("Shredder", onClick = { onOpenNet("special:shredder", "Shredder") })
+        SubRow("Folder Compare", onClick = { onOpenNet("special:foldersync", "Folder Compare") })
         SubRow("Recycle Bin", onClick = onOpenRecycleBin)
     }
     MenuRow(Icons.Filled.Wifi, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })

@@ -486,3 +486,10 @@ Note Editor (0.18.0)
 - [ ] The Vertical/Horizontal stitch bar is fully above the system navigation buttons.
 - [ ] Editor: no scissors buttons; tapping a picture shows crop handles, tapping again hides them; floating Back + Save bar above navigation.
 - [ ] In dark theme the text on Photo Stitch, Network Tools, Sender, Image Converter, PDF Tools, Image Editor and Photo Details is readable.
+
+## 0.42.0 File tools
+- [ ] Batch Rename: choose a folder of test files; pattern "Trip {n}" with 3 digits previews Trip 001.jpg ...; untick a file and it keeps its name; a duplicate name shows (duplicate) and disables Rename; Rename then Undo last works.
+- [ ] Checksum: choose a file, three hashes shown with Copy; paste its SHA-256 and see Match; add a second identical copy and see "identical".
+- [ ] Shredder: choose a test file and a test folder, 1 pass, confirm: both gone and not in the Recycle Bin.
+- [ ] Folder Compare: two test folders; counts match what you expect; Copy A to B then compare says "The folders match".
+- [ ] The chooser shows internal storage (and an SD card if present), Up works, ticked items stay ticked when you change folders.

@@ -63,12 +63,20 @@ import com.mochi.manager.ui.net.SenderIncomingDialog
 import com.mochi.manager.ui.net.SenderScreen
 import com.mochi.manager.ui.stitch.StitchScreen
 import com.mochi.manager.ui.tools.ExifScreen
+import com.mochi.manager.ui.tools.BatchRenameScreen
+import com.mochi.manager.ui.tools.ChecksumScreen
+import com.mochi.manager.ui.tools.ShredderScreen
+import com.mochi.manager.ui.tools.FolderSyncScreen
 import com.mochi.manager.ui.tools.Tinted
 import com.mochi.manager.ui.tools.ImgConvertScreen
 import com.mochi.manager.ui.tools.ImgEditScreen
 import com.mochi.manager.ui.tools.PdfToolsScreen
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.Transform
+import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.Info
@@ -667,6 +675,10 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.PDFTOOL -> Icons.Filled.PictureAsPdf
                         tab.rootPath == SpecialRoots.IMGEDIT -> Icons.Filled.Crop
                         tab.rootPath == SpecialRoots.EXIFTOOL -> Icons.Filled.Info
+                        tab.rootPath == SpecialRoots.BATCHRENAME -> Icons.Filled.DriveFileRenameOutline
+                        tab.rootPath == SpecialRoots.CHECKSUM -> Icons.Filled.Fingerprint
+                        tab.rootPath == SpecialRoots.SHREDDER -> Icons.Filled.DeleteForever
+                        tab.rootPath == SpecialRoots.FOLDERSYNC -> Icons.Filled.Sync
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -900,6 +912,14 @@ fun MochiApp(
                     Tinted { ImgEditScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.EXIFTOOL) {
                     Tinted { ExifScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.BATCHRENAME) {
+                    Tinted { BatchRenameScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.CHECKSUM) {
+                    Tinted { ChecksumScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.SHREDDER) {
+                    Tinted { ShredderScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.FOLDERSYNC) {
+                    Tinted { FolderSyncScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.STITCH) {
                     Tinted { StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {

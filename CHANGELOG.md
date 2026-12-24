@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.42.0]
+### Added
+- Tools: Batch Rename (find/replace, name pattern with {n} {name} {date}, case, live preview, conflict check, Undo last).
+- Tools: Checksum (MD5, SHA-1, SHA-256; check against a pasted checksum; compare two files).
+- Tools: Shredder (overwrite then delete files or folders, 1/3/7 passes, confirmation).
+- Tools: Folder Compare (compare two folders; copy A to B or B to A, optionally delete extras).
+- A built-in folder/file chooser that returns real paths.
+
 ## [0.41.3]
 ### Fixed
 - Build error: missing `sp` import in the Photo Stitch page.
