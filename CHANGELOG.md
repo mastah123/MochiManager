@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.41.3]
+### Fixed
+- Build error: missing `sp` import in the Photo Stitch page.
+
 ## [0.41.2]
 ### Fixed
 - Build error in Photo Details: the lens, serial number, owner and ISO tags are not in Android's built-in EXIF class. It now uses the AndroidX EXIF library (androidx.exifinterface 1.3.7).
