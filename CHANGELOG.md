@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.41.2]
+### Fixed
+- Build error in Photo Details: the lens, serial number, owner and ISO tags are not in Android's built-in EXIF class. It now uses the AndroidX EXIF library (androidx.exifinterface 1.3.7).
+
+## [0.41.1]
+### Changed
+- Stitch is now "Photo Stitch".
+- The Vertical/Horizontal stitch bar sits above the navigation bar.
+- Photo Stitch editor has no per-image buttons: tap a picture to crop it, tap again to finish. One floating bar (Back, Save) above the navigation bar.
+### Fixed
+- Text and icons on the Photo Stitch, Network Tools, Sender and image tool pages were black on dark themes; they now use the theme's text color.
+
 ## [0.41.0]
 ### Added
 - Tools: Image Converter (JPG, PNG, WebP, quality and size, many files at once, shows size before and after).

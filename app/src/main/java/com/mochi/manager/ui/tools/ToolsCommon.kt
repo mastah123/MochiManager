@@ -49,3 +49,12 @@ fun <T> ChipRow(options: List<T>, selected: T, label: (T) -> String, enabled: Bo
         }
     }
 }
+
+/** Pages that don't set every text color themselves get the theme's text color (plain Text would be black). */
+@Composable
+fun Tinted(content: @Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+        content = content,
+    )
+}

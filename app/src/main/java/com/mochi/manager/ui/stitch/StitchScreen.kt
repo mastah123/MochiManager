@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -199,7 +200,7 @@ private fun PickerBottomBar(modifier: Modifier) {
         enter = slideInVertically { it }, exit = slideOutVertically { it },
     ) {
         Surface(
-            Modifier.padding(16.dp), shape = RoundedCornerShape(28.dp), shadowElevation = 8.dp,
+            Modifier.navigationBarsPadding().padding(16.dp), shape = RoundedCornerShape(28.dp), shadowElevation = 8.dp,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -220,55 +221,55 @@ private fun PickerBottomBar(modifier: Modifier) {
 private fun EditorPage() {
     val ctx = LocalContext.current
     val horizontal = StitchHub.mode == StitchMode.HORIZONTAL
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { StitchHub.closeEditor() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-            Text(if (horizontal) "Horizontal stitch" else "Vertical stitch", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            IconButton(onClick = { StitchHub.openSave(ctx) }) { Icon(Icons.Filled.Save, "Save") }
-        }
-        val items = StitchHub.selected.toList()
-        if (horizontal) {
-            LazyRow(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                items(items, key = { it.id }) { item ->
-                    Column {
-                        StitchCropImage(item, StitchHub.crops[item.id] ?: StitchCrop(), true, HORIZONTAL_HEIGHT, StitchHub.croppingId == item.id) { StitchHub.setCrop(item.id, it) }
-                        CutControls(item, Modifier.align(Alignment.CenterHorizontally), row = true)
+    val items = StitchHub.selected.toList()
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            Text(
+                "Tap a picture to crop it. Tap it again when done.",
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (horizontal) {
+                LazyRow(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    items(items, key = { it.id }) { item ->
+                        StitchCropImage(
+                            item, StitchHub.crops[item.id] ?: StitchCrop(), true, HORIZONTAL_HEIGHT,
+                            StitchHub.croppingId == item.id, onTap = { StitchHub.toggleCropping(item.id) },
+                        ) { StitchHub.setCrop(item.id, it) }
                     }
                 }
-            }
-        } else {
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(items, key = { it.id }) { item ->
-                    Row(Modifier.fillMaxWidth()) {
-                        BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            StitchCropImage(item, StitchHub.crops[item.id] ?: StitchCrop(), false, maxWidth * VERTICAL_ZOOM, StitchHub.croppingId == item.id) { StitchHub.setCrop(item.id, it) }
+            } else {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 112.dp)) {
+                    items(items, key = { it.id }) { item ->
+                        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            StitchCropImage(
+                                item, StitchHub.crops[item.id] ?: StitchCrop(), false, maxWidth * VERTICAL_ZOOM,
+                                StitchHub.croppingId == item.id, onTap = { StitchHub.toggleCropping(item.id) },
+                            ) { StitchHub.setCrop(item.id, it) }
                         }
-                        CutControls(item, Modifier.width(56.dp), row = false)
                     }
                 }
             }
         }
-    }
-}
-
-/** Cut icon (right of the image in vertical mode, below it in horizontal mode) + check to finish. */
-@Composable
-private fun CutControls(item: StitchItem, modifier: Modifier, row: Boolean) {
-    val active = StitchHub.croppingId == item.id
-    val content: @Composable () -> Unit = {
-        if (!active) {
-            IconButton(onClick = { StitchHub.toggleCropping(item.id) }) { Icon(Icons.Filled.ContentCut, "Crop image ${item.name}") }
-        } else {
-            FilledIconButton(onClick = { StitchHub.toggleCropping(item.id) }) { Icon(Icons.Filled.ContentCut, "Cropping") }
-            FilledIconButton(onClick = { StitchHub.toggleCropping(item.id) }) { Icon(Icons.Filled.Check, "Done cropping") }
+        Surface(
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp),
+            shape = RoundedCornerShape(28.dp), shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilledTonalIconButton(onClick = { StitchHub.closeEditor() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                Button(onClick = { StitchHub.openSave(ctx) }) {
+                    Icon(Icons.Filled.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (horizontal) "Save horizontal stitch" else "Save vertical stitch")
+                }
+            }
         }
     }
-    if (row) Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-    else Column(modifier.padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) { content() }
 }
 
 private fun fmtSize(b: Long) = if (b >= 1_000_000) "%.1f MB".format(b / 1_000_000.0) else "${maxOf(1L, b / 1000)} KB"

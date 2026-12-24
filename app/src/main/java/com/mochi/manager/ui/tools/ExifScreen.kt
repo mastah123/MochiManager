@@ -1,6 +1,5 @@
 package com.mochi.manager.ui.tools
 
-import android.media.ExifInterface
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.exifinterface.media.ExifInterface
 import com.mochi.manager.data.ImgFormat
 import com.mochi.manager.data.ImgTools
 import kotlinx.coroutines.launch

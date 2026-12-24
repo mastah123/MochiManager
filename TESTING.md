@@ -480,3 +480,9 @@ Note Editor (0.18.0)
 - [ ] PDF Tools > PDF to images: pick a PDF, pages and count shown, Convert pages; pictures in Pictures/MochiManager/PDF/<name>.
 - [ ] Image Editor: pick a photo, drag corners, try 1:1 and 16:9, Turn, Flip, Save a copy; result matches the preview.
 - [ ] Photo Details: pick a phone photo: location warning and camera details; Remove details: the copy in Pictures/MochiManager/Clean shows no location when inspected again.
+
+## 0.41.1 Photo Stitch fixes
+- [ ] Menu shows "Photo Stitch"; the tab is named the same.
+- [ ] The Vertical/Horizontal stitch bar is fully above the system navigation buttons.
+- [ ] Editor: no scissors buttons; tapping a picture shows crop handles, tapping again hides them; floating Back + Save bar above navigation.
+- [ ] In dark theme the text on Photo Stitch, Network Tools, Sender, Image Converter, PDF Tools, Image Editor and Photo Details is readable.

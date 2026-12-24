@@ -63,6 +63,7 @@ import com.mochi.manager.ui.net.SenderIncomingDialog
 import com.mochi.manager.ui.net.SenderScreen
 import com.mochi.manager.ui.stitch.StitchScreen
 import com.mochi.manager.ui.tools.ExifScreen
+import com.mochi.manager.ui.tools.Tinted
 import com.mochi.manager.ui.tools.ImgConvertScreen
 import com.mochi.manager.ui.tools.ImgEditScreen
 import com.mochi.manager.ui.tools.PdfToolsScreen
@@ -892,19 +893,19 @@ fun MochiApp(
                 } else if (tab != null && tab.rootPath == SpecialRoots.WEBDAV) {
                     ServerScreen(kind = "webdav", title = "WebDAV", hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath == SpecialRoots.IMGCONVERT) {
-                    ImgConvertScreen()
+                    Tinted { ImgConvertScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.PDFTOOL) {
-                    PdfToolsScreen()
+                    Tinted { PdfToolsScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.IMGEDIT) {
-                    ImgEditScreen()
+                    Tinted { ImgEditScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.EXIFTOOL) {
-                    ExifScreen()
+                    Tinted { ExifScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.STITCH) {
-                    StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess)
+                    Tinted { StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {
-                    SenderScreen()
+                    Tinted { SenderScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.NETTOOLS) {
-                    NetToolsScreen(active = currentTab?.rootPath == SpecialRoots.NETTOOLS)
+                    Tinted { NetToolsScreen(active = currentTab?.rootPath == SpecialRoots.NETTOOLS) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.FTPCLIENT) {
                     FtpClientScreen(hasAccess = hasAccess)
                 } else if (tab != null && tab.rootPath.startsWith(SpecialRoots.ZIP_PREFIX)) {

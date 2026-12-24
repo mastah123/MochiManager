@@ -3,6 +3,7 @@ package com.mochi.manager.ui.stitch
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -54,7 +55,7 @@ fun rememberStitchBitmap(item: StitchItem, minSide: Int): ImageBitmap? {
  */
 @Composable
 fun StitchCropImage(
-    item: StitchItem, crop: StitchCrop, horizontal: Boolean, thickness: Dp, cropping: Boolean, onCrop: (StitchCrop) -> Unit,
+    item: StitchItem, crop: StitchCrop, horizontal: Boolean, thickness: Dp, cropping: Boolean, onTap: () -> Unit, onCrop: (StitchCrop) -> Unit,
 ) {
     val full = if (horizontal) thickness * item.ratio else thickness / item.ratio
     val visible = if (cropping) full else full * (crop.end - crop.start)
@@ -67,7 +68,7 @@ fun StitchCropImage(
     val primary = MaterialTheme.colorScheme.primary
     val bmp = rememberStitchBitmap(item, 900)
 
-    Box(Modifier.size(boxW, boxH).clipToBounds().then(if (cropping) Modifier.border(2.dp, primary) else Modifier)) {
+    Box(Modifier.size(boxW, boxH).clipToBounds().clickable(onClick = onTap).then(if (cropping) Modifier.border(2.dp, primary) else Modifier)) {
         if (bmp != null) {
             Image(
                 bitmap = bmp, contentDescription = item.name, contentScale = ContentScale.FillBounds,

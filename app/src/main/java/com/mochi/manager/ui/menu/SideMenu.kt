@@ -225,7 +225,7 @@ private fun MenuContent(
         SubRow("Logger", onClick = onOpenLogger)
         SubRow("View on PC", onClick = onOpenPc)
         SubRow("Note Editor", onClick = onOpenNotes)
-        SubRow("Stitch", onClick = { onOpenNet("special:stitch", "Stitch") })
+        SubRow("Photo Stitch", onClick = { onOpenNet("special:stitch", "Photo Stitch") })
         SubRow("Image Converter", onClick = { onOpenNet("special:imgconvert", "Image Converter") })
         SubRow("PDF Tools", onClick = { onOpenNet("special:pdftool", "PDF Tools") })
         SubRow("Image Editor", onClick = { onOpenNet("special:imgedit", "Image Editor") })
