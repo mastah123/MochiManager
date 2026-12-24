@@ -43,11 +43,13 @@ fun SubnetTool() {
     if (rows == null) {
         Text("Not a valid address.", color = MaterialTheme.colorScheme.error)
     } else {
+        com.mochi.manager.ui.tools.ToolCard {
         rows.forEach { (k, v) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(k, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(v, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                Text(k, color = MaterialTheme.colorScheme.outline)
+                Text(v, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
             }
+        }
         }
     }
 }

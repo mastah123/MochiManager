@@ -1,5 +1,7 @@
 package com.mochi.manager.ui.tools
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Image
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -54,15 +56,10 @@ fun ImgConvertScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyLi
         list.forEach { if (it !in uris) uris.add(it) }
     }
 
-    Column(
-        modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { picker.launch(arrayOf("image/*")) }, enabled = !busy) { Text("Add images") }
-            OutlinedButton(onClick = { uris.clear(); result = "" }, enabled = uris.isNotEmpty() && !busy) { Text("Clear") }
-        }
-        if (uris.isEmpty()) Text("Pick the images to convert or shrink.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    ToolPage(modifier) {
+        PickRow("Images", if (uris.isEmpty()) null else "${uris.size} chosen", Icons.Filled.Image, enabled = !busy) { picker.launch(arrayOf("image/*")) }
+        if (uris.isEmpty()) Hint("Pick the images to convert or shrink.")
+        if (uris.isNotEmpty()) ToolCard("${uris.size} image${if (uris.size == 1) "" else "s"}") {
         uris.toList().forEach { u ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 UriThumb(u)
@@ -74,17 +71,22 @@ fun ImgConvertScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyLi
                 TextButton(onClick = { uris.remove(u) }, enabled = !busy) { Text("Remove") }
             }
         }
-        Text("Format", style = MaterialTheme.typography.titleSmall)
+        TextButton(onClick = { uris.clear(); result = "" }, enabled = !busy) { Text("Clear all") }
+        }
+        ToolCard("Format") {
         ChipRow(ImgFormat.values().toList(), format, { it.label }, !busy) { format = it }
         if (format != ImgFormat.PNG) {
-            Text("Quality: ${quality.toInt()}%  (lower = smaller file)", style = MaterialTheme.typography.titleSmall)
+            Text("Quality: ${quality.toInt()}%  (lower = smaller file)", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
             Slider(value = quality, onValueChange = { quality = it }, valueRange = 10f..100f, enabled = !busy)
         } else {
-            Text("PNG keeps full quality, so the file may stay big.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Hint("PNG keeps full quality, so the file may stay big.")
         }
-        Text("Size", style = MaterialTheme.typography.titleSmall)
+        }
+        ToolCard("Size") {
         ChipRow(resizeOptions.map { it.first }, resize, { v -> resizeOptions.first { it.first == v }.second }, !busy) { resize = it }
+        }
         Button(
+            modifier = Modifier.fillMaxWidth(),
             enabled = uris.isNotEmpty() && !busy,
             onClick = {
                 val list = uris.toList()
@@ -124,8 +126,7 @@ fun ImgConvertScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyLi
                 }
             },
         ) { Text(if (busy) "Working ..." else "Convert") }
-        if (progress.isNotEmpty()) Text(progress, fontSize = 13.sp)
-        if (result.isNotEmpty()) Text(result, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(8.dp))
+        if (progress.isNotEmpty()) Hint(progress)
+        if (result.isNotEmpty()) ToolCard { Text(result, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary) }
     }
 }

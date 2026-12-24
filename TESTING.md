@@ -510,3 +510,9 @@ Note Editor (0.18.0)
 - [ ] Rotate turns left, Mirror flips, the dial ruler straightens (-45 to 45), tapping the angle resets it.
 - [ ] Reset restores everything; Cancel closes without saving.
 - [ ] Done saves a copy in Pictures/MochiManager/Edited and closes the editor.
+
+## 0.42.3
+- [ ] Batch Rename, Checksum, Shredder, Folder Compare, PDF Tools, Network Tools and Sender show cards on the theme background in light and dark themes.
+- [ ] Tapping a Folder / File row opens the chooser and shows the chosen path.
+- [ ] Nothing is black-on-dark; buttons fill the card width.
+- [ ] Image viewer > More > Convert / compress, Convert to PDF and Remove location info look the same.

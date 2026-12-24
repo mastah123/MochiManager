@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -125,15 +128,10 @@ fun ExifScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyList()) 
         list.forEach { if (it !in uris) uris.add(it) }
         if (current == null && uris.isNotEmpty()) { current = uris.first(); info = readInfo(ctx, uris.first()) }
     }
-    Column(
-        modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { picker.launch(arrayOf("image/*")) }, enabled = !busy) { Text("Add pictures") }
-            OutlinedButton(onClick = { uris.clear(); current = null; info = null; result = "" }, enabled = uris.isNotEmpty() && !busy) { Text("Clear") }
-        }
-        if (uris.isEmpty()) Text("Pick pictures to see their hidden camera and location details. Tap one to inspect it.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    ToolPage(modifier) {
+        PickRow("Pictures", if (uris.isEmpty()) null else "${uris.size} chosen", Icons.Filled.Image, enabled = !busy) { picker.launch(arrayOf("image/*")) }
+        if (uris.isEmpty()) Hint("Pick pictures to see their hidden camera and location details. Tap one to inspect it.")
+        if (uris.size > 1) ToolCard("Pictures (tap one to inspect)") {
         uris.toList().forEach { u ->
             Row(
                 Modifier.fillMaxWidth().clickable { current = u; info = readInfo(ctx, u) },
@@ -141,26 +139,28 @@ fun ExifScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyList()) 
             ) {
                 UriThumb(u)
                 Spacer(Modifier.width(10.dp))
-                Text(ImgTools.nameOf(ctx, u), Modifier.weight(1f), maxLines = 1, color = if (u == current) MaterialTheme.colorScheme.primary else Color.Unspecified)
+                Text(ImgTools.nameOf(ctx, u), Modifier.weight(1f), maxLines = 1, color = if (u == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
             }
         }
+        TextButton(onClick = { uris.clear(); current = null; info = null; result = "" }, enabled = !busy) { Text("Clear all") }
+        }
         val i = info
-        if (current != null) {
-            if (i == null) Text("No readable details in this picture.", fontSize = 13.sp)
+        if (current != null) ToolCard("Details") {
+            if (i == null) Text("No readable details in this picture.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
             else {
                 if (i.place != null) Text("Contains a location: ${i.place}", color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
                 else Text("No location stored.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (i.rows.isEmpty()) Text("No other details.", fontSize = 13.sp)
+                if (i.rows.isEmpty()) Text("No other details.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
                 i.rows.forEach { (k, v) ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(k, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(v, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                        Text(v, fontSize = 13.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }
         }
         if (uris.isNotEmpty()) {
-            Button(enabled = !busy, onClick = {
+            Button(modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
                 val list = uris.toList()
                 busy = true
                 result = "Working ..."
@@ -181,8 +181,8 @@ fun ExifScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyList()) 
                     ImgTools.toast(ctx, "Clean copies saved")
                 }
             }) { Text("Remove details from ${uris.size} picture${if (uris.size == 1) "" else "s"} (save copies)") }
-            Text("Your originals are not changed.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Hint("Your originals are not changed.")
         }
-        if (result.isNotEmpty()) Text(result, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+        if (result.isNotEmpty()) ToolCard { Text(result, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary) }
     }
 }

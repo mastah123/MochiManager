@@ -1,5 +1,8 @@
 package com.mochi.manager.ui.tools
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.PictureAsPdf
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -48,7 +51,7 @@ import java.util.Locale
 @Composable
 fun PdfToolsScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyList()) {
     var tab by remember { mutableStateOf(0) }
-    Column(modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    ToolPage(modifier) {
         if (initial.isEmpty()) ChipRow(listOf(0, 1), tab, { if (it == 0) "Images to PDF" else "PDF to images" }) { tab = it }
         if (tab == 0) ImagesToPdf(initial) else PdfToImages()
     }
@@ -64,11 +67,9 @@ private fun ImagesToPdf(initial: List<Uri>) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { list ->
         list.forEach { if (it !in uris) uris.add(it) }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = { picker.launch(arrayOf("image/*")) }, enabled = !busy) { Text("Add images") }
-        OutlinedButton(onClick = { uris.clear(); result = "" }, enabled = uris.isNotEmpty() && !busy) { Text("Clear") }
-    }
-    if (uris.isEmpty()) Text("Pick pictures. They become pages in the order shown.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    PickRow("Pictures", if (uris.isEmpty()) null else "${uris.size} chosen", Icons.Filled.Image, enabled = !busy) { picker.launch(arrayOf("image/*")) }
+    if (uris.isEmpty()) Hint("Pick pictures. They become pages in the order shown.")
+    if (uris.isNotEmpty()) ToolCard("Pages") {
     uris.toList().forEachIndexed { i, u ->
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("${i + 1}", Modifier.width(24.dp))
@@ -80,9 +81,12 @@ private fun ImagesToPdf(initial: List<Uri>) {
             TextButton(onClick = { uris.remove(u) }, enabled = !busy) { Text("X") }
         }
     }
-    Text("Page size", style = MaterialTheme.typography.titleSmall)
+    TextButton(onClick = { uris.clear(); result = "" }, enabled = !busy) { Text("Clear all") }
+    }
+    ToolCard("Page size") {
     ChipRow(listOf(false, true), a4, { if (it) "A4 with margins" else "Same as the picture" }, !busy) { a4 = it }
-    Button(enabled = uris.isNotEmpty() && !busy, onClick = {
+    }
+    Button(modifier = Modifier.fillMaxWidth(), enabled = uris.isNotEmpty() && !busy, onClick = {
         val list = uris.toList()
         val useA4 = a4
         busy = true
@@ -131,7 +135,7 @@ private fun ImagesToPdf(initial: List<Uri>) {
             }
         }
     }) { Text("Create PDF") }
-    if (result.isNotEmpty()) Text(result, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+    if (result.isNotEmpty()) ToolCard { Text(result, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary) }
 }
 
 @Composable
@@ -155,15 +159,16 @@ private fun PdfToImages() {
             }
         }
     }
-    Button(onClick = { picker.launch(arrayOf("application/pdf")) }, enabled = !busy) { Text("Choose PDF") }
     val u = uri
-    if (u != null) Text("${ImgTools.nameOf(ctx, u)}   $pages page${if (pages == 1) "" else "s"}", fontSize = 14.sp)
-    else Text("Pick a PDF to turn every page into a picture.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text("Sharpness", style = MaterialTheme.typography.titleSmall)
+    PickRow("PDF file", u?.let { "${ImgTools.nameOf(ctx, it)}   $pages page${if (pages == 1) "" else "s"}" }, Icons.Filled.PictureAsPdf, enabled = !busy) { picker.launch(arrayOf("application/pdf")) }
+    if (u == null) Hint("Pick a PDF to turn every page into a picture.")
+    ToolCard("Sharpness") {
     ChipRow(listOf(1080, 1600, 2400), width, { "$it px wide" }, !busy) { width = it }
-    Text("Format", style = MaterialTheme.typography.titleSmall)
+    }
+    ToolCard("Format") {
     ChipRow(listOf(ImgFormat.PNG, ImgFormat.JPG), format, { it.label }, !busy) { format = it }
-    Button(enabled = u != null && pages > 0 && !busy, onClick = {
+    }
+    Button(modifier = Modifier.fillMaxWidth(), enabled = u != null && pages > 0 && !busy, onClick = {
         val src = u ?: return@Button
         val w = width
         val fmt = format
@@ -201,5 +206,5 @@ private fun PdfToImages() {
             }
         }
     }) { Text("Convert pages") }
-    if (result.isNotEmpty()) Text(result, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+    if (result.isNotEmpty()) ToolCard { Text(result, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary) }
 }

@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -87,13 +91,10 @@ fun BatchRenameScreen(modifier: Modifier = Modifier) {
     if (picking) PathPicker("Choose the folder", pickFolders = true, pickFiles = false, multi = false, onDismiss = { picking = false }) {
         picking = false; load(File(it.first()))
     }
-    Column(modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = { picking = true }) { Text("Choose folder") }
-            Text(folder?.path ?: "No folder yet", fontSize = 12.sp, color = dim, modifier = Modifier.weight(1f))
-        }
+    ToolPage(modifier) {
+        PickRow("Folder", folder?.path, Icons.Filled.Folder) { picking = true }
         if (folder != null) {
-            Text("Rules (all optional)", style = MaterialTheme.typography.titleSmall)
+            ToolCard("Rules (all optional)") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(find, { find = it }, label = { Text("Find") }, singleLine = true, modifier = Modifier.weight(1f))
                 OutlinedTextField(repl, { repl = it }, label = { Text("Replace with") }, singleLine = true, modifier = Modifier.weight(1f))
@@ -108,8 +109,10 @@ fun BatchRenameScreen(modifier: Modifier = Modifier) {
                 OutlinedTextField(digits, { digits = it.filter(Char::isDigit).take(1) }, label = { Text("Digits") }, singleLine = true, modifier = Modifier.weight(1f))
             }
             ChipRow(FileTools.Case.values().toList(), case, { it.label }) { case = it }
+            }
+            ToolCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Files (${chosen.size} of ${files.size} ticked)", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text("Files (${chosen.size} of ${files.size} ticked)", fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 TextButton(onClick = { off.clear() }) { Text("All") }
                 TextButton(onClick = { off.clear(); off.addAll(files.map { it.path }) }) { Text("None") }
             }
@@ -128,8 +131,9 @@ fun BatchRenameScreen(modifier: Modifier = Modifier) {
                     }
                 }
             }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(enabled = changes > 0 && problems == 0, onClick = {
+                Button(modifier = Modifier.weight(1f), enabled = changes > 0 && problems == 0, onClick = {
                     val done = ArrayList<Pair<File, File>>()
                     var failed = 0
                     // Two steps so names can swap or shift without clashing.
@@ -146,7 +150,7 @@ fun BatchRenameScreen(modifier: Modifier = Modifier) {
                     result = "Renamed ${done.size} file${if (done.size == 1) "" else "s"}" + if (failed > 0) ", $failed failed" else ""
                     Toast.makeText(ctx, "Renamed ${done.size}", Toast.LENGTH_SHORT).show()
                 }) { Text("Rename $changes") }
-                OutlinedButton(enabled = undo.isNotEmpty(), onClick = {
+                OutlinedButton(modifier = Modifier.weight(1f), enabled = undo.isNotEmpty(), onClick = {
                     var n = 0
                     undo.forEach { (now, orig) -> if (now.exists() && !orig.exists() && now.renameTo(orig)) n++ }
                     undo = emptyList()
@@ -186,15 +190,13 @@ fun ChecksumScreen(modifier: Modifier = Modifier) {
         if (picking == 1) { a = f; hashA = null; compute(f, 1) } else { b = f; hashB = null; compute(f, 2) }
         picking = 0
     }
-    Column(modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { picking = 1 }) { Text("Choose file") }
-            OutlinedButton(onClick = { picking = 2 }, enabled = a != null) { Text("Compare with another file") }
-        }
-        if (busy.isNotEmpty()) Text(busy, fontSize = 13.sp)
+    ToolPage(modifier) {
+        PickRow("File", a?.path, Icons.Filled.InsertDriveFile) { picking = 1 }
+        PickRow("Compare with another file (optional)", b?.path, Icons.Filled.InsertDriveFile, enabled = a != null) { picking = 2 }
+        if (busy.isNotEmpty()) Hint(busy)
         @Composable fun block(f: File?, h: Map<String, String>?) {
             if (f == null || h == null) return
-            Text("${f.name}  (${ImgTools.fmt(f.length())})", style = MaterialTheme.typography.titleSmall)
+            ToolCard("${f.name}  (${ImgTools.fmt(f.length())})") {
             h.forEach { (k, v) ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -204,6 +206,7 @@ fun ChecksumScreen(modifier: Modifier = Modifier) {
                     TextButton(onClick = { copyText(ctx, k, v) }) { Text("Copy") }
                 }
             }
+            }
         }
         block(a, hashA)
         block(b, hashB)
@@ -211,9 +214,9 @@ fun ChecksumScreen(modifier: Modifier = Modifier) {
         val hb = hashB
         if (ha != null && hb != null) {
             val same = ha["SHA-256"] == hb["SHA-256"]
-            Text(if (same) "The two files are identical." else "The two files are different.", color = if (same) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+            ToolCard { Text(if (same) "The two files are identical." else "The two files are different.", color = if (same) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error) }
         }
-        if (ha != null) {
+        if (ha != null) ToolCard("Check against a checksum") {
             OutlinedTextField(expected, { expected = it.trim().lowercase() }, label = { Text("Paste a checksum to check") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             if (expected.isNotEmpty()) {
                 val hit = ha.entries.firstOrNull { it.value == expected }
@@ -274,22 +277,24 @@ fun ShredderScreen(modifier: Modifier = Modifier) {
         },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
     )
-    Column(modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Overwrites files with random data before deleting them.", fontSize = 13.sp, color = dim)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { picking = true }, enabled = !busy) { Text("Choose") }
-            OutlinedButton(onClick = { items.clear() }, enabled = items.isNotEmpty() && !busy) { Text("Clear list") }
+    ToolPage(modifier) {
+        Hint("Overwrites files with random data before deleting them.")
+        PickRow("Files or folders to destroy", if (items.isEmpty()) null else "${items.size} chosen", Icons.Filled.Folder, enabled = !busy) { picking = true }
+        if (items.isNotEmpty()) ToolCard(if (total == 1) "1 file selected" else "$total files selected") {
+            items.toList().forEach { Text(it, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface) }
+            TextButton(onClick = { items.clear() }, enabled = !busy) { Text("Clear list") }
         }
-        items.toList().forEach { Text(it, fontSize = 12.sp, fontFamily = FontFamily.Monospace) }
-        if (items.isNotEmpty()) Text("$total file${if (total == 1) "" else "s"} selected", style = MaterialTheme.typography.titleSmall)
-        Text("Overwrite passes", style = MaterialTheme.typography.titleSmall)
-        ChipRow(listOf(1, 3, 7), passes, { "$it" }, !busy) { passes = it }
-        Button(enabled = items.isNotEmpty() && !busy, onClick = { confirm = true }) { Text("Destroy files") }
-        if (status.isNotEmpty()) Text(status, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
-        Text(
+        ToolCard("Overwrite passes") {
+            ChipRow(listOf(1, 3, 7), passes, { "$it" }, !busy) { passes = it }
+            Button(
+                modifier = Modifier.fillMaxWidth(), enabled = items.isNotEmpty() && !busy, onClick = { confirm = true },
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+            ) { Text("Destroy files") }
+            if (status.isNotEmpty()) Text(status, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+        }
+        Hint(
             "Honest limit: phones store data on flash memory, which can keep old copies in places an app can't reach. " +
                 "This stops casual recovery tools, but it is not a guarantee against a lab. A factory reset with encryption is stronger.",
-            fontSize = 12.sp, color = dim,
         )
     }
 }
@@ -344,20 +349,15 @@ fun FolderSyncScreen(modifier: Modifier = Modifier) {
             dismissButton = { TextButton(onClick = { pending = 0 }) { Text("Cancel") } },
         )
     }
-    Column(modifier.fillMaxSize().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { picking = 1 }, enabled = !busy) { Text("Folder A") }
-            Text(a?.path ?: "not chosen", fontSize = 12.sp, color = dim, modifier = Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { picking = 2 }, enabled = !busy) { Text("Folder B") }
-            Text(b?.path ?: "not chosen", fontSize = 12.sp, color = dim, modifier = Modifier.weight(1f))
-        }
+    ToolPage(modifier) {
+        PickRow("Folder A", a?.path, Icons.Filled.Folder, enabled = !busy) { picking = 1 }
+        PickRow("Folder B", b?.path, Icons.Filled.Folder, enabled = !busy) { picking = 2 }
+        ToolCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = deep, onCheckedChange = { deep = it })
-            Text("Compare contents (slower, ignores dates)", fontSize = 13.sp)
+            Text("Compare contents (slower, ignores dates)", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
         }
-        Button(enabled = a != null && b != null && !busy, onClick = {
+        Button(modifier = Modifier.fillMaxWidth(), enabled = a != null && b != null && !busy, onClick = {
             busy = true; status = "Comparing ..."
             val fa = a!!; val fb = b!!; val dp = deep
             ImgTools.scope.launch {
@@ -367,8 +367,9 @@ fun FolderSyncScreen(modifier: Modifier = Modifier) {
             }
         }) { Text("Compare") }
         if (status.isNotEmpty()) Text(status, fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
-        if (d != null) {
-            Text("Same: ${d.same}   Different: ${d.different.size}   Only in A: ${d.onlyA.size}   Only in B: ${d.onlyB.size}", style = MaterialTheme.typography.titleSmall)
+        }
+        if (d != null) ToolCard("Result") {
+            Text("Same: ${d.same}   Different: ${d.different.size}   Only in A: ${d.onlyA.size}   Only in B: ${d.onlyB.size}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
             @Composable fun list(title: String, rels: List<String>) {
                 if (rels.isEmpty()) return
                 Text("$title (${rels.size})", fontSize = 13.sp, color = dim)
@@ -382,11 +383,11 @@ fun FolderSyncScreen(modifier: Modifier = Modifier) {
             else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = removeExtra, onCheckedChange = { removeExtra = it })
-                    Text("Also delete files that only exist in the destination", fontSize = 13.sp)
+                    Text("Also delete files that only exist in the destination", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = !busy, onClick = { pending = 1 }) { Text("Copy A to B") }
-                    Button(enabled = !busy, onClick = { pending = 2 }) { Text("Copy B to A") }
+                    Button(modifier = Modifier.weight(1f), enabled = !busy, onClick = { pending = 1 }) { Text("Copy A to B") }
+                    Button(modifier = Modifier.weight(1f), enabled = !busy, onClick = { pending = 2 }) { Text("Copy B to A") }
                 }
                 Text("Different files are replaced by the copy from the source side. Empty folders are ignored.", fontSize = 12.sp, color = dim)
             }

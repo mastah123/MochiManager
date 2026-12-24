@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.42.3]
+### Changed
+- All the newer tool pages now look like the rest of the app: theme background, rounded cards with titles, tidy folder/file pickers, full-width action buttons and theme text colours.
+- Restyled: Batch Rename, Checksum, Shredder, Folder Compare, PDF Tools, Image converter, Photo details, Network Tools (list, tool pages, output box, Subnet) and Sender.
+
 ## [0.42.2]
 ### Changed
 - The image editor now looks like the gallery editor: full-screen dark page, crop frame with corner and edge handles and a grid, aspect bar (Custom, Original, 1:1, 4:3, 3:4, 16:9, 9:16), Rotate, Mirror, straighten dial with ruler, and Cancel / Reset / Done.

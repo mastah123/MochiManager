@@ -105,27 +105,27 @@ fun NetToolsScreen(active: Boolean, modifier: Modifier = Modifier) {
     BackHandler(enabled = active && open != null) { open = null }
     val def = tools.firstOrNull { it.id == open }
     if (def == null) {
-        LazyColumn(modifier.fillMaxSize().navigationBarsPadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             itemsIndexed(tools) { _, t ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
-                        .clickable { open = t.id }.padding(14.dp),
+                        .clickable { open = t.id }.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(t.icon, null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(t.icon, null, tint = com.mochi.manager.ui.theme.LocalMochi.current.accent)
                     Spacer(Modifier.width(14.dp))
                     Column {
-                        Text(t.name, style = MaterialTheme.typography.titleMedium)
-                        Text(t.about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(t.name, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text(t.about, fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
                     }
                 }
             }
         }
         return
     }
-    Column(modifier.fillMaxSize().navigationBarsPadding().padding(12.dp)) {
-        Text(def.name, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(8.dp))
+    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding().padding(16.dp)) {
+        Text(def.name, fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+        Spacer(Modifier.height(12.dp))
         when (def.id) {
             "trace" -> HostTool("Host or IP", "google.com", "Trace") { h, run -> run.start { e, a -> NetTools.traceroute(h, a, e) } }
             "dns" -> HostTool("Name or IP", "google.com", "Look up") { h, run -> run.start { e, _ -> NetTools.dns(h, e) } }
@@ -146,20 +146,20 @@ fun NetToolsScreen(active: Boolean, modifier: Modifier = Modifier) {
 fun Output(lines: List<String>, modifier: Modifier = Modifier) {
     val scroll = rememberScrollState()
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(scroll).padding(10.dp),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
+            .verticalScroll(scroll).padding(14.dp),
     ) {
         if (lines.isEmpty()) Text("Nothing yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-        lines.forEach { Text(it, fontFamily = FontFamily.Monospace, fontSize = 12.sp) }
+        lines.forEach { Text(it, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface) }
     }
 }
 
 @Composable
 fun RunButton(label: String, run: ToolRun, enabled: Boolean = true, onGo: () -> Unit) {
     if (run.running) {
-        OutlinedButton(onClick = { run.stop() }) { Text("Stop") }
+        OutlinedButton(onClick = { run.stop() }, modifier = Modifier.fillMaxWidth()) { Text("Stop") }
     } else {
-        Button(onClick = onGo, enabled = enabled) { Text(label) }
+        Button(onClick = onGo, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(label) }
     }
 }
 
