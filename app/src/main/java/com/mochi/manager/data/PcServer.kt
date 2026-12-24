@@ -44,13 +44,30 @@ object PcServer {
     private val random = SecureRandom()
     private val fails = ConcurrentHashMap<String, LongArray>() // ip -> [count, lockedUntil]
 
-    fun localIp(): String? {
+    /** How likely an interface is the one other devices on your Wi-Fi/hotspot can reach. */
+    private fun score(name: String): Int = when {
+        name.startsWith("wlan") || name.startsWith("swlan") || name.startsWith("ap") || name.startsWith("softap") -> 100
+        name.startsWith("eth") || name.startsWith("rndis") || name.startsWith("ncm") || name.startsWith("usb") -> 80
+        name.startsWith("p2p") -> 40
+        listOf("rmnet", "ccmni", "pdp", "ppp", "tun", "dummy", "v4-", "clat", "rev_", "tap", "sit", "ip6", "vpn", "wg").any { name.startsWith(it) } -> 0
+        else -> 20
+    }
+
+    /** Every private IPv4 address of this phone as (interface name, address), best guess first. */
+    fun allIps(): List<Pair<String, String>> {
         val all = try { NetworkInterface.getNetworkInterfaces()?.toList().orEmpty() } catch (_: Exception) { emptyList() }
-        val candidates = all.filter { it.isUp && !it.isLoopback }
-            .flatMap { it.inetAddresses.toList() }
-            .filterIsInstance<Inet4Address>()
-            .filter { it.isSiteLocalAddress }
-        return candidates.firstOrNull()?.hostAddress
+        return all.filter { it.isUp && !it.isLoopback }
+            .flatMap { ni -> ni.inetAddresses.toList().filterIsInstance<Inet4Address>().filter { it.isSiteLocalAddress }.map { ni.name to it.hostAddress!! } }
+            .sortedByDescending { score(it.first) }
+    }
+
+    /**
+     * The phone's Wi-Fi address. Mobile data also has a private 10.x address on most phones,
+     * so the interface name decides, not just "private".
+     */
+    fun localIp(): String? {
+        val list = allIps()
+        return (list.firstOrNull { score(it.first) > 0 } ?: list.firstOrNull())?.second
     }
 
     @Synchronized

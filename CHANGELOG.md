@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.39.2]
+### Fixed
+- View on PC (and FTP, HTTP, WebDAV, Sender, LAN scan) could show the wrong address: mobile data also has a private 10.x address, and the first one found was used. The Wi-Fi/hotspot interface is now preferred.
+### Added
+- View on PC lists other addresses to try if the first one does not load.
+
 ## [0.39.1]
 ### Changed
 - Cancel on the Paste bar now only hides the bar. Copied and cut items stay on the clipboard (swipe left to see them and paste) until you Clear them or close the app.

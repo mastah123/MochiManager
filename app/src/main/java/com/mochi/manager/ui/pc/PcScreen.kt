@@ -61,6 +61,11 @@ fun PcScreen(roots: List<String>, modifier: Modifier = Modifier) {
             ) {
                 Text("Type this in the computer's browser", fontSize = 13.sp, color = MaterialTheme.colorScheme.outline)
                 SelectionContainer { Text(PcServer.address, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = accent) }
+                val port = PcServer.address.substringAfterLast(':')
+                val others = PcServer.allIps().map { it.second }.filter { !PcServer.address.contains(it) }
+                if (others.isNotEmpty()) {
+                    Text("Not loading? Try " + others.joinToString(" or ") { "http://$it:$port" }, fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
+                }
                 Text("Then enter this PIN", fontSize = 13.sp, color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(top = 8.dp))
                 Text(PcServer.pin, fontSize = 40.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, letterSpacing = 8.sp)
             }

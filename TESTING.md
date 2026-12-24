@@ -458,3 +458,9 @@ Note Editor (0.18.0)
 - [ ] Copy a file, tap Cancel on the Paste bar: the bar goes away but swiping left from the right edge still shows the item.
 - [ ] Paste from that panel works; Clear All empties it; a new Copy or Cut brings the Paste bar back.
 - [ ] Cancelling the Replace/Skip dialog leaves the item on the clipboard.
+
+## 0.39.2 Wrong address fix
+- [ ] With Wi-Fi AND mobile data on, View on PC shows your Wi-Fi address (same first 3 numbers as your PC, e.g. 192.168.x.x) and the page loads in the PC browser.
+- [ ] "Not loading? Try ..." appears only when the phone has more than one private address.
+- [ ] FTP Server, HTTP Server and WebDAV show the same Wi-Fi address and connect from the PC.
+- [ ] If it still fails: phone and PC must be on the same Wi-Fi (not guest/isolated), VPN and Private DNS don't matter, but router "AP/client isolation" blocks it.
