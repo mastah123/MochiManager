@@ -536,3 +536,10 @@ Note Editor (0.18.0)
 - [ ] Big and Old Files: search with a size, type and age filter; results sort Largest or Oldest; remove ticked follows the Recycle Bin switch.
 - [ ] Duplicate Files: copy a file somewhere, scan; the pair shows as a group with the older one kept; Remove works.
 - [ ] Storage Map: blocks fill the box, tap a folder block to enter, Up goes back, the list below matches.
+
+## 0.45.0
+- [ ] Select a 7z, rar or tar.gz file: Extract appears and makes a folder next to it. A RAR5 file says it can't be opened yet.
+- [ ] Compress with a password makes a zip; extracting it asks for the password; a wrong one is refused.
+- [ ] Side menu > App lock: choose a PIN, close and reopen the app: the PIN screen shows. Leave the app 1+ minute and come back: locked again. Fingerprint button works if the phone has one.
+- [ ] Five wrong PINs make you wait before the next try.
+- [ ] Tools > Private Folder: asks for the PIN (or makes one), Hide files moves them out of the gallery, Open / Restore / Delete work. It locks again after half a minute away.

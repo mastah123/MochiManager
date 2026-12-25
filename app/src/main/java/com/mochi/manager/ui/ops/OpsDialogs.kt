@@ -54,6 +54,8 @@ sealed interface OpDialog {
     data class OpenNote(val path: String) : OpDialog
     /** Name prompt for a new zip made from [paths]. */
     data class Zip(val paths: List<String>) : OpDialog
+    /** Password prompt for the archive at [path]. */
+    data class ExtractPassword(val path: String) : OpDialog
     /** Address prompt for the Downloader; [url] may come from the clipboard. */
     data class Download(val url: String) : OpDialog
 }

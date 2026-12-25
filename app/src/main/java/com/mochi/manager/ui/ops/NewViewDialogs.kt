@@ -178,3 +178,57 @@ private fun sortIcon(key: SortKey): ImageVector = when (key) {
     SortKey.SIZE -> Icons.Filled.PieChart
     SortKey.MODIFIED -> Icons.Filled.AccessTime
 }
+
+/** Name and optional password for a new zip. [onConfirm] returns an error to show, or null when it worked. */
+@Composable
+fun ZipDialog(initial: String, onConfirm: (String, String) -> String?, onDismiss: () -> Unit) {
+    var name by remember { mutableStateOf(initial) }
+    var pw by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Compress") },
+        text = {
+            androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it; error = null },
+                    singleLine = true,
+                    isError = error != null,
+                    label = { Text("Name") },
+                    supportingText = error?.let { message -> { Text(message) } },
+                )
+                OutlinedTextField(
+                    value = pw,
+                    onValueChange = { pw = it },
+                    singleLine = true,
+                    label = { Text("Password (optional)") },
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { error = onConfirm(name, pw) }) { Text("OK") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/** Asks for the password of a locked archive. */
+@Composable
+fun PasswordDialog(title: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+    var pw by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                value = pw,
+                onValueChange = { pw = it },
+                singleLine = true,
+                label = { Text("Password") },
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            )
+        },
+        confirmButton = { TextButton(enabled = pw.isNotEmpty(), onClick = { onConfirm(pw) }) { Text("Extract") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}

@@ -1,5 +1,10 @@
 package com.mochi.manager.ui.menu
 
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Lock
+import com.mochi.manager.ui.lock.PinSetupDialog
+import com.mochi.manager.data.LockBio
+import com.mochi.manager.data.Lock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -203,6 +208,7 @@ private fun MenuContent(
     var favoriteOpen by remember { mutableStateOf(false) }
     var toolsOpen by remember { mutableStateOf(false) }
     var networkOpen by remember { mutableStateOf(false) }
+    var pinDialog by remember { mutableStateOf<String?>(null) }
 
     MenuRow(Icons.Filled.Settings, "Settings", tiles[1], onClick = onOpenSettings)
     MenuRow(Icons.Filled.Palette, "Theme", tiles[0], onClick = onOpenTheme)
@@ -240,6 +246,7 @@ private fun MenuContent(
         SubRow("Big and Old Files", onClick = { onOpenNet("special:bigfiles", "Big and Old Files") })
         SubRow("Duplicate Files", onClick = { onOpenNet("special:dupfiles", "Duplicate Files") })
         SubRow("Storage Map", onClick = { onOpenNet("special:treemap", "Storage Map") })
+        SubRow("Private Folder", onClick = { onOpenNet("special:private", "Private Folder") })
         SubRow("Recycle Bin", onClick = onOpenRecycleBin)
     }
     MenuRow(Icons.Filled.Wifi, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })
@@ -256,6 +263,21 @@ private fun MenuContent(
     MenuRow(Icons.Filled.FolderSpecial, "Show icon on folder", tiles[3], toggle = settings.folderIcons, onToggle = settings::updateFolderIcons)
     MenuRow(Icons.Filled.VpnKey, "Root Explorer", tiles[4], toggle = rootExplorer) { rootExplorer = it }
     MenuRow(Icons.Filled.VisibilityOff, "Show hidden files", tiles[2], toggle = settings.showHidden, onToggle = settings::updateShowHidden)
+    MenuRow(
+        Icons.Filled.Lock, "App lock (PIN)", tiles[2], toggle = Lock.enabled,
+        onToggle = { on -> if (!on) Lock.enable(false) else if (Lock.pinSet) Lock.enable(true) else pinDialog = "enable" },
+    )
+    if (Lock.enabled) {
+        SubRow("Change PIN", onClick = { pinDialog = "change" })
+        if (LockBio.available(androidx.compose.ui.platform.LocalContext.current)) {
+            MenuRow(Icons.Filled.Fingerprint, "Fingerprint unlock", tiles[2], toggle = Lock.fingerprint, onToggle = Lock::updateFingerprint)
+        }
+    }
+    if (pinDialog != null) PinSetupDialog(
+        verifyFirst = pinDialog == "change",
+        onDone = { Lock.enable(true); pinDialog = null },
+        onDismiss = { pinDialog = null },
+    )
     MenuRow(Icons.Filled.Storage, "Show folder size", tiles[3], toggle = settings.folderSizes, onToggle = settings::updateFolderSizes)
     MenuRow(Icons.Filled.Image, "Thumbnails", tiles[6], toggle = settings.thumbnails, onToggle = settings::updateThumbnails)
     Spacer(Modifier.height(8.dp))

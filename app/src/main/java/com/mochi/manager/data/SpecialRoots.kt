@@ -34,6 +34,7 @@ object SpecialRoots {
     const val BIGFILES = "special:bigfiles"
     const val DUPFILES = "special:dupfiles"
     const val TREEMAP = "special:treemap"
+    const val PRIVATE = "special:private"
 
     /** A zip being looked at: the path of the zip follows this prefix. */
     const val ZIP_PREFIX = "special:zip:"

@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.45.0]
+### Added
+- Archives: extract 7z, rar (not RAR5), tar, tar.gz, tgz and gz, as well as zip. Locked zips (AES) and locked 7z/rar ask for the password.
+- Compress can set a password (AES-256 zip).
+- App lock: a PIN (4 to 8 digits) with optional fingerprint. It locks when the app opens and after a minute away. Five wrong tries make the next ones wait. Side menu: "App lock (PIN)", Change PIN, Fingerprint unlock.
+- Tools: Private Folder. Hide files from the gallery and other apps, behind the PIN. Restore, open or delete them later.
+- Adds the zip4j, commons-compress, xz and junrar libraries (all work offline).
+- Permission: USE_BIOMETRIC.
+
 ## [0.44.0]
 ### Added
 - Tools: App Manager (installed and system apps, search, sort; open, app info, uninstall, back up APKs to Download/MochiManager/APK, several at once).

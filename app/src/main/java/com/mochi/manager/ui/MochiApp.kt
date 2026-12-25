@@ -13,6 +13,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.FileCopy
 import androidx.compose.material.icons.filled.Search
@@ -83,6 +84,7 @@ import com.mochi.manager.ui.tools.AppManagerScreen
 import com.mochi.manager.ui.tools.BigFilesScreen
 import com.mochi.manager.ui.tools.DupFilesScreen
 import com.mochi.manager.ui.tools.TreeMapScreen
+import com.mochi.manager.ui.tools.PrivateScreen
 import com.mochi.manager.ui.tools.Tinted
 import com.mochi.manager.ui.tools.ImgConvertScreen
 import com.mochi.manager.ui.tools.PdfToolsScreen
@@ -97,6 +99,8 @@ import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.Info
 import com.mochi.manager.ui.net.ServerScreen
 import com.mochi.manager.ui.ops.CreateDialog
+import com.mochi.manager.ui.ops.ZipDialog
+import com.mochi.manager.ui.ops.PasswordDialog
 import com.mochi.manager.ui.ops.NewDialog
 import com.mochi.manager.ui.ops.DownloadDialog
 import com.mochi.manager.ui.ops.OpenNoteDialog
@@ -702,6 +706,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.BIGFILES -> Icons.Filled.Search
                         tab.rootPath == SpecialRoots.DUPFILES -> Icons.Filled.FileCopy
                         tab.rootPath == SpecialRoots.TREEMAP -> Icons.Filled.GridView
+                        tab.rootPath == SpecialRoots.PRIVATE -> Icons.Filled.Security
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -957,6 +962,8 @@ fun MochiApp(
                     Tinted { DupFilesScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.TREEMAP) {
                     Tinted { TreeMapScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.PRIVATE) {
+                    Tinted { PrivateScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.STITCH) {
                     Tinted { StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {
@@ -1098,7 +1105,7 @@ fun MochiApp(
                     selection.ordered().singleOrNull()?.let { FileOpener.open(context, it, chooser = true) }
                 },
                 canExtract = selection.ordered().singleOrNull()
-                    ?.let { File(it).isFile && File(it).extension.equals("zip", true) } == true,
+                    ?.let { File(it).isFile && ZipOps.isArchive(it) } == true,
                 onExtract = {
                     selection.ordered().singleOrNull()?.let { zipPath ->
                         selection.clear()
@@ -1108,7 +1115,8 @@ fun MochiApp(
                         scope.launch {
                             val error = withContext(Dispatchers.IO) { ZipOps.extract(zip, dest) }
                             refreshTick++
-                            toast(error ?: "Extracted to ${dest.name}")
+                            if (error == ZipOps.NEED_PASSWORD) dialog = OpDialog.ExtractPassword(zip.path)
+                            else toast(error ?: "Extracted to ${dest.name}")
                         }
                     }
                 },
@@ -1267,23 +1275,35 @@ fun MochiApp(
                 error
             },
         )
-        is OpDialog.Zip -> CreateDialog(
-            folder = false,
-            title = "Compress",
-            initial = (if (open.paths.size == 1) File(open.paths[0]).nameWithoutExtension else "Archive") + ".zip",
-            hint = null,
+        is OpDialog.ExtractPassword -> PasswordDialog(
+            title = "Password for ${File(open.path).name}",
             onDismiss = { dialog = null },
-            onConfirm = { raw ->
+            onConfirm = { pw ->
+                dialog = null
+                val zip = File(open.path)
+                val dest = ZipOps.freeFolder(zip)
+                toast("Extracting…")
+                scope.launch {
+                    val error = withContext(Dispatchers.IO) { ZipOps.extract(zip, dest, pw) }
+                    refreshTick++
+                    toast(error ?: "Extracted to ${dest.name}")
+                }
+            },
+        )
+        is OpDialog.Zip -> ZipDialog(
+            initial = (if (open.paths.size == 1) File(open.paths[0]).nameWithoutExtension else "Archive") + ".zip",
+            onDismiss = { dialog = null },
+            onConfirm = { raw, pw ->
                 val error = FileOps.validateName(raw.trim())
-                if (error != null) return@CreateDialog error
+                if (error != null) return@ZipDialog error
                 val name = raw.trim().let { if (it.endsWith(".zip", true)) it else "$it.zip" }
                 val target = File(File(open.paths[0]).parentFile, name)
-                if (target.exists()) return@CreateDialog "That name is already used here"
+                if (target.exists()) return@ZipDialog "That name is already used here"
                 dialog = null
                 selection.clear()
                 toast("Compressing…")
                 scope.launch {
-                    val result = withContext(Dispatchers.IO) { ZipOps.compress(open.paths, target) }
+                    val result = withContext(Dispatchers.IO) { ZipOps.compress(open.paths, target, pw.ifEmpty { null }) }
                     refreshTick++
                     toast(result ?: "Created $name")
                 }

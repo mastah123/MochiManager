@@ -1,5 +1,6 @@
 package com.mochi.manager
 
+import androidx.compose.foundation.layout.fillMaxSize
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Environment
@@ -38,6 +39,7 @@ class MainActivity : ComponentActivity() {
         val localRoot = Environment.getExternalStorageDirectory().path
         val tabs = TabsState(TabStore(this), localRoot)
         val settings = AppSettings(this)
+        com.mochi.manager.data.Lock.init(this)
         com.mochi.manager.data.ActionLog.init(filesDir)
         setContent {
             val dark = settings.darkFor(isSystemInDarkTheme())
@@ -48,16 +50,29 @@ class MainActivity : ComponentActivity() {
                 com.mochi.manager.ui.components.LocalFolderSizes provides settings.folderSizes,
               ) {
                 val hasAccess = remember(resumeCount) { FileAccess.hasAccess(this@MainActivity) }
-                MochiApp(
-                    tabs = tabs,
-                    hasAccess = hasAccess,
-                    refreshKey = resumeCount,
-                    settings = settings,
-                    onRequestAccess = { FileAccess.request(this@MainActivity, legacyPermission) },
-                )
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                    MochiApp(
+                        tabs = tabs,
+                        hasAccess = hasAccess,
+                        refreshKey = resumeCount,
+                        settings = settings,
+                        onRequestAccess = { FileAccess.request(this@MainActivity, legacyPermission) },
+                    )
+                    if (com.mochi.manager.data.Lock.locked) com.mochi.manager.ui.lock.LockOverlay()
+                }
               }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        com.mochi.manager.data.Lock.onStart()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        com.mochi.manager.data.Lock.onStop()
     }
 
     override fun onResume() {
