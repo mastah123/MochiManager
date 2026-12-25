@@ -28,6 +28,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import com.mochi.manager.data.FolderSizes
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -149,8 +151,13 @@ fun SelectableFileCell(
                     if (view.detail) {
                         val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
                             .format(Date(item.modified))
+                        val showSizes = LocalFolderSizes.current
+                        val dirSize = produceState<Long?>(null, item.path, item.modified, showSizes) {
+                            value = if (item.isDirectory && showSizes) FolderSizes.get(item.path, item.modified) else null
+                        }.value
                         Text(
-                            if (item.isDirectory) date else FileOps.formatSize(item.size) + "  ·  " + date,
+                            if (item.isDirectory) (if (dirSize != null) FileOps.formatSize(dirSize) + "  ·  " + date else date)
+                            else FileOps.formatSize(item.size) + "  ·  " + date,
                             fontSize = (view.textSp - 4).sp,
                             maxLines = 1,
                             color = MaterialTheme.colorScheme.outline,

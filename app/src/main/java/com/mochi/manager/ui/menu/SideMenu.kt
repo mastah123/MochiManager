@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -235,6 +236,10 @@ private fun MenuContent(
         SubRow("Encrypted Vault", onClick = { onOpenNet("special:vault", "Encrypted Vault") })
         SubRow("Text Tools", onClick = { onOpenNet("special:texttools", "Text Tools") })
         SubRow("Similar Photos", onClick = { onOpenNet("special:similar", "Similar Photos") })
+        SubRow("App Manager", onClick = { onOpenNet("special:apps", "App Manager") })
+        SubRow("Big and Old Files", onClick = { onOpenNet("special:bigfiles", "Big and Old Files") })
+        SubRow("Duplicate Files", onClick = { onOpenNet("special:dupfiles", "Duplicate Files") })
+        SubRow("Storage Map", onClick = { onOpenNet("special:treemap", "Storage Map") })
         SubRow("Recycle Bin", onClick = onOpenRecycleBin)
     }
     MenuRow(Icons.Filled.Wifi, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })
@@ -251,6 +256,7 @@ private fun MenuContent(
     MenuRow(Icons.Filled.FolderSpecial, "Show icon on folder", tiles[3], toggle = settings.folderIcons, onToggle = settings::updateFolderIcons)
     MenuRow(Icons.Filled.VpnKey, "Root Explorer", tiles[4], toggle = rootExplorer) { rootExplorer = it }
     MenuRow(Icons.Filled.VisibilityOff, "Show hidden files", tiles[2], toggle = settings.showHidden, onToggle = settings::updateShowHidden)
+    MenuRow(Icons.Filled.Storage, "Show folder size", tiles[3], toggle = settings.folderSizes, onToggle = settings::updateFolderSizes)
     MenuRow(Icons.Filled.Image, "Thumbnails", tiles[6], toggle = settings.thumbnails, onToggle = settings::updateThumbnails)
     Spacer(Modifier.height(8.dp))
 }

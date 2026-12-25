@@ -1,5 +1,6 @@
 package com.mochi.manager.ui.tools
 
+import java.io.File
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -64,10 +65,12 @@ private fun ImagesToPdf(initial: List<Uri>) {
     var a4 by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { list ->
-        list.forEach { if (it !in uris) uris.add(it) }
+    var picking by remember { mutableStateOf(false) }
+    if (picking) PathPicker("Choose pictures", pickFolders = false, pickFiles = true, multi = true, extensions = IMAGE_EXT, onDismiss = { picking = false }) { list ->
+        list.forEach { val u = Uri.fromFile(File(it)); if (u !in uris) uris.add(u) }
+        picking = false
     }
-    PickRow("Pictures", if (uris.isEmpty()) null else "${uris.size} chosen", Icons.Filled.Image, enabled = !busy) { picker.launch(arrayOf("image/*")) }
+    PickRow("Pictures", if (uris.isEmpty()) null else "${uris.size} chosen", Icons.Filled.Image, enabled = !busy) { picking = true }
     if (uris.isEmpty()) Hint("Pick pictures. They become pages in the order shown.")
     if (uris.isNotEmpty()) ToolCard("Pages") {
     uris.toList().forEachIndexed { i, u ->
@@ -147,7 +150,10 @@ private fun PdfToImages() {
     var format by remember { mutableStateOf(ImgFormat.PNG) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
+    var picking by remember { mutableStateOf(false) }
+    if (picking) PathPicker("Choose a PDF", pickFolders = false, pickFiles = true, multi = false, extensions = setOf("pdf"), onDismiss = { picking = false }) { list ->
+        picking = false
+        val u: Uri? = Uri.fromFile(File(list.first()))
         if (u != null) {
             uri = u
             result = ""
@@ -160,7 +166,7 @@ private fun PdfToImages() {
         }
     }
     val u = uri
-    PickRow("PDF file", u?.let { "${ImgTools.nameOf(ctx, it)}   $pages page${if (pages == 1) "" else "s"}" }, Icons.Filled.PictureAsPdf, enabled = !busy) { picker.launch(arrayOf("application/pdf")) }
+    PickRow("PDF file", u?.let { "${ImgTools.nameOf(ctx, it)}   $pages page${if (pages == 1) "" else "s"}" }, Icons.Filled.PictureAsPdf, enabled = !busy) { picking = true }
     if (u == null) Hint("Pick a PDF to turn every page into a picture.")
     ToolCard("Sharpness") {
     ChipRow(listOf(1080, 1600, 2400), width, { "$it px wide" }, !busy) { width = it }

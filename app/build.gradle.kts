@@ -16,8 +16,8 @@ android {
         applicationId = "com.mochi.manager"
         minSdk = 29
         targetSdk = 34
-        versionCode = 60
-        versionName = "0.43.0"
+        versionCode = 62
+        versionName = "0.44.0"
     }
 
     signingConfigs {

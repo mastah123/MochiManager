@@ -523,3 +523,16 @@ Note Editor (0.18.0)
 - [ ] Encrypted Vault: Lock a file (password twice) creates name.ext.mochi; Unlock restores it. A wrong password says so and leaves nothing behind. "Delete the original" works.
 - [ ] Text Tools: each button changes the text; Undo brings it back; Base64 encode then decode returns the original; Replace all counts matches.
 - [ ] Similar Photos: pick a folder with a copy of a photo; the pair shows as a group with the smaller one ticked; Remove follows the Recycle Bin switch.
+
+## 0.43.1
+- [ ] Folders in a list show a size after a moment (e.g. "1.2 GB  ·  date"); the side menu switch "Show folder size" turns it off.
+- [ ] Image converter, PDF Tools (Images to PDF), Photo details and QR Read open the in-app chooser with picture previews; folders still open, other files are hidden.
+- [ ] PDF Tools > PDF to images shows only PDFs.
+- [ ] Tick several pictures, Select, and they appear in the tool.
+
+## 0.44.0
+- [ ] App Manager lists apps with icons; Installed / System / All, Name / Biggest / Newest and search work.
+- [ ] Tap an app: Open, App info, Back up APK (file appears in Download/MochiManager/APK), Uninstall (system apps are greyed). Tick several and Back up.
+- [ ] Big and Old Files: search with a size, type and age filter; results sort Largest or Oldest; remove ticked follows the Recycle Bin switch.
+- [ ] Duplicate Files: copy a file somewhere, scan; the pair shows as a group with the older one kept; Remove works.
+- [ ] Storage Map: blocks fill the box, tap a folder block to enter, Up goes back, the list below matches.

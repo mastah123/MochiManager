@@ -99,7 +99,10 @@ private fun QrRead() {
     var shown by remember { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf("") }
     var name by remember { mutableStateOf<String?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u: Uri? ->
+    var picking by remember { mutableStateOf(false) }
+    if (picking) PathPicker("Choose a picture", pickFolders = false, pickFiles = true, multi = false, extensions = IMAGE_EXT, onDismiss = { picking = false }) { list ->
+        picking = false
+        val u: Uri? = Uri.fromFile(java.io.File(list.first()))
         if (u != null) {
             name = ImgTools.nameOf(ctx, u)
             shown = null
@@ -118,7 +121,7 @@ private fun QrRead() {
             }
         }
     }
-    PickRow("Picture with a QR code", name, Icons.Filled.Image) { picker.launch(arrayOf("image/*")) }
+    PickRow("Picture with a QR code", name, Icons.Filled.Image) { picking = true }
     if (status.isNotEmpty()) Hint(status)
     val r = shown
     if (r != null) ToolCard("It says") {

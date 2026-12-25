@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
               CompositionLocalProvider(
                 LocalThumbnails provides settings.thumbnails,
                 LocalFolderIcons provides settings.folderIcons,
+                com.mochi.manager.ui.components.LocalFolderSizes provides settings.folderSizes,
               ) {
                 val hasAccess = remember(resumeCount) { FileAccess.hasAccess(this@MainActivity) }
                 MochiApp(

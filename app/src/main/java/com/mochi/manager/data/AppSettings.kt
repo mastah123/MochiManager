@@ -149,6 +149,15 @@ class AppSettings(context: Context) {
     var folderIcons by mutableStateOf(prefs.getBoolean(KEY_FOLDER_ICONS, true))
         private set
 
+    /** Shows the total size on folders in the list. */
+    var folderSizes by mutableStateOf(prefs.getBoolean(KEY_FOLDER_SIZES, true))
+        private set
+
+    fun updateFolderSizes(on: Boolean) {
+        folderSizes = on
+        prefs.edit().putBoolean(KEY_FOLDER_SIZES, on).apply()
+    }
+
     fun updateThumbnails(on: Boolean) {
         thumbnails = on
         prefs.edit().putBoolean(KEY_THUMBS, on).apply()
@@ -226,6 +235,7 @@ class AppSettings(context: Context) {
         const val KEY_HIDDEN_THEMES = "hiddenThemes"
         const val KEY_THUMBS = "thumbnails"
         const val KEY_FOLDER_ICONS = "folderIcons"
+        const val KEY_FOLDER_SIZES = "folderSizes"
         const val KEY_FAVORITES = "favorites"
         const val KEY_SORT = "sortKey"
         const val KEY_ASC = "sortAsc"

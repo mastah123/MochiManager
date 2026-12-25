@@ -4,6 +4,23 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.44.0]
+### Added
+- Tools: App Manager (installed and system apps, search, sort; open, app info, uninstall, back up APKs to Download/MochiManager/APK, several at once).
+- Tools: Big and Old Files (find the biggest or oldest files by size, type and age, remove them).
+- Tools: Duplicate Files (identical files of any type, matched by content, remove extra copies).
+- Tools: Storage Map (coloured blocks by size; tap a folder to go inside).
+- Removing files follows the Recycle Bin switch.
+- Permissions: QUERY_ALL_PACKAGES and REQUEST_DELETE_PACKAGES (for the App Manager).
+### Changed
+- Filter chips scroll sideways when there are too many to fit.
+
+## [0.43.1]
+### Added
+- Folders in the list show their total size next to the date. "Show folder size" switch in the side menu.
+### Changed
+- Picking pictures (Image converter, PDF Tools, Photo details, QR Read) and PDFs now uses the in-app chooser, like the folder chooser, with picture previews and only matching files shown.
+
 ## [0.43.0]
 ### Added
 - Tools: QR Maker and Reader (text, link or Wi-Fi codes saved as pictures; read a code from a picture).

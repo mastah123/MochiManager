@@ -1,5 +1,6 @@
 package com.mochi.manager.ui.tools
 
+import java.io.File
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Image
 import android.net.Uri
@@ -52,12 +53,14 @@ fun ImgConvertScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyLi
     var busy by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf("") }
     var result by remember { mutableStateOf("") }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { list ->
-        list.forEach { if (it !in uris) uris.add(it) }
+    var picking by remember { mutableStateOf(false) }
+    if (picking) PathPicker("Choose pictures", pickFolders = false, pickFiles = true, multi = true, extensions = IMAGE_EXT, onDismiss = { picking = false }) { list ->
+        list.forEach { val u = Uri.fromFile(File(it)); if (u !in uris) uris.add(u) }
+        picking = false
     }
 
     ToolPage(modifier) {
-        PickRow("Images", if (uris.isEmpty()) null else "${uris.size} chosen", Icons.Filled.Image, enabled = !busy) { picker.launch(arrayOf("image/*")) }
+        PickRow("Images", if (uris.isEmpty()) null else "${uris.size} chosen", Icons.Filled.Image, enabled = !busy) { picking = true }
         if (uris.isEmpty()) Hint("Pick the images to convert or shrink.")
         if (uris.isNotEmpty()) ToolCard("${uris.size} image${if (uris.size == 1) "" else "s"}") {
         uris.toList().forEach { u ->

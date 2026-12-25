@@ -13,6 +13,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.FileCopy
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Lock
@@ -75,6 +79,10 @@ import com.mochi.manager.ui.tools.QrScreen
 import com.mochi.manager.ui.tools.VaultScreen
 import com.mochi.manager.ui.tools.TextToolsScreen
 import com.mochi.manager.ui.tools.SimilarScreen
+import com.mochi.manager.ui.tools.AppManagerScreen
+import com.mochi.manager.ui.tools.BigFilesScreen
+import com.mochi.manager.ui.tools.DupFilesScreen
+import com.mochi.manager.ui.tools.TreeMapScreen
 import com.mochi.manager.ui.tools.Tinted
 import com.mochi.manager.ui.tools.ImgConvertScreen
 import com.mochi.manager.ui.tools.PdfToolsScreen
@@ -690,6 +698,10 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.VAULT -> Icons.Filled.Lock
                         tab.rootPath == SpecialRoots.TEXTTOOLS -> Icons.Filled.TextFields
                         tab.rootPath == SpecialRoots.SIMILAR -> Icons.Filled.PhotoLibrary
+                        tab.rootPath == SpecialRoots.APPS -> Icons.Filled.Android
+                        tab.rootPath == SpecialRoots.BIGFILES -> Icons.Filled.Search
+                        tab.rootPath == SpecialRoots.DUPFILES -> Icons.Filled.FileCopy
+                        tab.rootPath == SpecialRoots.TREEMAP -> Icons.Filled.GridView
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -937,6 +949,14 @@ fun MochiApp(
                     Tinted { TextToolsScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.SIMILAR) {
                     Tinted { SimilarScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.APPS) {
+                    Tinted { AppManagerScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.BIGFILES) {
+                    Tinted { BigFilesScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.DUPFILES) {
+                    Tinted { DupFilesScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.TREEMAP) {
+                    Tinted { TreeMapScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.STITCH) {
                     Tinted { StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {

@@ -30,6 +30,10 @@ object SpecialRoots {
     const val VAULT = "special:vault"
     const val TEXTTOOLS = "special:texttools"
     const val SIMILAR = "special:similar"
+    const val APPS = "special:apps"
+    const val BIGFILES = "special:bigfiles"
+    const val DUPFILES = "special:dupfiles"
+    const val TREEMAP = "special:treemap"
 
     /** A zip being looked at: the path of the zip follows this prefix. */
     const val ZIP_PREFIX = "special:zip:"

@@ -1,5 +1,6 @@
 package com.mochi.manager.ui.tools
 
+import androidx.compose.foundation.horizontalScroll
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -56,7 +57,7 @@ fun UriThumb(uri: Uri, modifier: Modifier = Modifier.size(52.dp)) {
 @Composable
 fun <T> ChipRow(options: List<T>, selected: T, label: (T) -> String, enabled: Boolean = true, onPick: (T) -> Unit) {
     Row(
-        Modifier.then(Modifier),
+        Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         options.forEach { o ->
@@ -126,3 +127,6 @@ fun copyPlain(ctx: android.content.Context, text: String) {
         .setPrimaryClip(android.content.ClipData.newPlainText("text", text))
     android.widget.Toast.makeText(ctx, "Copied", android.widget.Toast.LENGTH_SHORT).show()
 }
+
+/** File types the picture tools accept. */
+val IMAGE_EXT = setOf("jpg", "jpeg", "png", "webp", "bmp", "gif", "heic", "heif")

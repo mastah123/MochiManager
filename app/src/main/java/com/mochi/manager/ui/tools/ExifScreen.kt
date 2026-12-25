@@ -124,12 +124,14 @@ fun ExifScreen(modifier: Modifier = Modifier, initial: List<Uri> = emptyList()) 
     var info by remember { mutableStateOf<Info?>(initial.firstOrNull()?.let { readInfo(ctx, it) }) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { list ->
-        list.forEach { if (it !in uris) uris.add(it) }
+    var picking by remember { mutableStateOf(false) }
+    if (picking) PathPicker("Choose pictures", pickFolders = false, pickFiles = true, multi = true, extensions = IMAGE_EXT, onDismiss = { picking = false }) { list ->
+        list.forEach { val u = Uri.fromFile(File(it)); if (u !in uris) uris.add(u) }
+        picking = false
         if (current == null && uris.isNotEmpty()) { current = uris.first(); info = readInfo(ctx, uris.first()) }
     }
     ToolPage(modifier) {
-        PickRow("Pictures", if (uris.isEmpty()) null else "${uris.size} chosen", Icons.Filled.Image, enabled = !busy) { picker.launch(arrayOf("image/*")) }
+        PickRow("Pictures", if (uris.isEmpty()) null else "${uris.size} chosen", Icons.Filled.Image, enabled = !busy) { picking = true }
         if (uris.isEmpty()) Hint("Pick pictures to see their hidden camera and location details. Tap one to inspect it.")
         if (uris.size > 1) ToolCard("Pictures (tap one to inspect)") {
         uris.toList().forEach { u ->

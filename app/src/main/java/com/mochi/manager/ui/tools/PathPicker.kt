@@ -1,5 +1,6 @@
 package com.mochi.manager.ui.tools
 
+import androidx.compose.foundation.layout.size
 import android.os.Environment
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +49,7 @@ fun PathPicker(
     pickFolders: Boolean,
     pickFiles: Boolean,
     multi: Boolean,
+    extensions: Set<String>? = null,
     onDismiss: () -> Unit,
     onPick: (List<String>) -> Unit,
 ) {
@@ -62,7 +64,7 @@ fun PathPicker(
     val folderOnly = pickFolders && !pickFiles && !multi
     val entries = remember(dir) {
         (dir.listFiles()?.toList().orEmpty())
-            .filter { it.isDirectory || pickFiles }
+            .filter { it.isDirectory || (pickFiles && (extensions == null || it.extension.lowercase() in extensions)) }
             .sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -98,7 +100,9 @@ fun PathPicker(
                             }.padding(vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
+                            if (f.isFile && f.extension.lowercase() in IMAGE_EXT) {
+                                UriThumb(android.net.Uri.fromFile(f), Modifier.size(44.dp))
+                            } else Icon(
                                 if (f.isDirectory) Icons.Filled.Folder else Icons.Filled.InsertDriveFile, null,
                                 tint = if (f.isDirectory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
