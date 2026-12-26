@@ -313,6 +313,15 @@ fun FolderSyncScreen(modifier: Modifier = Modifier) {
     var status by remember { mutableStateOf("") }
     var removeExtra by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf(0) } // 1 = A to B, 2 = B to A
+    androidx.compose.runtime.LaunchedEffect(com.mochi.manager.data.FolderPrefill.stamp) {
+        val pa = com.mochi.manager.data.FolderPrefill.a
+        val pb = com.mochi.manager.data.FolderPrefill.b
+        if (pa != null && pb != null) {
+            a = File(pa); b = File(pb); diff = null; status = ""
+            com.mochi.manager.data.FolderPrefill.a = null
+            com.mochi.manager.data.FolderPrefill.b = null
+        }
+    }
 
     fun run(from: File, to: File, d: FileTools.Diff, aToB: Boolean) {
         val add = if (aToB) d.onlyA else d.onlyB

@@ -179,6 +179,22 @@ class AppSettings(context: Context) {
         prefs.edit().putString(KEY_FAVORITES, favorites.joinToString("\n")).apply()
     }
 
+    /** Files and folders pinned on Home, in the order added. */
+    var bookmarks by mutableStateOf(
+        prefs.getString(KEY_BOOKMARKS, null)?.split("\n")?.filter { it.isNotEmpty() } ?: emptyList(),
+    )
+        private set
+
+    fun addBookmarks(paths: List<String>) {
+        bookmarks = (bookmarks + paths).distinct()
+        prefs.edit().putString(KEY_BOOKMARKS, bookmarks.joinToString("\n")).apply()
+    }
+
+    fun removeBookmark(path: String) {
+        bookmarks = bookmarks - path
+        prefs.edit().putString(KEY_BOOKMARKS, bookmarks.joinToString("\n")).apply()
+    }
+
     fun removeFavorite(path: String) {
         favorites = favorites - path
         prefs.edit().putString(KEY_FAVORITES, favorites.joinToString("\n")).apply()
@@ -237,6 +253,7 @@ class AppSettings(context: Context) {
         const val KEY_FOLDER_ICONS = "folderIcons"
         const val KEY_FOLDER_SIZES = "folderSizes"
         const val KEY_FAVORITES = "favorites"
+        const val KEY_BOOKMARKS = "bookmarks"
         const val KEY_SORT = "sortKey"
         const val KEY_ASC = "sortAsc"
         const val KEY_RECYCLE = "recycleBin"

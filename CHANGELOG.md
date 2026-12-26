@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.46.0]
+### Added
+- Bookmarks: selection bar > More > Add to Bookmarks (files and folders). A Bookmarks card on Home opens them; X removes one.
+- Open as ...: selection bar > More > Open as Text / Image / Audio / Video, whatever the file extension.
+- Compare two folders: select two folders, More > Compare two folders opens Folder Compare with both filled in.
+- Tools: Auto Organize. Pick a folder, choose By type / By month / Type, then month, preview what moves, run it, and Undo.
+### Changed
+- "Share" in the More menu is now "Share / Send to" (same share sheet for any app).
+
 ## [0.45.0]
 ### Added
 - Archives: extract 7z, rar (not RAR5), tar, tar.gz, tgz and gz, as well as zip. Locked zips (AES) and locked 7z/rar ask for the password.

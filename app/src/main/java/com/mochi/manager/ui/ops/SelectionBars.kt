@@ -102,10 +102,15 @@ fun SelectionBottomBar(
     onCompress: () -> Unit = {},
     canFavorite: Boolean = false,
     onFavorite: () -> Unit = {},
+    onBookmark: () -> Unit = {},
+    canCompare: Boolean = false,
+    onCompare: () -> Unit = {},
+    onOpenAs: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val mochi = LocalMochi.current
     var menuOpen by remember { mutableStateOf(false) }
+    var openAsMenu by remember { mutableStateOf(false) }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -128,6 +133,21 @@ fun SelectionBottomBar(
                     onClick = {
                         menuOpen = false
                         onFavorite()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Add to Bookmarks") },
+                    onClick = {
+                        menuOpen = false
+                        onBookmark()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Compare two folders") },
+                    enabled = canCompare,
+                    onClick = {
+                        menuOpen = false
+                        onCompare()
                     },
                 )
                 DropdownMenuItem(
@@ -168,12 +188,25 @@ fun SelectionBottomBar(
                     },
                 )
                 DropdownMenuItem(
-                    text = { Text("Share") },
+                    text = { Text("Open as ...") },
+                    enabled = canOpenWith,
+                    onClick = {
+                        menuOpen = false
+                        openAsMenu = true
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Share / Send to") },
                     onClick = {
                         menuOpen = false
                         onShare()
                     },
                 )
+            }
+            DropdownMenu(expanded = openAsMenu, onDismissRequest = { openAsMenu = false }) {
+                listOf("text" to "Text", "image" to "Image", "audio" to "Audio", "video" to "Video").forEach { (k, label) ->
+                    DropdownMenuItem(text = { Text("Open as $label") }, onClick = { openAsMenu = false; onOpenAs(k) })
+                }
             }
         }
     }

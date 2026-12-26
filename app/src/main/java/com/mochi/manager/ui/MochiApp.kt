@@ -1,5 +1,6 @@
 package com.mochi.manager.ui
 
+import androidx.compose.material.icons.filled.AutoFixHigh
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -85,6 +86,8 @@ import com.mochi.manager.ui.tools.BigFilesScreen
 import com.mochi.manager.ui.tools.DupFilesScreen
 import com.mochi.manager.ui.tools.TreeMapScreen
 import com.mochi.manager.ui.tools.PrivateScreen
+import com.mochi.manager.ui.tools.OrganizeScreen
+import com.mochi.manager.data.FolderPrefill
 import com.mochi.manager.ui.tools.Tinted
 import com.mochi.manager.ui.tools.ImgConvertScreen
 import com.mochi.manager.ui.tools.PdfToolsScreen
@@ -707,6 +710,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.DUPFILES -> Icons.Filled.FileCopy
                         tab.rootPath == SpecialRoots.TREEMAP -> Icons.Filled.GridView
                         tab.rootPath == SpecialRoots.PRIVATE -> Icons.Filled.Security
+                        tab.rootPath == SpecialRoots.ORGANIZE -> Icons.Filled.AutoFixHigh
                         tab.rootPath == SpecialRoots.CLEANER -> Icons.Filled.CleaningServices
                         tab.rootPath == SpecialRoots.PC -> Icons.Filled.Computer
                         tab.rootPath == SpecialRoots.LOGGER -> Icons.Filled.History
@@ -875,6 +879,16 @@ fun MochiApp(
                         dialog = OpDialog.Download(if (clip.startsWith("http://") || clip.startsWith("https://")) clip else "")
                     },
                     onOpenRecycleBin = { openRecycleBin() },
+                    bookmarks = settings.bookmarks,
+                    onOpenBookmark = { p ->
+                        val f = File(p)
+                        when {
+                            f.isDirectory -> { tabs.open(p, f.name.ifEmpty { p }); openRequest++ }
+                            f.isFile -> FileOpener.open(context, p, chooser = false)
+                            else -> toast("That bookmark is gone")
+                        }
+                    },
+                    onRemoveBookmark = { settings.removeBookmark(it) },
                 )
             } else if (page == localPage) {
                 BrowserScreen(
@@ -964,6 +978,8 @@ fun MochiApp(
                     Tinted { TreeMapScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.PRIVATE) {
                     Tinted { PrivateScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.ORGANIZE) {
+                    Tinted { OrganizeScreen() }
                 } else if (tab != null && tab.rootPath == SpecialRoots.STITCH) {
                     Tinted { StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {
@@ -1121,6 +1137,21 @@ fun MochiApp(
                     }
                 },
                 onCompress = { dialog = OpDialog.Zip(selection.ordered()) },
+                onBookmark = {
+                    settings.addBookmarks(selection.ordered())
+                    selection.clear()
+                    toast("Added to Bookmarks")
+                },
+                canCompare = selection.ordered().let { l -> l.size == 2 && l.all { File(it).isDirectory } },
+                onCompare = {
+                    val l = selection.ordered()
+                    selection.clear()
+                    FolderPrefill.set(l[0], l[1])
+                    openSpecial(SpecialRoots.FOLDERSYNC, "Folder Compare")
+                },
+                onOpenAs = { kind ->
+                    selection.ordered().singleOrNull()?.let { FileOpener.openAs(context, it, kind) }
+                },
                 canFavorite = selection.ordered().any { File(it).isDirectory },
                 onFavorite = {
                     val folders = selection.ordered().filter { File(it).isDirectory }

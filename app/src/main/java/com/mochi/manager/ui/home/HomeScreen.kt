@@ -1,5 +1,8 @@
 package com.mochi.manager.ui.home
 
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -87,6 +90,9 @@ fun HomeScreen(
     binCount: Int = 0,
     newFiles: List<NewFilesGroup> = emptyList(),
     onOpenFolder: (String) -> Unit = {},
+    bookmarks: List<String> = emptyList(),
+    onOpenBookmark: (String) -> Unit = {},
+    onRemoveBookmark: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // Two rows show by default; the arrow reveals the rest.
@@ -117,6 +123,7 @@ fun HomeScreen(
                 binCount = binCount,
             )
         }
+        if (bookmarks.isNotEmpty()) item { BookmarksCard(bookmarks, onOpenBookmark, onRemoveBookmark) }
         item { NewFilesHeader(visible = showNewFiles, onToggle = { showNewFiles = !showNewFiles }) }
         if (showNewFiles) {
             if (newFiles.isEmpty()) {
@@ -129,6 +136,36 @@ fun HomeScreen(
                 }
             }
             items(newFiles) { group -> NewFilesGroupRow(group, onClick = { onOpenFolder(group.folder) }) }
+        }
+    }
+}
+
+/** Pinned files and folders. Tap to open, X to remove. */
+@Composable
+private fun BookmarksCard(paths: List<String>, onOpen: (String) -> Unit, onRemove: (String) -> Unit) {
+    val accent = LocalMochi.current.accent
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(vertical = 8.dp),
+    ) {
+        Text(
+            "Bookmarks", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+        paths.forEach { p ->
+            val f = File(p)
+            Row(
+                Modifier.fillMaxWidth().clickable { onOpen(p) }.padding(start = 16.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(if (f.isDirectory) Icons.Filled.Folder else Icons.Filled.InsertDriveFile, null, tint = accent)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(f.name.ifEmpty { p }, fontSize = 14.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurface)
+                    Text(f.parent ?: "", fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.outline)
+                }
+                IconButton(onClick = { onRemove(p) }) { Icon(Icons.Filled.Close, "Remove", tint = MaterialTheme.colorScheme.outline) }
+            }
         }
     }
 }

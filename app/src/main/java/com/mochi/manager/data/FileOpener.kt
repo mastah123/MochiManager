@@ -24,6 +24,26 @@ object FileOpener {
     fun mimeOf(file: File): String =
         MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*"
 
+    /** Opens a file in one of our own viewers whatever its extension: "text", "image", "audio" or "video". */
+    fun openAs(context: Context, path: String, kind: String) {
+        if (!File(path).isFile) {
+            toast(context, "Folders can't be opened this way")
+            return
+        }
+        if (kind == "audio") {
+            PlayerHub.play(context, path)
+            return
+        }
+        val cls = when (kind) {
+            "video" -> VideoPlayerActivity::class.java
+            "image" -> ImageViewerActivity::class.java
+            else -> TextViewerActivity::class.java
+        }
+        val intent = Intent(context, cls).putExtra("path", path)
+        if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
+
     /** [chooser] true always asks which app (Open with); false uses the default app. */
     fun open(context: Context, path: String, chooser: Boolean) {
         val file = File(path)

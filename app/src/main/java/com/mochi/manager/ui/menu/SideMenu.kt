@@ -247,6 +247,7 @@ private fun MenuContent(
         SubRow("Duplicate Files", onClick = { onOpenNet("special:dupfiles", "Duplicate Files") })
         SubRow("Storage Map", onClick = { onOpenNet("special:treemap", "Storage Map") })
         SubRow("Private Folder", onClick = { onOpenNet("special:private", "Private Folder") })
+        SubRow("Auto Organize", onClick = { onOpenNet("special:organize", "Auto Organize") })
         SubRow("Recycle Bin", onClick = onOpenRecycleBin)
     }
     MenuRow(Icons.Filled.Wifi, "Network", tiles[5], expandable = true, expanded = networkOpen, onClick = { networkOpen = !networkOpen })

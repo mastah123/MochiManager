@@ -543,3 +543,9 @@ Note Editor (0.18.0)
 - [ ] Side menu > App lock: choose a PIN, close and reopen the app: the PIN screen shows. Leave the app 1+ minute and come back: locked again. Fingerprint button works if the phone has one.
 - [ ] Five wrong PINs make you wait before the next try.
 - [ ] Tools > Private Folder: asks for the PIN (or makes one), Hide files moves them out of the gallery, Open / Restore / Delete work. It locks again after half a minute away.
+
+## 0.46.0
+- [ ] Select a file and a folder, More > Add to Bookmarks; Home shows a Bookmarks card; tap opens them; X removes.
+- [ ] Select a file, More > Open as ...: Text, Image, Audio and Video each open the matching viewer/player.
+- [ ] Select two folders, More > Compare two folders opens Folder Compare with both filled in (also when that tab is already open).
+- [ ] Auto Organize: pick a test folder, Preview shows the plan, Organize moves the files into subfolders, Undo puts them back and removes the empty folders.
