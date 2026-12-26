@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.47.0] - 2026-12-26
+### Added
+- Tools hub: one page that lists every tool in groups (Image, Document, File, Storage, Security, Codes and apps), styled like Network Tools, with a search box.
+### Changed
+- The side menu Tools group now has All Tools plus a few quick links.
+
 ## [0.46.0]
 ### Added
 - Bookmarks: selection bar > More > Add to Bookmarks (files and folders). A Bookmarks card on Home opens them; X removes one.

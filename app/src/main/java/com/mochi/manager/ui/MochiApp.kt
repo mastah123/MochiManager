@@ -73,6 +73,7 @@ import com.mochi.manager.ui.net.SenderIncomingDialog
 import com.mochi.manager.ui.net.SenderScreen
 import com.mochi.manager.ui.stitch.StitchScreen
 import com.mochi.manager.ui.tools.ExifScreen
+import com.mochi.manager.ui.tools.ToolsHubScreen
 import com.mochi.manager.ui.tools.BatchRenameScreen
 import com.mochi.manager.ui.tools.ChecksumScreen
 import com.mochi.manager.ui.tools.ShredderScreen
@@ -691,6 +692,7 @@ fun MochiApp(
                         tab.rootPath == SpecialRoots.WEBDAV -> Icons.Filled.FolderShared
                         tab.rootPath == SpecialRoots.FTPCLIENT -> Icons.Filled.CloudDownload
                         tab.rootPath == SpecialRoots.NETTOOLS -> Icons.Filled.Build
+                        tab.rootPath == SpecialRoots.TOOLS -> Icons.Filled.Build
                         tab.rootPath == SpecialRoots.SENDER -> Icons.Filled.Share
                         tab.rootPath == SpecialRoots.STITCH -> Icons.Filled.ViewAgenda
                         tab.rootPath == SpecialRoots.IMGCONVERT -> Icons.Filled.Transform
@@ -984,6 +986,8 @@ fun MochiApp(
                     Tinted { StitchScreen(active = currentTab?.rootPath == SpecialRoots.STITCH, hasAccess = hasAccess) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.SENDER) {
                     Tinted { SenderScreen() }
+                } else if (tab != null && tab.rootPath == SpecialRoots.TOOLS) {
+                    Tinted { ToolsHubScreen(onOpen = { r, l -> openSpecial(r, l) }) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.NETTOOLS) {
                     Tinted { NetToolsScreen(active = currentTab?.rootPath == SpecialRoots.NETTOOLS) }
                 } else if (tab != null && tab.rootPath == SpecialRoots.FTPCLIENT) {

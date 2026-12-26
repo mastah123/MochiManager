@@ -36,6 +36,7 @@ object SpecialRoots {
     const val TREEMAP = "special:treemap"
     const val PRIVATE = "special:private"
     const val ORGANIZE = "special:organize"
+    const val TOOLS = "special:tools"
 
     /** A zip being looked at: the path of the zip follows this prefix. */
     const val ZIP_PREFIX = "special:zip:"

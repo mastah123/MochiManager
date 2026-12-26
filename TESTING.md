@@ -549,3 +549,9 @@ Note Editor (0.18.0)
 - [ ] Select a file, More > Open as ...: Text, Image, Audio and Video each open the matching viewer/player.
 - [ ] Select two folders, More > Compare two folders opens Folder Compare with both filled in (also when that tab is already open).
 - [ ] Auto Organize: pick a test folder, Preview shows the plan, Organize moves the files into subfolders, Undo puts them back and removes the empty folders.
+
+## 0.47.0
+- [ ] Side menu > Tools > All Tools opens the hub.
+- [ ] Every row opens its tool (or switches to it if already open).
+- [ ] Search narrows the list; clearing it brings the groups back.
+- [ ] Dark theme: rows, headers and search box are readable.
